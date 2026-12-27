@@ -1,53 +1,34 @@
-{{/* layouts/_shortcodes/gallery.html */}}
-{{/*
-    Wraps nested {{< figure >}} shortcodes in a responsive gallery container.
-    Sets page-scoped store keys before rendering .Inner so that figure.html
-    can detect the gallery context and generate thumbnails automatically.
+{{- /*
+  Wraps nested {{< figure >}} shortcodes in a gallery with a lightbox.
 
-    Parameters:
-      mode  "grid" | "masonry"  Layout mode. Overrides hugo.toml gallery.layout.
+  Parameters:
+    mode      "grid", "justified", "carousel" or "masonry"
+    captions  "hover", "always" or "none"
+    id        name used in links to an image, e.g. id="trip" gives #trip-2
 
-    hugo.toml params (under [params.gallery]):
-      enable     bool    Required — must be true for the gallery to render.
-      thumbnail  string  Thumbnail cell size in px, e.g. "300". Default: "300".
-      layout     string  Default layout mode. "grid" | "masonry". Default: "grid".
-
-    Usage:
-      {{< gallery mode="masonry" >}}
-        {{< figure src="a.jpg" caption="Caption A" attr="John" >}}
-        {{< figure src="b.jpg" caption="Caption B" class="wide" >}}
-      {{< /gallery >}}
-*/}}
-
-{{- if not (and $.Site.Params.gallery $.Site.Params.gallery.enable) -}}
-    {{- warnf "Gallery shortcode used on page '%s', but 'params.gallery.enable' is not true in hugo.toml." .Page.Path -}}
+  Site-wide settings, [params.gallery]:
+    enable        required
+    layout        default mode ("grid")
+    captions      default captions ("hover")
+    thumbnail     cell size, or row height for justified and carousel, in px (300)
+    lightboxSize  longest side of the image shown in the lightbox, in px (2048)
+    download      show a download button in the lightbox (true)
+    share         show a copy link button in the lightbox (true)
+*/ -}}
+{{- $cfg := site.Params.gallery | default dict -}}
+{{- if not $cfg.enable -}}
+  {{- warnf "Gallery shortcode used on page '%s', but 'params.gallery.enable' is not true in hugo.toml." .Page.Path -}}
 {{- else -}}
-
-    {{/*
-        Resolve layout mode.
-        Priority: shortcode param → hugo.toml gallery.layout → "grid"
-    */}}
-    {{- $mode := .Get "mode" | default ($.Site.Params.gallery.layout | default "grid") -}}
-
-    {{- if not (in (slice "grid" "masonry") $mode) -}}
-        {{- warnf "Gallery shortcode on page '%s': unknown mode %q. Accepted: \"grid\", \"masonry\". Falling back to \"grid\"." .Page.Path $mode -}}
-        {{- $mode = "grid" -}}
-    {{- end -}}
-
-    {{/* Thumbnail dimension: hugo.toml value or "300". */}}
-    {{- $thumbnailWidth := $.Site.Params.gallery.width | default "300" -}}
-
-    {{/* Unique gallery ID derived from inner content. */}}
-    {{- $galleryId := printf "gallery-%s" (substr (md5 .Inner) 0 8) -}}
-
-    <div class="image-gallery image-gallery--{{ $mode }}"
-         id="{{ $galleryId }}"
-         data-gallery-id="{{ $galleryId }}"
-         role="region"
-         aria-label="Image gallery"
-         itemscope
-         itemtype="https://schema.org/ImageGallery">
-        {{- .Inner -}}
-    </div>
-
+  {{- $mode := .Get "mode" | default $cfg.layout | default "grid" -}}
+  {{- if not (in (slice "grid" "justified" "carousel" "masonry") $mode) -}}
+    {{- errorf "Gallery shortcode: unknown mode %q. Use grid, justified, carousel or masonry. See %s" $mode .Position -}}
+  {{- end -}}
+  {{- $captions := .Get "captions" | default $cfg.captions | default "hover" -}}
+  {{- if not (in (slice "hover" "always" "none") $captions) -}}
+    {{- errorf "Gallery shortcode: unknown captions value %q. Use hover, always or none. See %s" $captions .Position -}}
+  {{- end -}}
+  {{- $id := .Get "id" | default (printf "gallery-%d" (add .Ordinal 1)) -}}
+<div class="image-gallery image-gallery--{{ $mode }} image-gallery--captions-{{ $captions }}" id="{{ $id }}" role="region" aria-label="{{ i18n "gallery" | default "Image gallery" }}" itemscope itemtype="https://schema.org/ImageGallery">
+  {{- .Inner -}}
+</div>
 {{- end -}}

@@ -52,12 +52,12 @@
     "dateModified": {{ .Lastmod }},
     "author":{
         "@type": "Person",
-        "name": {{ .Params.author | default .Site.Params.author.name }},
         {{- if .Params.authorLink }}
-        "url": {{ ref . .Params.authorLink }}
-        {{ else if .Site.Params.author.about }}
-        "url": {{ ref . .Site.Params.author.about }}
-        {{ end -}}
+        "url": {{ ref . .Params.authorLink }},
+        {{- else if .Site.Params.author.about }}
+        "url": {{ ref . .Site.Params.author.about }},
+        {{- end }}
+        "name": {{ .Params.author | default .Site.Params.author.name | default .Site.Title }}
     },
     "mainEntityOfPage": {
       "@type": "WebPage",

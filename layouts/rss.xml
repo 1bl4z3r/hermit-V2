@@ -11,7 +11,7 @@
 {{- $pages = $pages | first $limit -}}
 {{- end -}}
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
 	<channel>
 		<title>{{ if eq  .Title  .Site.Title }}{{ .Site.Title }}{{ else }}{{ with .Title }}{{.}} on {{ end }}{{ .Site.Title }}{{ end }}</title>
 		<link>{{ .Permalink }}</link>
@@ -39,14 +39,13 @@
 			<pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
 			{{- with .Page.Params.author | default .Site.Params.author.name -}}<author>{{ . }}</author>{{- end -}}
 			<guid>{{ .Permalink }}</guid>
-			<description>{{- with .Page.Params.description | html }}{{ printf `<![CDATA[%s]]>` . | safeHTML }}{{ else }}{{ .Summary | html }}{{ end -}}</description>
-			{{- with .Page.Params.featuredImg -}}
-			{{- partial "rss-image.xml" (dict "path" .) -}}
-			{{- end -}}
-			{{- range .Page.Params.images -}}
-			{{- partial "rss-image.xml" (dict "path" .) -}}
-			{{- end -}}
-			<content type="text/html" mode="escaped">{{ (printf `<![CDATA[%s]]>` .Content) | safeHTML }}</content>
+			<description>{{ .Description | default (.Summary | plainify | htmlUnescape) | transform.XMLEscape | safeHTML }}</description>
+			{{- $title := .Title -}}
+			{{- $images := slice -}}
+			{{- with .Params.featuredImg }}{{ $images = $images | append . }}{{ end -}}
+			{{- range .Params.images }}{{ $images = $images | append . }}{{ end -}}
+			{{- range $images | uniq }}{{ partial "rss-image.xml" (dict "path" . "title" $title) }}{{ end }}
+			<content:encoded>{{ printf "<![CDATA[%s]]>" (replace .Content "]]>" "]]]]><![CDATA[>") | safeHTML }}</content:encoded>
 		</item>
 		{{ end }}
 	</channel>

@@ -187,7 +187,7 @@ Syntax Highlighting with [`highlight` shortcode](https://gohugo.io/content-manag
 
 Change Highlight color in `_syntax.scss` Line 5
 
-{{< highlight css "linenos=table,hl_lines=5 23-33,linenostart=1" >}}
+{{< highlight scss "linenos=table,hl_lines=5 23-33,linenostart=1" >}}
 
 html {
   background: $light-grey;
@@ -259,7 +259,8 @@ blockquote {
 
 
 Images can also be implemented via figure shortcode. It extends in-built hugo shortcode to convert images to webp format.[^5]
-![img](https://picsum.photos/600/400/?random)
+
+{{< figure src="images/928-600x400.jpg" alt="Sample landscape photo" loading="lazy" >}}
 
 
 ```go
@@ -272,6 +273,7 @@ Mermaid
 
 ```mermaid
   flowchart TD
+    accTitle: Newspaper processing workflow
     A["Cron Job Starts at 9 AM"] --> B["Loop Through Each Newspaper"]
     B --> C["Get Newspaper URL and Upload Image"]
     C --> D["Convert Image to Base64 & Calculate Hash"]
@@ -288,10 +290,10 @@ Mermaid
     N --> O["End of Newspaper Process"]
     O -- If All Newspapers Processed --> P["Cron Job Complete"]
 ```
-[^1]: From : [https://www.markdownguide.org/extended-syntax/#footnotes](https://www.markdownguide.org/extended-syntax/#footnotes)
+[^1]: From : [Markdown Guide: Footnotes](https://www.markdownguide.org/extended-syntax/#footnotes)
 [^2]: To enable emoji support add `enableEmoji = true` in hugo.toml. [Hugo Docs](https://gohugo.io/quick-reference/emojis/)
 [^3]: Hugo's default renderer (Goldmark) cannot render HTML tags by default. 
-[^4]: LaTeX is supported by Mathjax, explained [in this article]({{< relref "mathjax-support.md" >}})
+[^4]: LaTeX support is explained [in this article]({{< relref "mathjax-support.md" >}})
 [^5]: [the-figure-shortcode](https://1bl4z3r.github.io/hermit-V2/en/posts/the-figure-shortcode/)
 [^6]: Customize Table of Contents. [Hugo Docs](https://gohugo.io/methods/page/tableofcontents/)
 [^7]: To use mentioned features. [Hugo Docs](https://gohugo.io/getting-started/configuration-markup/#extras)

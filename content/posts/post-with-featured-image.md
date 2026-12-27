@@ -1,26 +1,61 @@
 ---
 title: "Post With Featured Image"
+description: "Show an image behind a post, and use it when the post is shared."
+Lastmod: 2026-12-27
 date: 2018-10-01T16:15:09+08:00
 draft: false
 images: 
-  - https://picsum.photos/seed/picsum/1024/768
+  - images/866-1024x768.jpg
   - images/928-600x400.jpg
-featuredImg: "https://picsum.photos/seed/picsum/1024/768"
+featuredImg: "images/866-1024x768.jpg"
 ImgCopyright: "By <a href='https://commons.wikimedia.org/wiki/File:Zermatt_(Unsplash).jpg'>Samuel Zeller</a>"
 tags: 
   - Demo
   - Image
 ---
 
-Just define the image URL in the content’s front matter, the featured image will be displayed as the background. 
+The image of this post is faintly visible behind the text. Select the image icon in the menu bar to see it in full.
 
-For example:
+## Add a featured image
+
+Set `featuredImg` in the front matter of the post. There is nothing to turn on in `hugo.toml`.
+
+```yaml {file="content/posts/my-post.md"}
+---
+title: "My post"
+featuredImg: "images/mountain.jpg"
+---
+```
+
+| Where the image is | What to write |
+|---|---|
+| `assets/images/mountain.jpg` | `images/mountain.jpg` |
+| `static/images/mountain.jpg` | `/images/mountain.jpg` |
+| Another website | `https://example.com/mountain.jpg` |
+
+Put the image in `assets` if you can, because Hugo then makes smaller versions of it.
+
+## Credit the photographer
+
+```yaml
+---
+featuredImg: "images/mountain.jpg"
+ImgCopyright: "By <a href='https://example.com'>Photographer Name</a>"
+---
+```
+
+The credit shows when the image is opened. It can contain HTML.
+
+## Image for social media
+
+`images` sets the pictures shown when someone shares the post, for [Open Graph](https://ogp.me/) and Twitter Cards. You can list more than one.
 
 ```yaml
 ---
 images:
-  - https://picsum.photos/1024/768/?random
+  - images/mountain.jpg
+  - images/lake.jpg
 ---
 ```
 
-This is an array, you can set multiple urls, only the first url will be used. These images is also used in [Twitter Cards](https://developer.twitter.com/en/docs/tweets/optimize-with-cards/guides/getting-started.html) and the [Open Graph](http://ogp.me/) metadata.
+If a post has `images` but no `featuredImg`, the first one is also used as the featured image.

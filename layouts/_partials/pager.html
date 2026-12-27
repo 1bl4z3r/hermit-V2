@@ -1,0 +1,16 @@
+{{- /* Returns the paginator of a list page, or false if params.paginate is off. The number of items per
+       page is Hugo's own pagination.pagerSize setting. Hugo keeps the first result for each page, so this
+       can be called from the head as well as from the list itself. */ -}}
+{{- $pager := false -}}
+{{- if and site.Params.paginate (not .IsPage) (not .IsHome) (ne .Kind "404") -}}
+  {{- if ne .Kind "taxonomy" -}}
+    {{- $pager = .Paginate (partial "list-pages.html" .) -}}
+  {{- else if in site.Params.listLayout "legacy" -}}
+    {{- $pager = .Paginate (.Data.Pages.GroupByDate "2006") -}}
+  {{- else -}}
+    {{- $terms := slice -}}
+    {{- range .Data.Terms.ByCount }}{{ $terms = $terms | append .Page }}{{ end -}}
+    {{- $pager = .Paginate $terms -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pager -}}

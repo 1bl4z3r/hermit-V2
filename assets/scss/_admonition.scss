@@ -1,21 +1,24 @@
 // Admonition styling
+@use "sass:color";
+@use "sass:map";
+
 .admonition {
   position: relative;
   margin: 1rem 0 1.5rem 0;
-  border-left: 0.25rem solid map-get($admonition-color, "note");
+  border-left: 0.25rem solid map.get($admonition-color, "note");
   box-shadow: 5px 5px 10px -5px rgba(0, 0, 0, 0.5);
   border-radius: 0 8px 8px 0;
   overflow: auto;
   .admonition-title {
     padding: 0.25rem 0.5rem;
-    border-bottom: 1px solid map-get($admonition-background, "note");
-    background-color: rgba(map-get($admonition-background, "note"), 0.1);
-    color: map-get($admonition-color, "note");
+    border-bottom: 1px solid map.get($admonition-background, "note");
+    background-color: rgba(map.get($admonition-background, "note"), 0.1);
+    color: color.mix(#ffffff, map.get($admonition-color, "note"), 75%); // lightened to keep a 4.5:1 contrast ratio
     .icon {
       display: inline-block;
       margin-right: 10px;
       font-size: 0.85rem;
-      color: map-get($admonition-color, "note");
+      color: map.get($admonition-color, "note");
     }
   }
   .admonition-content {
@@ -25,7 +28,7 @@
     &.#{$type} {
       border-left-color: $color;
       .admonition-title {
-        color: $color;
+        color: color.mix(#ffffff, $color, 75%);
       }
       .icon {
         color: $color;

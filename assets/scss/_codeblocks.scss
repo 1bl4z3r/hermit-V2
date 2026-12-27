@@ -1,0 +1,100 @@
+// ==========================================
+// CODE BLOCK BAR (see layouts/_markup/render-codeblock.html)
+// ==========================================
+$code-head-background: $arsenic !default;
+$tab-active-border: $typewriter !default;
+
+.code-block {
+  margin: 1em 0;
+
+  .highlight > *,
+  > pre {
+    margin: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 4px 12px;
+  font-family: $code-fonts;
+  font-size: .75rem;
+  line-height: 1.6;
+  background: $code-head-background;
+  border-radius: $highlight-pre-border-radius $highlight-pre-border-radius 0 0;
+}
+
+.code-file {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.code-lang {
+  flex-shrink: 0;
+  margin-left: auto;
+  opacity: .85;
+}
+
+// ==========================================
+// TABS (see layouts/_shortcodes/tabs.html)
+// ==========================================
+// Radio buttons and labels form the first row; the panel of the checked one takes the row below
+.tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 1em 0;
+
+  .tab-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tab-label {
+    padding: 6px 14px;
+    font-size: .9rem;
+    line-height: 1.5;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    opacity: .85;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  .tab-input:checked + .tab-label {
+    font-weight: bold;
+    opacity: 1;
+    border-bottom-color: $tab-active-border;
+  }
+
+  .tab-input:focus-visible + .tab-label {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+
+  .tab-panel {
+    display: none;
+    order: 1;
+    width: 100%;
+    min-width: 0;
+    padding-top: 10px;
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .tab-input:checked + .tab-label + .tab-panel {
+    display: block;
+  }
+}

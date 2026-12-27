@@ -45,3 +45,81 @@ other = "特色图片"
 
 [Summary]
 other = "摘要"
+
+[permalink]
+other = "本节链接"
+
+[taskDone]
+other = "已完成"
+
+[taskNotDone]
+other = "未完成"
+
+[close]
+other = "关闭"
+
+[gallery]
+other = "图片库"
+
+[lightbox]
+other = "图片查看器"
+
+[previousImage]
+other = "上一张"
+
+[nextImage]
+other = "下一张"
+
+[download]
+other = "下载图片"
+
+[copyLink]
+other = "复制链接"
+
+[linkCopied]
+other = "链接已复制"
+
+[search]
+other = "搜索"
+
+[searchPlaceholder]
+other = "搜索文章…"
+
+[searchCount]
+other = "结果"
+
+[searchEmpty]
+other = "未找到结果"
+
+[searchFailed]
+other = "无法加载搜索"
+
+[seriesPart]
+other = "第 {{ .part }} 篇，共 {{ .total }} 篇"
+
+[nextInSeries]
+other = "本系列下一篇"
+
+[pagination]
+other = "分页"
+
+[pageNumber]
+other = "第 {{ .number }} 页"
+
+[previousPage]
+other = "上一页"
+
+[nextPage]
+other = "下一页"
+
+[tabs]
+other = "选项"
+
+[readHours]
+other = "{{ .Count }} 小时"
+
+[readMinutes]
+other = "{{ .Count }} 分钟"
+
+[readSeconds]
+other = "{{ .Count }} 秒"

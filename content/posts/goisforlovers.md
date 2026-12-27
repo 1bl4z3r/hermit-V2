@@ -1,7 +1,8 @@
 +++
 title = "(Hu)go Template Primer"
+series = "Learning Hugo"
+seriesPart = 2
 tags = [
-    "go",
     "golang",
     "templates",
     "themes",
@@ -11,7 +12,7 @@ date = "2014-04-02"
 toc = true
 +++
 
-Hugo uses the excellent [Go][] [html/template][gohtmltemplate] library for
+Hugo uses the excellent [Go language][Go] [html/template][gohtmltemplate] library for
 its template engine. It is an extremely lightweight engine that provides a very
 small amount of logic. In our experience that it is just the right amount of
 logic to be able to create a good static website. If you have used other
@@ -64,7 +65,7 @@ Accessing the Page Parameter "bar"
 Each Go template has a struct (object) made available to it. In hugo each
 template is passed either a page or a node struct depending on which type of
 page you are rendering. More details are available on the
-[variables](/layout/variables) page.
+[variables](https://gohugo.io/methods/) page.
 
 A variable is accessed by referencing the variable name.
 
@@ -81,7 +82,7 @@ Variables can also be defined and referenced.
 Go template ship with a few functions which provide basic functionality. The Go
 template system also provides a mechanism for applications to extend the
 available functions with their own. [Hugo template
-functions](/layout/functions) provide some additional functionality we believe
+functions](https://gohugo.io/functions/) provide some additional functionality we believe
 are useful for building websites. Functions are called by using their name
 followed by the required parameters separated by spaces. Template
 functions cannot be added without recompiling hugo.
@@ -254,7 +255,7 @@ you want to inside of your templates.
 ## Using Content (page) Parameters
 
 In each piece of content you can provide variables to be used by the
-templates. This happens in the [front matter](/content/front-matter).
+templates. This happens in the [front matter](https://gohugo.io/content-management/front-matter/).
 
 An example of this is used in this documentation site. Most of the pages
 benefit from having the table of contents provided. Sometimes the TOC just

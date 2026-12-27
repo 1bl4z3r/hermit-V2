@@ -5,14 +5,21 @@
   {{- $mobile = .mobile | default false -}}
 {{- end -}}
 {{- range $page.Site.Menus.main -}}
-	{{- if .HasChildren -}}
-		{{- if $mobile -}}<li>{{- end -}}<a href="{{ .URL | absLangURL }}" class="has-children">{{ .Name }}</a>{{- if $mobile -}}</li>{{- end -}}
-		{{- if $mobile -}}<span class="sub-menu mobile"> {{- else -}} <span class="sub-menu">{{- end -}} 
-		{{- range .Children -}}
-			{{- if $mobile -}}<li>{{- end -}}<a href="{{ .URL | absLangURL }}">{{ .Name }}</a>{{- if $mobile -}}</li>{{- end -}}
-		{{- end -}}
-		</span>
-	{{- else -}}
-		{{- if $mobile -}}<li>{{- end -}}<a href="{{ .URL | absLangURL }}">{{ .Name }}</a>{{- if $mobile -}}</li>{{- end -}}
-	{{- end -}}
+  {{- $class := cond .HasChildren ` class="has-children"` "" -}}
+  {{- $link := printf `<a href="%s"%s>%s</a>` (partial "menu-url.html" .) $class (.Name | htmlEscape) | safeHTML -}}
+  {{- if $mobile -}}
+    <li>{{ $link }}
+    {{- if .HasChildren -}}
+      <ul class="sub-menu">
+      {{- range .Children }}<li><a href="{{ partial "menu-url.html" . }}">{{ .Name }}</a></li>{{ end -}}
+      </ul>
+    {{- end -}}
+    </li>
+  {{- else -}}
+    {{ $link }}
+    {{- if .HasChildren }} <span class="sub-menu">
+      {{- range .Children }} <a href="{{ partial "menu-url.html" . }}">{{ .Name }}</a>{{ end -}}
+      </span>
+    {{- end -}}
+  {{- end -}}
 {{- end -}}

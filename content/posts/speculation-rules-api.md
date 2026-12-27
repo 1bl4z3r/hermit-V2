@@ -19,12 +19,12 @@ Static site generators like Hugo are already incredibly fast. By serving pre-com
 
 Enter the Speculation Rules API. It’s a modern browser feature that allows developers to write JSON instructions telling the browser exactly which URLs to prefetch or prerender based on precise eagerness thresholds. Today, we are going to explore how to integrate a highly configurable Speculation Rules implementation natively into Hugo.
 
-### Prefetching vs. Prerendering
+## Prefetching vs. Prerendering
 Before diving into the configuration, it's crucial to understand the two core mechanisms of speculation:
 * **Prefetch**: The browser downloads the raw HTML payload of the target URL in the background. When the user navigates, the browser processes the HTML, downloads required assets (CSS/JS), and paints the page. It’s light on bandwidth and memory.
 * **Prerender**: The browser opens a hidden tab, downloads the HTML, executes the JavaScript, paints the CSS, and holds the fully rendered page in memory. When the user navigates, it instantly swaps the hidden tab into view. This feels like a Single Page Application (SPA) transition but requires more memory and CPU.
 
-### Understanding Eagerness
+## Understanding Eagerness
 The Speculation Rules API uses "eagerness" to decide when to trigger the preload action. This Hugo implementation exposes these thresholds directly via configuration variables.
 
 | Eagerness Level | Trigger Condition | Best Used For |
@@ -34,10 +34,10 @@ The Speculation Rules API uses "eagerness" to decide when to trigger the preload
 | **moderate** | Fires when the user hovers over a link for >200ms. | General internal navigation, catch-all rules. |
 | **conservative** | Fires on pointer/mouse down (right before click release). | Lower probability links or external cross-origin prefetching. |
 
-### Breaking Down the Configuration
+## Breaking Down the Configuration
 This Hugo setup uses a custom `[params.speculation]` block in the hugo.toml file. Let's explore how these variables dictate browser behavior dynamically.
 
-#### 1. Header Links (Site Menus)
+### 1. Header Links (Site Menus)
 The main navigation (menus) is the most heavily trafficked area of any site. Configuration allows you to explicitly preload these.
 
 ```toml
@@ -51,7 +51,7 @@ The main navigation (menus) is the most heavily trafficked area of any site. Con
 The Hugo partial scans `site.Menus.main`. By setting it to eager, as soon as the page loads, the browser is instructed to quietly download the HTML (prefetch) for every link in the main navigation. If you set it to prerender, those pages would be fully processed in hidden tabs.
 {{< /admonition >}}
 
-#### 2. Article Targeting
+### 2. Article Targeting
 
 When a user lands on the homepage or is reading an article, they are highly likely to read your newest content next.
 
@@ -68,7 +68,7 @@ When a user lands on the homepage or is reading an article, they are highly like
 The script dynamically fetches the latest 3 articles from the `posts` folder and explicitly lists them with an `eager` threshold. But what about the older posts linked on the page? That’s where `articleCAEagerness` (Catch-All) comes in. It generates a "Document Rule" telling the browser: "If the user hovers over ANY other internal link for more than 200ms (moderate), prefetch that too."
 {{< /admonition >}}
 
-#### 3. Pinned Articles
+### 3. Pinned Articles
 
 For high-priority, evergreen content pinned to the top of your lists. You can target these specifically without consuming your standard article limits.
 
@@ -82,7 +82,7 @@ For high-priority, evergreen content pinned to the top of your lists. You can ta
 If a page's frontmatter has `pin: true`, the script isolates it from the standard top-article count and applies its own dedicated rules. By default, it uses the highly aggressive `immediate` eagerness and strictly `prerender`s the page to guarantee a zero-latency load.
 {{< /admonition >}}
 
-#### 4. Taxonomy Tuning
+### 4. Taxonomy Tuning
 
 Category and Tag pages behave similarly to article lists, but require their own scoping.
 
@@ -98,7 +98,7 @@ Category and Tag pages behave similarly to article lists, but require their own 
 If a user navigates to /tags/hugo/, this block explicitly prerenders the top 3 articles listed under that specific tag immediately (`eager`). Any other links on that tag page fall back to a hover-based prefetch/prerender (`moderate`).
 {{< /admonition >}}
 
-#### 5. In-Article Contextual Routing (Same Origin)
+### 5. In-Article Contextual Routing (Same Origin)
 
 When a user is deeply engaged reading a specific post, their clicking behavior is highly predictable.
 
@@ -111,7 +111,7 @@ When a user is deeply engaged reading a specific post, their clicking behavior i
 This variable only triggers when a user is actively reading a single article page. If they encounter a link to **another** internal page within the text, the script creates a strict document rule to explicitly `prerender` that page. It defaults to `eager` to seamlessly prepare the next piece of content before the user finishes reading.
 {{< /admonition >}}
 
-#### 6. Safe Cross-Origin Prefetching
+### 6. Safe Cross-Origin Prefetching
 
 Preloading links that point away from your site is risky. You don't want to accidentally prerender a heavy external site in the background, consuming user bandwidth.
 
@@ -124,14 +124,14 @@ Preloading links that point away from your site is risky. You don't want to acci
 The script safely restricts cross-origin links to prefetch only. It generates a rule matching all `https://*` links but uses a not condition dynamically bound to your `site.BaseURL` to prevent self-looping. Using a moderate or conservative eagerness ensures you are only pinging external servers if the user demonstrates real intent (like hovering or clicking).
 {{< /admonition >}}
 
-### Limitations & Browser Fallbacks
+## Limitations & Browser Fallbacks
 Speculation rules are treated strictly as **speculative hints** and progressive enhancements. The browser reserves the right to ignore your rules, and in certain conditions, prerendering or prefetching will fail completely:
 
 1. **User Settings Disabled**: Browsers like Chrome and Edge allow users to toggle off speculative loading under their privacy/performance settings (e.g., "Preload pages for faster browsing and searching"). If disabled, speculative loads will silently halt.
 2. **Ad Blockers & Extensions (uBlock Origin)**: Browser extensions designed for privacy or network filtering—most notably **uBlock Origin**, frequently block network pre-fetching to prevent unrequested background connections. When uBlock Origin is enabled with its "Disable pre-fetching" setting turned on, background speculation requests will fail.
 3. **Data/Battery Saver Mode**: If a user's mobile device or laptop is running on Data Saver or Low Power Mode, Chromium browsers automatically suppress speculative background tasks to protect client resources.
 
-### Browser Compatibility
+## Browser Compatibility
 The Speculation Rules API is a modern web standard currently championed heavily by Chromium-based browsers. 
 
 * **Supported:** Google Chrome, Microsoft Edge, Opera, and Brave (version 109 and newer) fully support JSON-based speculation rules. 

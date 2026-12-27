@@ -16,12 +16,12 @@ The `gallery` shortcode lets you add a beautiful, responsive image gallery to an
 
 ## What You Get
  
-- **Two layout modes** — a uniform square grid, or a masonry layout where images keep their natural height
-- **Automatic thumbnails** — for images stored in your `/assets` folder, a square smart-cropped thumbnail is generated at build time; the full-resolution image is loaded only when the lightbox opens
+- **Four layouts** — a uniform square grid, justified rows, a swipeable carousel, or masonry
+- **Automatic thumbnails** — for images stored in your `/assets` folder, a square smart-cropped thumbnail is generated at build time; a larger version is loaded only when the lightbox opens
 - **Lightbox** — clicking any thumbnail opens the full image in a modal overlay with title, caption, previous/next navigation, and keyboard controls
 - **Native SVG Support** — `.svg` files are automatically detected and rendered without box shadows so transparent graphics blend perfectly into the page
 - **Granular Alignment** — control the vertical alignment of specific images in your masonry layouts using utility classes
-- **No-JS warning** — if JavaScript is disabled, hovering over a thumbnail shows a clear message instead of silently doing nothing
+- **Works without JavaScript** — thumbnails are normal links to the large image
 - **SEO & accessibility built in** — structured data, meaningful alt text, lazy loading, ARIA roles, and URL-hash navigation so every open image has its own linkable URL
 - **No external libraries** — pure vanilla JavaScript and SCSS
 
@@ -32,12 +32,14 @@ Before the shortcode will render, add this to your `hugo.toml`:
 ```toml
 [params.gallery]
   enable    = true
-  thumbnail = "300"   # thumbnail size in pixels — default is 300
-  layout    = "grid"  # default layout: "grid" or "masonry"
+  thumbnail = "300"    # thumbnail size in pixels — default is 300
+  layout    = "grid"   # "grid", "justified", "carousel" or "masonry"
+  captions  = "hover"  # "hover", "always" or "none"
 ```
  
 - `enable` — **required**. The gallery will not render without this.
-- `thumbnail` — controls the width and height of generated thumbnails in pixels.
+- `thumbnail` — controls the width and height of generated thumbnails in pixels. For justified and carousel galleries it is the height.
+- `captions` — when captions are shown. You can override this per gallery with the `captions` parameter.
 - `layout` — sets the default layout for all galleries on your site. You can override this per gallery with the `mode` parameter (see below).
 
 ## Step 2 — Add a Gallery to Your Content
@@ -68,6 +70,30 @@ The default layout. Every image is displayed as a uniform square cell. Images ar
 {{</* /gallery */>}}
 ```
  
+### Justified
+
+Rows of equal height that keep each photo's proportions, without cropping. A good choice for photos in mixed orientations.
+
+{{< gallery mode="justified" id="rows-demo" >}}
+{{< figure src="images/10-2500x1667.jpg" title="Coast" caption="Forest by the sea" >}}
+{{< figure src="images/866-1024x768.jpg" title="Matterhorn" caption="Mountain at sunrise" >}}
+{{< figure src="images/928-600x400.jpg" title="Waterfall" caption="A person below a waterfall" >}}
+{{< figure src="images/11-2500x1667.jpg" title="River" caption="Fog over a river" >}}
+{{< /gallery >}}
+
+### Carousel
+
+One row that scrolls sideways and snaps to each image. This example also uses `captions="always"`.
+
+{{< gallery mode="carousel" captions="always" id="carousel-demo" >}}
+{{< figure src="images/866-1024x768.jpg" title="Matterhorn" caption="Mountain at sunrise" >}}
+{{< figure src="images/10-2500x1667.jpg" title="Coast" caption="Forest by the sea" >}}
+{{< figure src="images/11-2500x1667.jpg" title="River" caption="Fog over a river" >}}
+{{< figure src="images/928-600x400.jpg" title="Waterfall" caption="A person below a waterfall" >}}
+{{< /gallery >}}
+
+> Remote images have unknown proportions, so justified and carousel galleries show them cropped to 3:2.
+
 ### Masonry
  
 Images keep their natural height, creating a staggered, Pinterest-style layout. Useful when your images have varying aspect ratios and you want to show them without cropping. Sparse rows (fewer images than fill the full width) are centred.
@@ -82,10 +108,18 @@ Images keep their natural height, creating a staggered, Pinterest-style layout. 
 Masonry layout doesnot have a baseline browser support. This layout was created as an experimental solution and should not be used in production.
 Using grid layout is recommended, and is set as a default when using this shortcode. 
 
-Browser support can be checked from [Masonry layout - MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Masonry_layout)
+Browser support can be checked from [Masonry layout - MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Grid_lanes)
 {{< /admonition >}}
  
 > **Tip:** The `mode` parameter always overrides the `layout` value you set in `hugo.toml`. Set `layout` to whichever mode you use most often, then use `mode` on the shortcodes where you need something different.
+
+## The `gallery` Parameters
+
+| Parameter  | Required | Description |
+|------------|----------|-------------|
+| `mode`     | No       | `grid`, `justified`, `carousel` or `masonry`. Defaults to `layout` in `hugo.toml`. |
+| `captions` | No       | `hover`, `always` or `none`. Defaults to `captions` in `hugo.toml`. |
+| `id`       | No       | Name used in links to an image: `id="trip"` gives `#trip-1`, `#trip-2` and so on. Recommended, because without it the name depends on the gallery's position on the page. Must be unique on the page, and different from the heading links. |
 
 ## The `figure` Parameters
  
@@ -122,7 +156,7 @@ Hugo's image pipeline processes these at build time:
  
 - A square thumbnail is generated and used in the gallery grid
 - A WebP version is created (with JPEG fallback via `<picture>`)
-- The original full-resolution image is loaded only when the lightbox opens
+- A larger WebP, up to 2048px, is loaded only when the lightbox opens. The original is used for the download button
 ### 2. Static files
  
 Images stored in your `/static` directory. Prefix the path with `/`:
@@ -133,7 +167,7 @@ Images stored in your `/static` directory. Prefix the path with `/`:
  
 This means the file lives at `your-project/static/photos/event.jpg`.
  
-> Static files are served as-is. Hugo cannot resize or convert them, so the same file is used for both the thumbnail display and the lightbox.
+> Static files are served as-is, with their width and height read at build time. They are not resized or converted, so the same file is used for both the thumbnail display and the lightbox.
  
 ### 3. Remote images
  
@@ -153,24 +187,23 @@ Clicking any thumbnail opens the lightbox. If you provided a `title` and/or `cap
 |---|---|
 | Click thumbnail | Open lightbox at that image |
 | `←` / `→` arrow keys | Navigate to previous / next image |
+| Swipe left / right | Navigate on touch screens |
+| Download button | Save the original image |
+| Copy link button | Copy a link that opens this image |
 | `Escape` | Close the lightbox |
 | Click outside the image | Close the lightbox |
 | Browser back button | Close the lightbox |
 
 ### Deep-linking to a specific image
  
-When you open the lightbox, the URL automatically updates to include a hash like `#gallery-abc123-2` (gallery ID + image index). This means:
+When you open the lightbox, the URL automatically updates to include a hash like `#gallery-1-2` (gallery ID + image number). Give the gallery an `id`, such as `id="trip"`, for links like `#trip-2` that stay the same if you add other shortcodes to the page. This means:
  
 - You can copy and share a URL that opens directly to a specific image
 - The browser back button works as expected — pressing back closes the lightbox rather than leaving the page
 
-## No-JavaScript Warning
- 
-If a visitor has JavaScript disabled, the lightbox cannot open. Rather than leave them confused by an unresponsive click, the gallery shows a clear overlay message on hover:
- 
-> ⚠ Lightbox requires JavaScript
- 
-This overlay is shown by default using pure CSS and is automatically hidden as soon as gallery.js loads successfully. No configuration needed.
+## Without JavaScript
+
+Every thumbnail is a normal link to the large image. Without JavaScript, clicking one opens the image itself.
 
 ## SEO and Accessibility
  
@@ -185,9 +218,9 @@ The gallery is built with search engines and assistive technology in mind. Here 
 | `loading="lazy"` | Gallery images load only as they scroll into view, improving page speed |
 | `decoding="async"` | Images decode off the main thread, keeping the page responsive |
 | `role="region"` + `aria-label` | Screen readers announce the gallery as a named landmark |
-| `role="dialog"` + `aria-modal` on lightbox | Screen readers correctly identify the lightbox as a modal dialog |
+| Native `<dialog>` lightbox | Keeps keyboard focus inside while open and returns it to the image when closed |
 | `aria-live` on caption | Screen readers announce the caption when you navigate between images |
-| `role="button"` + `tabindex` on controls | Close and navigation buttons are reachable by keyboard Tab |
+| Real links and buttons | Thumbnails and all lightbox controls work with the keyboard |
 
 ## Configuration Reference
  
@@ -196,8 +229,12 @@ The gallery is built with search engines and assistive technology in mind. Here 
 ```toml
 [params.gallery]
   enable    = true      # Required — gallery will not render without this
-  thumbnail = "300"     # Thumbnail dimension in px (width and height). Default: "300"
-  layout    = "grid"    # Site-wide default layout: "grid" or "masonry". Default: "grid"
+  thumbnail = "300"     # Thumbnail size in px, or row height for justified and carousel. Default: "300"
+  layout    = "grid"    # "grid", "justified", "carousel" or "masonry". Default: "grid"
+  captions  = "hover"   # "hover", "always" or "none". Default: "hover"
+  lightboxSize = 2048   # Longest side of the lightbox image in px. Default: 2048
+  download  = true      # Download button in the lightbox. Default: true
+  share     = true      # Copy link button in the lightbox. Default: true
 ```
  
 ### SCSS Variables
@@ -233,20 +270,20 @@ $lightbox-nav-background-color-hover:   rgba(0, 0, 0, 0.6)    !default;
 {{</* /gallery */>}}
 ```
 #### 2 images
-{{< gallery mode="grid" >}}
+{{< gallery mode="grid" id="grid-2-demo" >}}
 {{< figure src="images/10-2500x1667.jpg" title="Grid Image 1" caption="Caption for Image 1" >}}
 {{< figure src="images/11-2500x1667.jpg" title="Grid Image 2" caption="Caption for Image 2" >}}
 {{< /gallery >}}
 
 #### 3 images
-{{< gallery mode="grid" >}}
+{{< gallery mode="grid" id="grid-3-demo" >}}
 {{< figure src="images/10-2500x1667.jpg" title="Grid Image 1" caption="Caption for Image 1" >}}
 {{< figure src="images/11-2500x1667.jpg" title="Grid Image 2" caption="Caption for Image 2" >}}
 {{< figure src="images/928-600x400.jpg"  title="Grid Image 3" caption="Caption for Image 3" >}}
 {{< /gallery >}}
 
 #### 4 images
-{{< gallery mode="grid" >}}
+{{< gallery mode="grid" id="grid-4-demo" >}}
 {{< figure src="images/10-2500x1667.jpg" title="Grid Image 1" caption="Caption for Image 1" >}}
 {{< figure src="images/11-2500x1667.jpg" title="Grid Image 2" caption="Caption for Image 2" >}}
 {{< figure src="images/928-600x400.jpg"  title="Grid Image 3" caption="Caption for Image 3" >}}
@@ -254,7 +291,7 @@ $lightbox-nav-background-color-hover:   rgba(0, 0, 0, 0.6)    !default;
 {{< /gallery >}}
 
 #### 5 images
-{{< gallery mode="grid" >}}
+{{< gallery mode="grid" id="grid-5-demo" >}}
 {{< figure src="images/10-2500x1667.jpg" title="Grid Image 1" caption="Caption for Image 1" >}}
 {{< figure src="images/11-2500x1667.jpg" title="Grid Image 2" caption="Caption for Image 2" >}}
 {{< figure src="images/928-600x400.jpg"  title="Grid Image 3" caption="Caption for Image 3" >}}
@@ -273,20 +310,20 @@ $lightbox-nav-background-color-hover:   rgba(0, 0, 0, 0.6)    !default;
 {{</* /gallery */>}}
 ```
 #### 2 images
-{{< gallery mode="masonry" >}}
+{{< gallery mode="masonry" id="masonry-2-demo" >}}
 {{< figure src="images/10-2500x1667.jpg" title="Grid Image 1" caption="Caption for Image 1" >}}
 {{< figure src="images/11-2500x1667.jpg" title="Grid Image 2" caption="Caption for Image 2" >}}
 {{< /gallery >}}
 
 #### 3 images
-{{< gallery mode="masonry" >}}
+{{< gallery mode="masonry" id="masonry-3-demo" >}}
 {{< figure src="images/10-2500x1667.jpg" title="Grid Image 1" caption="Caption for Image 1" >}}
 {{< figure src="images/11-2500x1667.jpg" title="Grid Image 2" caption="Caption for Image 2" >}}
 {{< figure src="images/928-600x400.jpg"  title="Grid Image 3" caption="Caption for Image 3" >}}
 {{< /gallery >}}
 
 #### 4 images
-{{< gallery mode="masonry" >}}
+{{< gallery mode="masonry" id="masonry-4-demo" >}}
 {{< figure src="images/10-2500x1667.jpg" title="Grid Image 1" caption="Caption for Image 1" >}}
 {{< figure src="images/11-2500x1667.jpg" title="Grid Image 2" caption="Caption for Image 2" >}}
 {{< figure src="images/928-600x400.jpg"  title="Grid Image 3" caption="Caption for Image 3" >}}
@@ -294,7 +331,7 @@ $lightbox-nav-background-color-hover:   rgba(0, 0, 0, 0.6)    !default;
 {{< /gallery >}}
 
 #### 5 images
-{{< gallery mode="masonry" >}}
+{{< gallery mode="masonry" id="masonry-5-demo" >}}
 {{< figure src="images/10-2500x1667.jpg" title="Grid Image 1" caption="Caption for Image 1" >}}
 {{< figure src="images/11-2500x1667.jpg" title="Grid Image 2" caption="Caption for Image 2" >}}
 {{< figure src="images/928-600x400.jpg"  title="Grid Image 3" caption="Caption for Image 3" >}}
@@ -320,7 +357,7 @@ Use `attr` and `attrlink` to credit the photographer or source:
 {{</* /gallery */>}}
 ```
 
-{{< gallery mode="grid" >}}
+{{< gallery mode="grid" id="credits-demo" >}}
   {{< figure src="images/10-2500x1667.jpg"
       title="FOREST"
       caption="Downtown forest"
@@ -342,7 +379,7 @@ Use `attr` and `attrlink` to credit the photographer or source:
   {{</* figure src="/android-chrome-384x384.png"  title="IMAGE3"  caption="Image 3 from /static folder" */>}}
 {{</* /gallery */>}}
 ```
-{{< gallery mode="grid" >}}
+{{< gallery mode="grid" id="static-files-demo" >}}
   {{< figure src="/images/397-600x400.jpg"      title="IMAGE1"  caption="Image 1 from /static folder" >}}
   {{< figure src="/android-chrome-192x192.png"  title="IMAGE2"  caption="Image 2 from /static folder" >}}
   {{< figure src="/android-chrome-384x384.png"  title="IMAGE3"  caption="Image 3 from /static folder" >}}
@@ -360,7 +397,7 @@ Use `attr` and `attrlink` to credit the photographer or source:
     {{</* figure src="https://placehold.co/600x400?text=More+Examples"  caption="Random 6" */>}}
 {{</* /gallery */>}}
 ```
-{{< gallery mode="masonry" >}}
+{{< gallery mode="masonry" id="remote-images-demo" >}}
     {{< figure src="https://picsum.photos/seed/gallery-remote1/800/600"  caption="Random 1" >}}
     {{< figure src="https://images.pexels.com/photos/3408744/pexels-photo-3408744.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1"  caption="Random 2" >}}
     {{< figure src="https://picsum.photos/seed/c/800/800"  caption="Random 3" >}}
@@ -383,7 +420,7 @@ Additionally, any `.svg` image will automatically have its box-shadow removed fo
 
 ```
 
-{{< gallery mode="masonry" >}}
+{{< gallery mode="masonry" id="alignment-demo" >}}
 {{< figure src="images/10-2500x1667.jpg" class="align-top" title="Photo" caption="Default alignment (top)" >}}
 {{< figure src="/android-chrome-192x192.png" class="align-center" title="Graphic" caption="Centered" >}}
 {{< figure src="images/928-600x400.jpg" class="align-bottom" title="Photo" caption="Aligned to bottom" >}}
@@ -417,5 +454,5 @@ If your `hugo.toml` sets `layout = "grid"` but one particular gallery should be 
 - **Path conventions matter.** A path without a leading `/` (e.g. `images/photo.jpg`) is looked up in `/assets`. A path with a leading `/` (e.g. `/images/photo.jpg`) is looked up in `/static`. Getting this wrong will cause a build warning and the image will be skipped.
 - **Write good captions.** Alt text falls back to the caption if no explicit `alt` is set, so a descriptive caption improves both accessibility and SEO.
 - **`loading="lazy"` is the default inside a gallery.** If your first gallery image is visible immediately on page load (above the fold), add `loading="eager"` to that one figure so it does not delay rendering.
-- **JavaScript is required for the lightbox.** Thumbnails and captions are fully visible without JS; only the lightbox and navigation require it. Visitors without JS see a hover warning on each thumbnail.
-- **Gallery JS is only loaded on pages that use the shortcode.** It will not affect pages that have no gallery.
+- **JavaScript is required for the lightbox.** Without it, clicking a thumbnail opens the large image directly.
+- **Gallery JS is only loaded on pages that need it**, which are those with a gallery or a zoomable figure.

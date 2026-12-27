@@ -2,16 +2,16 @@ baseURL = "https://1bl4z3r.github.io/hermit-V2/"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = true
 enableRobotsTXT = true
-
 enableEmoji = true
+# Keep these keys above the first [table], otherwise TOML makes them part of that table
+locale = "en-US"
+copyright = "This work is licensed under the MIT License."
 
-# [outputs]
-#   home = ['html']
-#   page = ['html', 'rss']
-#   rss = ['rss']
-#   section = ['html', 'rss']
-#   taxonomy = ['html', 'rss']
-#   term = ['html', 'rss']
+# All available options are listed in hugo.toml.example
+
+[module]
+  [module.hugoVersion]
+    min = "0.170.0"
 
 [languages]
   [languages.en]
@@ -34,51 +34,30 @@ enableEmoji = true
     title = 'Hermit - V2 (IT)'
     locale = 'it'
     direction = 'ltr'
+    label = 'Italian'
     [languages.it.params]
       homeSubtitle = "Tema Hugo minimalista, pronto per la produzione, con tipografia nitida, design leggero, ottimizzato per i dispositivi mobili, SEO e reattivo per blogger e sviluppatori moderni"
     weight = 3
- 
-locale = "en-US"
 
-# title = "Hermit - V2"
-# enableGitInfo = true
+[pagination]
+  pagerSize = 10
 
-pygmentsCodefences  = true
-pygmentsUseClasses  = true
-#hasCJKLanguage = true
-
-rssLimit = 10
-
-copyright = "This work is licensed under the MIT License."
-enableEmoji = true
-
-#[services]
-#  [services.disqus]
-#    shortname = ''
-#  [services.googleAnalytics]
-#    id = ''
-
-#[frontmatter]
-#  date = ["lastmod", "date", "publishDate"]
-#  lastmod = ["date", "lastmod", ":git", "publishDate"]
-#  publishDate = ["publishDate", "date"]
-#  expiryDate = ["expiryDate"]
+[services]
+  [services.rss]
+    limit = 10
 
 [params.author]
   name = "BLZR"
   about = "about-hugo"
 
-[blackfriday]
-  # hrefTargetBlank = true
-  # noreferrerLinks = true
-  # nofollowLinks = true
-
 [taxonomies]
   tag = "tags"
-  # Categories are disabled by default.
-  # category = "categories"
 
 [markup]
+  # Use the CSS classes in assets/scss/_syntax.scss instead of inline colours
+  [markup.highlight]
+    codeFences = true
+    noClasses = false
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true
@@ -104,42 +83,28 @@ enableEmoji = true
 [params]
   # Metadata mostly used in document's head
   description = "Continuing Hermit's legacy to be minimal and fast theme"
-  # images = [""]
   themeColor = "#494f5c"
   accentColor = "#018472"
 
-  #homeSubtitle = "Continuing Hermit's legacy to be minimal and fast theme"
   footerCopyright = ' <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a>'
-  # bgImg = ""
-  # gitUrl = "https://github.com/1bl4z3r/hermit-V2/tree/staging"
   justifyContent = false
   code_copy_button = true
   homeSubtitlePrinter = true
-  scrollToTop = true 
+  scrollToTop = true
   global_mathjax = false
-  # legacyLayout = false
   shareSocial = true
-  # googleTagManager = "GTM-XXXXXXXX"
-  # tagSymbol = "#"
-  # categorySymbol = "⊲"
   pinned = "Pinned Posts"
-  # pinnedSVGname = "pin"
   listLayout = ["description","tags"] # Supported : legacy, description, categories, tags
   brainMade = ["single","posts"]
   humansTxt = true
-  # denyRobots = "noindex, nofollow, noarchive"
-  # allowRobots = "index, follow"
-  # siteNoIndex = false
-  # noIndexPages = ["404 Page not found"]
-  # footerHideThemeName = false
-  # usesAnimation = true
-  # mathjaxLib = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
-  # mermaidLib = "https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs"
+  paginate = true
+  readingProgress = true
+  codeLanguage = true
 
   [params.pages]
     LastmodOpen = '['
     LastmodClose = ']'
-    readTimeSeparator = "\u2026 \u23F2 Reading Time:"
+    readTimeSeparator = "\u2026 \u23F2 Reading Time: "
     lastUpdatedOn = "Last updated on: "
     relatedPosts = true
 
@@ -149,10 +114,18 @@ enableEmoji = true
     NumDateShort = "2006-01-02"
     NumDateLong = "2006-01-02 15:04 -0700"
 
+  [params.search]
+    enable = true
+
+  [params.figure]
+    placeholder = "blur"   # shown while an image loads: "blur", "color" or "none"
+    zoom = false           # true lets every standalone figure open in the lightbox
+
   [params.gallery]
     enable = true
-    width = '300'
-    layout = "grid"
+    thumbnail = '300'      # cell size, or row height for justified and carousel
+    layout = "grid"        # "grid", "justified", "carousel" or "masonry"
+    captions = "hover"     # "hover", "always" or "none"
 
   [params.speculation]
     enableSpeculation = true

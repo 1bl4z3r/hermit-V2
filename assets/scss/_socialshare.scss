@@ -1,4 +1,5 @@
 #share-links {
+  @include popover-reset;
   position: fixed;
   bottom: 7em;
   right: 0.5em;
@@ -11,6 +12,15 @@
   border-radius: 10px;
   border: 2px solid $share-links-border-color;
   border-style: outset;
+
+  // Scroll on short screens, such as phones held sideways
+  max-height: calc(100vh - 8em);
+  overflow-y: auto;
+
+  &:popover-open {
+    display: block;
+    animation-name: bounceInRight;
+  }
 
   ul {
     list-style: none;
@@ -33,5 +43,6 @@
   #share-links {
     right: 0.2em;
     bottom: 8em;
+    max-height: calc(100vh - 9em);
   }
 }

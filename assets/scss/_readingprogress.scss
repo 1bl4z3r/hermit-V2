@@ -1,0 +1,49 @@
+// ==========================================
+// READING PROGRESS BAR
+// ==========================================
+// Fills while the article scrolls by, using a scroll-driven animation. Hidden in browsers without
+// support. It only moves with the reader's own scrolling, so it also shows with reduced motion.
+$reading-progress-height: 3px !default;
+$reading-progress-color: $typewriter !default;
+
+.reading-progress {
+  display: none;
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  article:has(> .reading-progress) {
+    view-timeline: --article block;
+  }
+
+  .reading-progress {
+    display: block;
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: $reading-progress-height;
+    background: $reading-progress-color;
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation: reading-progress linear both;
+    animation-timeline: --article;
+    // From the top of the article at the top of the window, to its end at the bottom of the window
+    animation-range: exit-crossing 0% entry-crossing 100%;
+  }
+
+  @media print {
+    .reading-progress {
+      display: none;
+    }
+  }
+}
+
+[dir="rtl"] .reading-progress {
+  transform-origin: 100% 50%;
+}
+
+@keyframes reading-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

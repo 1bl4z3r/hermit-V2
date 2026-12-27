@@ -1,0 +1,7 @@
+{{- /* Featured image behind the page. The header button opens it as a popover; clicking the image or pressing Esc closes it. */ -}}
+<div class="bg-img" id="bg-img" popover>
+	<button class="bg-img-close" popovertarget="bg-img" popovertargetaction="hide" aria-label="{{ i18n "close" | default "Close" }}"></button>
+	{{- with .Params.ImgCopyright }}
+	<div class="bg-img-copyright">{{ . | safeHTML }}</div>
+	{{- end }}
+</div>

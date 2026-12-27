@@ -1,0 +1,22 @@
+{{- /* Adds a bar with the file name and language above highlighted code:
+       ```toml {file="hugo.toml"}
+       The language alone is only shown when params.codeLanguage is true. */ -}}
+{{- $html := (transform.HighlightCodeBlock .).Wrapped -}}
+{{- $file := .Attributes.file -}}
+{{- /* Hugo also writes the attribute on the element, where it is not valid HTML */ -}}
+{{- if $file }}{{ $html = replaceRE ` file="[^"]*"` "" $html 1 | safeHTML }}{{ end -}}
+{{- $type := .Type | lower -}}
+{{- $lang := "" -}}
+{{- if and site.Params.codeLanguage $type (not (in (slice "text" "txt" "plain" "plaintext" "none") $type)) -}}
+  {{- $names := dict "bash" "Bash" "bat" "Batch" "c#" "C#" "cpp" "C++" "cs" "C#" "csharp" "C#" "docker" "Dockerfile" "dockerfile" "Dockerfile" "go-html-template" "Go template" "go-text-template" "Go template" "golang" "Go" "graphql" "GraphQL" "javascript" "JavaScript" "js" "JavaScript" "jsx" "JSX" "kt" "Kotlin" "latex" "LaTeX" "makefile" "Makefile" "md" "Markdown" "mysql" "MySQL" "objective-c" "Objective-C" "php" "PHP" "powershell" "PowerShell" "ps1" "PowerShell" "py" "Python" "rb" "Ruby" "rs" "Rust" "sh" "Shell" "shell" "Shell" "ts" "TypeScript" "tsx" "TSX" "typescript" "TypeScript" "yml" "YAML" "zsh" "Zsh" -}}
+  {{- $upper := slice "css" "csv" "html" "http" "ini" "json" "json5" "jsonc" "scss" "sql" "svg" "toml" "xml" "yaml" -}}
+  {{- $lang = index $names $type | default (cond (in $upper $type) (upper $type) (strings.FirstUpper $type)) -}}
+{{- end -}}
+{{- if or $file $lang -}}
+<div class="code-block">
+<div class="code-head">{{ with $file }}<span class="code-file">{{ . }}</span>{{ end }}{{ with $lang }}<span class="code-lang">{{ . }}</span>{{ end }}</div>
+{{ $html }}
+</div>
+{{- else -}}
+{{- $html -}}
+{{- end -}}

@@ -31,41 +31,19 @@ Put the following in `hugo.toml`
           inline = [['\(', '\)']]
 {{< /highlight >}}
 
-Mathjax support is implemented via partials. Please find partial in `/layouts/_partials/mathjax.html`
+LaTeX is converted to MathML while Hugo builds the site, so visitors don't download any math scripts. This is done in `/layouts/_markup/render-passthrough.html`.
 
-{{< highlight html "linenos=table,linenostart=1" >}}
-{{ if or (.Site.Params.global_mathjax) (.Params.mathjax) }}
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-{{ $mathjaxa := resources.Get "js/mathjax/mathjax-assistant.js"}}
-{{ $mathjaxscript := slice $mathjaxa | resources.Concat "js/mathjaxs.js" | minify | fingerprint -}}
-<script type="text/javascript" id="MathJax-script" async src="{{ $mathjaxscript.Permalink }}" {{ printf "integrity=%q" $mathjaxscript.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>
-{{ end }}
+If you would rather render LaTeX in the browser with [MathJax](https://www.mathjax.org/), set `mathjaxLib` in `hugo.toml`. MathJax can then be configured in `/assets/js/mathjax-assistant.js`.
+
+{{< highlight toml "linenos=table,linenostart=1" >}}
+[params]
+  mathjaxLib = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
 {{< /highlight >}}
 
-Finally, Javacript. Mathjax has two JS.
+You can enable LaTeX support in following ways:
 
-- `mathjax@3/es5/tex-chtml.js` (This is the main library downloaded from [jsDelivr](https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js))
-- `/assets/js/mathjax/mathjax-assistant.js` (You may extend this according to your liking)
-
-{{< highlight javascript "linenos=table,linenostart=1" >}}
-MathJax = {
-  tex: {
-      displayMath: [['\\[', '\\]'], ['$$', '$$']],
-      inlineMath: [['\\(', '\\)']]
-      // processEscapes: true,
-      // processEnvironments: true,
-  }
-  // options: {
-  //     skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
-  //     enableMenu: false
-  // }
-};
-{{< /highlight >}}
-
-You can invoke partial in following ways:
-
-1. If you want global Mathjax support (for technical blog): set `global_mathjax` to true in hugo.toml
-2. If you want mathjax support in individual articles : add `mathjax : true` to Frontmatter
+1. If you want global LaTeX support (for technical blog): set `global_mathjax` to true in hugo.toml
+2. If you want LaTeX support in individual articles : add `mathjax : true` to Frontmatter
 
 ### \(LaTeX\) in action
 
@@ -146,14 +124,14 @@ $$
 
 
 
-When $a \ne 0$, there are two solutions to \(ax^2 + bx + c = 0\) and they are
+When \(a \ne 0\), there are two solutions to \(ax^2 + bx + c = 0\) and they are
 $$x = {-b \pm \sqrt{b^2-4ac} \over 2a}.$$
 
 
 
-\begin{equation} 
+$$
 S (ω)=1.466\, H_s^2 \,  \frac{ω_0^5}{ω^6 }  \, e^[-3^ { ω/(ω_0  )]^2}
-\end{equation}
+$$
 
 
 

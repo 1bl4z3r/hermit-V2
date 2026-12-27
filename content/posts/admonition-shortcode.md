@@ -3,10 +3,10 @@ title: "Admonition Shortcode"
 slug : "admonition-shortcode"
 date: 2023-10-20T20:06:06+05:30
 ShowLastmod : true
-Lastmod : 2026-03-06T20:30:30+05:30
+Lastmod : 2026-12-27
 draft: false
 featuredImg: ""
-description : 'This explains admonition shortcode implementation'
+description : 'Highlight a note, tip or warning, or hide details until the reader opens them.'
 tags: 
   - Demo
   - Typography
@@ -18,6 +18,8 @@ readTime : true
 ---
 
 The `admonition` shortcode supports **8** types of banners to help you put a notice on your page.
+
+It works without any setting in `hugo.toml`.
 
 *Markdown or HTML format in the content is supported.*
 
@@ -81,7 +83,7 @@ The rendered output looks like this:
 A **tip** banner
 {{< /admonition >}}
 
-### Summary
+## Summary
 Summary is implemented in the admonition shortcode using type as `summary`.
 ```markdown
 {{</* admonition type=summary title="This is a Summary headline" */>}}

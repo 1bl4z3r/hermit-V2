@@ -45,3 +45,84 @@ other = "Imagen Presentada"
 
 [Summary]
 other = "Resumen"
+
+[permalink]
+other = "Enlace a esta sección"
+
+[taskDone]
+other = "Completado"
+
+[taskNotDone]
+other = "No completado"
+
+[close]
+other = "Cerrar"
+
+[gallery]
+other = "Galería de imágenes"
+
+[lightbox]
+other = "Visor de imágenes"
+
+[previousImage]
+other = "Imagen anterior"
+
+[nextImage]
+other = "Imagen siguiente"
+
+[download]
+other = "Descargar imagen"
+
+[copyLink]
+other = "Copiar enlace"
+
+[linkCopied]
+other = "Enlace copiado"
+
+[search]
+other = "Buscar"
+
+[searchPlaceholder]
+other = "Buscar entradas…"
+
+[searchCount]
+other = "Resultados"
+
+[searchEmpty]
+other = "No se encontraron resultados"
+
+[searchFailed]
+other = "No se pudo cargar la búsqueda"
+
+[seriesPart]
+other = "Parte {{ .part }} de {{ .total }}"
+
+[nextInSeries]
+other = "Siguiente en esta serie"
+
+[pagination]
+other = "Paginación"
+
+[pageNumber]
+other = "Página {{ .number }}"
+
+[previousPage]
+other = "Página anterior"
+
+[nextPage]
+other = "Página siguiente"
+
+[tabs]
+other = "Opciones"
+
+[readHours]
+one = "{{ .Count }} hora"
+other = "{{ .Count }} horas"
+
+[readMinutes]
+one = "{{ .Count }} minuto"
+other = "{{ .Count }} minutos"
+
+[readSeconds]
+one = "{{ .Count }} segundo"
+other = "{{ .Count }} segundos"

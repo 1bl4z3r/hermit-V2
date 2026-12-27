@@ -1,7 +1,8 @@
 +++
 title = "Getting Started with Hugo"
+series = "Learning Hugo"
+seriesPart = 1
 tags = [
-    "go",
     "golang",
     "hugo",
     "development",

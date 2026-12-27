@@ -1,11 +1,5 @@
 {{ define "head" }}
-	{{ if .Params.featuredImg -}}
-	<style>.bg-img {background-image: url('{{.Params.featuredImg}}');}</style>
-	{{- else if .Params.images -}}
-		{{- range first 1 .Params.images -}}
-		<style>.bg-img {background-image: url('{{. | absURL}}');}</style>
-		{{- end -}}
-	{{- end -}}
+	{{ partial "bg-image.html" . }}
 {{ end }}
 
 {{ define "header" }}
@@ -14,19 +8,21 @@
 
 {{ define "main" }}
 	{{- if (or .Params.images .Params.featuredImg) }}
-	<div class="bg-img"></div>
-	{{- if .Params.ImgCopyright }}<div class="bg-img-copyright">{{ .Params.ImgCopyright | safeHTML }}</div>{{- end }}
+	{{ partial "bg-image-layer.html" . }}
 	{{- end }}
 	<main class="site-main section-inner {{- if ne false .Site.Params.usesAnimation }} animated fadeIn faster {{- end -}}">
 		{{- if and (not (eq .Site.Params.legacyLayout nil)) (.Site.Params.legacyLayout) -}}
 		<article class="thin">
+			{{- if and site.Params.readingProgress (ne false .Params.readingProgress) }}<div class="reading-progress" aria-hidden="true"></div>{{ end }}
 			<header class="post-header">
 				<div class="post-date"><span>{{ .Date.Format (default "Jan 2, 2006" .Site.Params.dateform.LongDate) }}</span></div>
 				<h1>{{ .Title }}</h1>
 			</header>
+			{{ partial "series.html" . }}
 			<div class="content">
-				{{ .Content | safeHTML }}
+				{{ partial "page-content.html" . }}
 			</div>
+			{{ partial "series-next.html" . }}
 			{{- if $.Site.Params.pages.relatedPosts }}
 			{{- partial "related-posts.html" . -}}
 			{{- end }}
@@ -35,15 +31,18 @@
 		</article>
 		{{- else -}}
 		<article class="thin">
+			{{- if and site.Params.readingProgress (ne false .Params.readingProgress) }}<div class="reading-progress" aria-hidden="true"></div>{{ end }}
 			<header class="post-header">
 				<div class="post-date"><span>{{ .Date.Format (default "Jan 2, 2006" .Site.Params.dateform.LongDate) }}</span></div>
 				<h1>{{ .Title }}</h1>
 			</header>
 			<div class="post-description">{{- partial "posts_single_info.html" . -}}</div>
 			<hr class="post-end">
+			{{ partial "series.html" . }}
 			<div class="content">
-				 {{ .Content | safeHTML }}
+				 {{ partial "page-content.html" . }}
 			</div>
+			{{ partial "series-next.html" . }}
 			{{ partial "brainMade.html" . }}
 			{{- if $.Site.Params.pages.relatedPosts }}
 			{{- partial "related-posts.html" . -}}
@@ -51,7 +50,7 @@
 		</article>
 		{{- end -}}
 		{{- if .Params.toc }}
-		<aside id="toc">
+		<aside id="toc" popover="manual">
 			<div class="toc-title">{{- if fileExists "i18n" -}} {{ i18n "tableOfContents" }} {{- else -}} Table of Contents {{- end -}}</div>
 			{{ .TableOfContents }}
 		</aside>

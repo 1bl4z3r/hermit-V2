@@ -1,0 +1,18 @@
+{{- /* Renders LaTeX to MathML at build time, so no math script is needed in the browser.
+     Setting params.mathjaxLib switches back to client-side MathJax. */ -}}
+{{- $block := eq .Type "block" -}}
+{{- $raw := cond $block (printf "$$%s$$" .Inner) (printf "\\(%s\\)" .Inner) -}}
+{{- $enabled := or site.Params.global_mathjax .Page.Params.mathjax -}}
+{{- if and $enabled (not site.Params.mathjaxLib) -}}
+  {{- with try (transform.ToMath .Inner (dict "output" "mathml" "displayMode" $block)) -}}
+    {{- with .Err -}}
+      {{- warnf "Could not render LaTeX on page %q: %s" $.Page.Path . -}}
+      {{- $raw -}}
+    {{- else -}}
+      {{- $.Page.Store.Set "hasBuildTimeMath" true -}}
+      {{- .Value -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- $raw -}}
+{{- end -}}

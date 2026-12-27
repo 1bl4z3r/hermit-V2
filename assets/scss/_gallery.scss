@@ -49,8 +49,7 @@
             }
         }
 
-        // Anchor wrapping the image (present when figure's `link` param is set).
-        // Must fill the figure so the whole cell is clickable.
+        // Link to the large image, filling the whole cell
         > a {
             display: block;
             width: 100%;
@@ -89,42 +88,47 @@
             transform: translateY(100%); // Start off-screen below the cell.
             transition: opacity 0.3s ease, transform 0.3s ease;
 
-            // The figure shortcode may render an h4 title + p caption.
-            // Suppress the h4 inside gallery thumbnails — too noisy at small size.
-            h4 { display: none; }
+            // The figure shortcode may render a .figure-title + p caption.
+            // Suppress the title inside gallery thumbnails — too noisy at small size.
+            .figure-title { display: none; }
             p  { margin: 0; }
         }
 
-        // No-JS hover overlay: covers the figure with a warning message.
-        // Shown by default; gallery.js sets [data-js] on the .image-gallery
-        // container once it runs, which suppresses this via the rule below.
-        &::after {
-            content: '\26A0\FE0F  Lightbox requires JavaScript'; // ⚠️
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: $gallery-item-caption-background;
-            color: $gallery-item-caption-color;
-            font-size: 0.85em;
-            text-align: center;
-            padding: 1em;
-            box-sizing: border-box;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            pointer-events: none; // Do not block mouse events on the figure itself.
-        }
-
-        &:hover::after {
+        // Keyboard users see the caption too
+        &:focus-within figcaption {
             opacity: 1;
+            transform: none;
         }
     }
 
-    // Suppress the no-JS overlay once gallery.js has confirmed JS is active.
-    &[data-js] figure::after {
+    // captions="always": below the image instead of over it on hover
+    &--captions-always figure figcaption {
+        position: static;
+        opacity: 1;
+        transform: none;
+    }
+
+    &--captions-none figure figcaption {
         display: none;
     }
+}
+
+// Undo the content link underline on image links
+.content figure > a.lightbox-open {
+    &,
+    &:hover {
+        box-shadow: none;
+    }
+
+    &:focus-visible {
+        outline: 3px solid $lightbox-close-nav-color;
+        outline-offset: -3px;
+    }
+}
+
+figure[data-zoom] > a.lightbox-open {
+    display: block;
+    cursor: zoom-in;
 }
 
 
@@ -157,6 +161,73 @@
         img {
             height: 100%; // Must be 100% so object-fit: cover fills the square.
         }
+    }
+}
+
+
+// With captions below the image, the cell grows and only the image stays square
+.content .image-gallery--grid.image-gallery--captions-always figure {
+    height: auto !important;
+
+    > a { height: $thumbnail; }
+}
+
+
+// ---------------------------------------------------------------------------
+// Justified layout  (.image-gallery--justified)
+// Rows of equal height that keep each photo's proportions. figure.html sets --ratio (width / height).
+// ---------------------------------------------------------------------------
+
+.content .image-gallery--justified {
+    display: flex;
+    flex-wrap: wrap;
+
+    // Absorbs the free space of the last row, so its images are not stretched
+    &::after {
+        content: '';
+        flex: 1000000 1 0;
+    }
+
+    figure {
+        flex: var(--ratio) 1 calc(var(--ratio) * #{$thumbnail} * .75);
+
+        > a {
+            height: auto;
+            aspect-ratio: var(--ratio);
+        }
+
+        img { height: 100%; }
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// Carousel layout  (.image-gallery--carousel)
+// One row that scrolls sideways and snaps to each image.
+// ---------------------------------------------------------------------------
+
+.content .image-gallery--carousel {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: $lightbox-close-color-hover transparent;
+
+    figure {
+        flex: 0 0 auto;
+        width: calc(var(--ratio) * #{$thumbnail});
+        max-width: 85%; // the next image always peeks in
+        scroll-snap-align: center;
+
+        &:hover { transform: none; }
+
+        > a {
+            height: auto;
+            aspect-ratio: var(--ratio);
+        }
+
+        img { height: 100%; }
     }
 }
 
@@ -233,100 +304,115 @@
 
 
 // ---------------------------------------------------------------------------
-// Lightbox
+// Lightbox  (<dialog>, see layouts/_partials/lightbox.html)
 // ---------------------------------------------------------------------------
 
+html:has(.lightbox-overlay[open]) {
+    overflow: hidden; // the page behind does not scroll
+}
+
 .lightbox-overlay {
-    position: fixed;
-    inset: 0; // Shorthand for top/right/bottom/left: 0.
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-sizing: border-box;
+    color: $lightbox-caption-color;
     background-color: $lightbox-overlay-background;
-    display: none;         // Hidden by default; JS adds .active to show.
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    opacity: 0;
-    transition: opacity 0.3s ease-in-out;
+    touch-action: pan-y pinch-zoom; // sideways swipes are handled in gallery.js
 
-    &.active {
-        display: flex;
-        opacity: 1;
-    }
+    &::backdrop { background: none; }
 
-    // Content box: holds the enlarged image and its caption.
     .lightbox-content {
-        position: relative;
-        max-width: 90vw;
-        max-height: 90vh;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        transform: scale(0.9); // Pop-in effect — scales to 1 when active.
-        transition: transform 0.3s ease-in-out;
-
-        img {
-            display: block;
-            object-fit: contain; // Show the full image; letterbox if needed.
-            border-radius: 4px;
-            box-shadow: $lightbox-image-box-shadow;
-            flex-shrink: 1;
-            min-height: 0;   // Prevents flex overflow in some browsers.
-            max-width: 100%;
-            max-height: 100%;
-        }
-
-        .lightbox-title {
-            color: $lightbox-caption-color;
-            text-align: center;
-            margin-top: 10px;
-            font-size: 1.1em;
-            font-weight: bold;
-            padding: 0 10px;
-            flex-shrink: 0;
-        }
-
-        .lightbox-caption {
-            color: $lightbox-caption-color;
-            text-align: center;
-            margin-top: 10px;
-            font-size: 1em;
-            padding: 5px 10px;
-            flex-shrink: 0; // Caption never shrinks — image does instead.
-        }
+        gap: 10px;
+        height: 100%;
+        padding: 60px 5vw 20px;
+        box-sizing: border-box;
     }
 
-    &.active .lightbox-content {
-        transform: scale(1);
-    }
-
-    // Shared styles for close button and prev/next arrows.
-    .lightbox-close,
-    .lightbox-nav {
-        position: absolute;
-        color: $lightbox-close-nav-color;
-        cursor: pointer;
-        transition: color 0.2s ease, background-color 0.2s ease;
+    .lightbox-image {
+        display: block;
+        flex: 0 1 auto;
+        min-height: 0;
+        max-width: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 4px;
+        box-shadow: $lightbox-image-box-shadow;
         user-select: none;
     }
 
-    .lightbox-close {
-        top: 15px;
-        right: 20px;
-        font-size: 35px;
+    .lightbox-text {
+        flex-shrink: 0;
+        text-align: center;
+    }
+
+    .lightbox-title {
+        font-size: 1.1em;
         font-weight: bold;
-        &:hover { color: $lightbox-close-color-hover; }
+    }
+
+    .lightbox-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+    }
+
+    .lightbox-counter { margin-right: auto; }
+
+    .lightbox-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: none;
+        border-radius: 20%;
+        font-size: 24px;
+        color: $lightbox-close-nav-color;
+        background-color: $lightbox-nav-background-color;
+        cursor: pointer;
+        transition: color .2s ease, background-color .2s ease;
+
+        &:hover {
+            color: $lightbox-close-color-hover;
+            background-color: $lightbox-nav-background-color-hover;
+        }
+
+        &[hidden] { display: none; }
     }
 
     .lightbox-nav {
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 40px;
-        font-weight: bold;
-        background-color: $lightbox-nav-background-color;
-        padding: 10px 15px;
-        border-radius: 20%;
-        &:hover { background-color: $lightbox-nav-background-color-hover; }
-        &.prev { left: 15px; }
-        &.next { right: 15px; }
+        position: absolute;
+        top: calc(50% - 22px);
+
+        &.prev { left: 12px; }
+        &.next { right: 12px; }
     }
 }
+
+// The thumbnail grows into the large image while the rest of the page cross-fades.
+// gallery.js adds the class, so this does not affect the transitions between pages.
+html.lightbox-transition {
+    #site-header { view-transition-name: none; }
+
+    &::view-transition-old(root) { animation: lightbox-fade-out .25s ease both; }
+    &::view-transition-new(root) { animation: lightbox-fade-in .25s ease both; }
+}
+
+@keyframes lightbox-fade-out { to { opacity: 0; } }
+@keyframes lightbox-fade-in { from { opacity: 0; } }

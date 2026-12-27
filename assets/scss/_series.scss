@@ -1,0 +1,48 @@
+// ==========================================
+// POST SERIES (see layouts/_partials/series.html)
+// ==========================================
+.series {
+  margin: 1.5em 0;
+  padding: .7em 1em;
+  font-size: .9rem;
+  border: $related-posts-border;
+  border-radius: $related-posts-border-radius;
+
+  summary {
+    cursor: pointer;
+  }
+
+  .series-name {
+    font-weight: bold;
+  }
+
+  .series-part {
+    margin-left: .4em;
+    @include dimmed;
+  }
+
+  ol {
+    margin: .4em 0 0;
+    padding-left: 1.8em;
+  }
+
+  // Keep links at least 24px tall so they are easy to tap
+  li > * {
+    display: inline-block;
+    padding: 4px 0;
+  }
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  [aria-current] {
+    font-weight: bold;
+  }
+}
+
+.series-next a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -5,6 +5,17 @@
   opacity: $dimmed-opacity;
 }
 
+// Removes the browser's default popover look (centred box with its own colours)
+@mixin popover-reset {
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: visible;
+  color: inherit;
+  background-color: transparent;
+}
+
 @mixin aTag {
   a {
     word-wrap: break-word;

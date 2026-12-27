@@ -42,3 +42,87 @@ other = "Immagine in primo piano"
 
 [Summary]
 other = "Riassunto"
+
+[permalink]
+other = "Link a questa sezione"
+
+[taskDone]
+other = "Completato"
+
+[taskNotDone]
+other = "Non completato"
+
+[close]
+other = "Chiudi"
+
+[gallery]
+other = "Galleria di immagini"
+
+[lightbox]
+other = "Visualizzatore di immagini"
+
+[previousImage]
+other = "Immagine precedente"
+
+[nextImage]
+other = "Immagine successiva"
+
+[download]
+other = "Scarica immagine"
+
+[copyLink]
+other = "Copia link"
+
+[linkCopied]
+other = "Link copiato"
+
+[seeAlso]
+other = "Vedi anche"
+
+[search]
+other = "Cerca"
+
+[searchPlaceholder]
+other = "Cerca negli articoli…"
+
+[searchCount]
+other = "Risultati"
+
+[searchEmpty]
+other = "Nessun risultato trovato"
+
+[searchFailed]
+other = "Impossibile caricare la ricerca"
+
+[seriesPart]
+other = "Parte {{ .part }} di {{ .total }}"
+
+[nextInSeries]
+other = "Prossimo articolo della serie"
+
+[pagination]
+other = "Paginazione"
+
+[pageNumber]
+other = "Pagina {{ .number }}"
+
+[previousPage]
+other = "Pagina precedente"
+
+[nextPage]
+other = "Pagina successiva"
+
+[tabs]
+other = "Opzioni"
+
+[readHours]
+one = "{{ .Count }} ora"
+other = "{{ .Count }} ore"
+
+[readMinutes]
+one = "{{ .Count }} minuto"
+other = "{{ .Count }} minuti"
+
+[readSeconds]
+one = "{{ .Count }} secondo"
+other = "{{ .Count }} secondi"

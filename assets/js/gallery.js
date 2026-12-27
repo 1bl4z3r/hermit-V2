@@ -1,304 +1,207 @@
-// assets/js/gallery.js
-//
-// Attaches lightbox behaviour to all `.image-gallery` containers on the page.
-// Figures inside a gallery are treated as a navigable group; clicking any
-// figure opens the lightbox at that position.
-//
-// Full-image URL resolution (per figure):
-//   1. figure > a[href]  — used when the figure shortcode's `link` param is set.
-//   2. figure picture img[src]  — Hugo-processed local asset (webp or fallback).
-//   3. figure img[src]  — static or remote image (no <picture> wrapper).
-//
-// Title resolution (per figure):
-//   1. figcaption > h4 text — from figure's `title` param.
-//
-// Caption resolution (per figure):
-//   1. figcaption > p text — from figure's `caption` / `attr` params.
-//   2. figcaption text     — fallback if no <p> child.
-//   3. img[alt]            — last resort.
+// Lightbox for galleries and zoomable figures. The markup is in layouts/_partials/lightbox.html.
+// Every thumbnail is a normal link to the large image, so it still opens without this script.
+(() => {
+  const dialog = document.querySelector('dialog.lightbox-overlay');
+  if (!dialog?.showModal) return;
 
-document.addEventListener('DOMContentLoaded', () => {
+  const $ = (selector) => dialog.querySelector(selector);
+  const image = $('.lightbox-image');
+  const title = $('.lightbox-title');
+  const caption = $('.lightbox-caption');
+  const download = $('.lightbox-download');
+  const share = $('.lightbox-share');
+  const status = $('.lightbox-status');
 
-    // -------------------------------------------------------------------------
-    // Build lightbox DOM
-    // The lightbox is created once and reused for every gallery on the page.
-    // -------------------------------------------------------------------------
+  // Each item knows its group (the images to move between) and its own link, e.g. #gallery-1-3
+  const items = new Map();
+  let current = null;
+  let pushed = false; // whether opening added a history entry
+  let opening = false;
 
-    const lightboxOverlay = document.createElement('div');
-    lightboxOverlay.className = 'lightbox-overlay';
-    lightboxOverlay.id = 'imageLightbox';
-    lightboxOverlay.setAttribute('role', 'dialog');
-    lightboxOverlay.setAttribute('aria-modal', 'true');
-    lightboxOverlay.setAttribute('aria-label', 'Image lightbox');
-
-    const lightboxContent = document.createElement('div');
-    lightboxContent.className = 'lightbox-content';
-
-    const lightboxImage = document.createElement('img');
-    lightboxImage.alt = 'Lightbox image';
-
-    const lightboxTitle = document.createElement('div');
-    lightboxTitle.className = 'lightbox-title';
-
-    // aria-live: announces caption/title changes to screen readers when
-    // navigating between images without closing the dialog.
-    const lightboxCaption = document.createElement('div');
-    lightboxCaption.className = 'lightbox-caption';
-    lightboxCaption.setAttribute('aria-live', 'polite');
-
-    const closeButton = document.createElement('span');
-    closeButton.className = 'lightbox-close';
-    closeButton.innerHTML = '&times;';
-    closeButton.setAttribute('role', 'button');
-    closeButton.setAttribute('aria-label', 'Close lightbox');
-    closeButton.setAttribute('tabindex', '0');
-
-    const prevButton = document.createElement('span');
-    prevButton.className = 'lightbox-nav prev';
-    prevButton.innerHTML = '&#10094;';
-    prevButton.setAttribute('role', 'button');
-    prevButton.setAttribute('aria-label', 'Previous image');
-    prevButton.setAttribute('tabindex', '0');
-
-    const nextButton = document.createElement('span');
-    nextButton.className = 'lightbox-nav next';
-    nextButton.innerHTML = '&#10095;';
-    nextButton.setAttribute('role', 'button');
-    nextButton.setAttribute('aria-label', 'Next image');
-    nextButton.setAttribute('tabindex', '0');
-
-    lightboxContent.appendChild(lightboxImage);
-    lightboxContent.appendChild(lightboxTitle);
-    lightboxContent.appendChild(lightboxCaption);
-    lightboxOverlay.appendChild(lightboxContent);
-    lightboxOverlay.appendChild(closeButton);
-    lightboxOverlay.appendChild(prevButton);
-    lightboxOverlay.appendChild(nextButton);
-    document.body.appendChild(lightboxOverlay);
-
-    // -------------------------------------------------------------------------
-    // Lightbox state
-    // -------------------------------------------------------------------------
-
-    /** @type {HTMLElement[]} Figures belonging to the currently open gallery. */
-    let currentItems = [];
-
-    /** @type {number} Index of the figure currently shown in the lightbox. */
-    let currentIndex = 0;
-
-    // -------------------------------------------------------------------------
-    // Helper: resolve the full-size image URL from a figure element
-    // -------------------------------------------------------------------------
-
-    /**
-     * Resolves the full-resolution image URL to open in the lightbox.
-     *
-     * Priority:
-     *   1. data-fullsrc  — Hugo-generated full-res permalink (local assets in
-     *                       gallery context, set by figure.html).
-     *   2. figure > a[href] — manual override via figure's `link` param (only
-     *                         present in standalone mode; suppressed in gallery).
-     *   3. img[src]      — thumbnail src; used for remote/static images where
-     *                       no separate full-res URL is available.
-     *
-     * @param {HTMLElement} figure
-     * @returns {string}
-     */
-    function resolveImageUrl(figure) {
-        // Priority 1: full-res URL injected by figure.html when inside a gallery.
-        const fullSrc = figure.dataset.fullsrc;
-        if (fullSrc) return fullSrc;
-
-        // Priority 2: explicit link param (standalone figure, not suppressed).
-        const anchor = figure.querySelector(':scope > a[href]');
-        if (anchor) return anchor.getAttribute('href');
-
-        // Priority 3: thumbnail src — remote / static images, no processing available.
-        const img = figure.querySelector('img');
-        return img ? img.getAttribute('src') : '';
-    }
-
-    // -------------------------------------------------------------------------
-    // Helper: resolve title text from a figure element
-    // -------------------------------------------------------------------------
-
-    /**
-     * Extracts the figure title from figcaption > h4 (figure's `title` param).
-     * @param {HTMLElement} figure
-     * @returns {string} Title string (may be empty).
-     */
-    function resolveTitle(figure) {
-        const h4 = figure.querySelector('figcaption h4');
-        return h4 ? h4.textContent.trim() : '';
-    }
-
-    // -------------------------------------------------------------------------
-    // Helper: resolve caption text from a figure element
-    // -------------------------------------------------------------------------
-
-    /**
-     * @param {HTMLElement} figure
-     * @returns {string} Caption string (may be empty).
-     */
-    function resolveCaption(figure) {
-        // Standard figure shortcode output: figcaption > p.
-        const p = figure.querySelector('figcaption p');
-        if (p) return p.textContent.trim();
-
-        // Fallback: raw figcaption text.
-        const figcaption = figure.querySelector('figcaption');
-        if (figcaption) return figcaption.textContent.trim();
-
-        // Last resort: img alt text.
-        const img = figure.querySelector('img');
-        return img ? (img.getAttribute('alt') || '') : '';
-    }
-
-    // -------------------------------------------------------------------------
-    // Attach click handlers to every figure inside every .image-gallery
-    // -------------------------------------------------------------------------
-
-    document.querySelectorAll('.image-gallery').forEach(gallery => {
-        // Mark the gallery as JS-active. _gallery.scss uses this attribute
-        // to suppress the no-JS hover overlay that is shown by default.
-        gallery.dataset.js = '';
-
-        // Collect all direct and nested figures in DOM order.
-        const figures = Array.from(gallery.querySelectorAll('figure'));
-
-        figures.forEach((figure, index) => {
-            const anchor = figure.querySelector(':scope > a');
-
-            if (anchor) {
-                // Intercept the default navigation so the lightbox opens instead.
-                anchor.addEventListener('click', e => {
-                    e.preventDefault();
-                    openLightbox(figures, index);
-                });
-            } else {
-                // No <a> wrapper — attach the click handler to the figure itself.
-                figure.addEventListener('click', () => {
-                    openLightbox(figures, index);
-                });
-            }
-        });
+  const addGroup = (figures, hashFor) => {
+    const group = [];
+    figures.forEach((figure) => {
+      const link = figure.querySelector('.lightbox-open');
+      if (!link) return;
+      const item = { figure, link, group, index: group.length };
+      item.hash = hashFor(item.index);
+      group.push(item);
+      items.set(item.hash, item);
+      link.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return; // let people open a new tab
+        e.preventDefault();
+        open(item, true);
+      });
     });
+  };
 
-    // -------------------------------------------------------------------------
-    // Lightbox core functions
-    // -------------------------------------------------------------------------
+  document.querySelectorAll('.image-gallery').forEach((gallery) => {
+    addGroup(gallery.querySelectorAll('figure'), (i) => `#${gallery.id}-${i + 1}`);
+  });
+  document.querySelectorAll('figure[data-zoom]').forEach((figure) => {
+    addGroup([figure], () => `#${figure.dataset.zoom}`);
+  });
 
-    /**
-     * Opens the lightbox at the given index within the supplied figures array.
-     * @param {HTMLElement[]} figures
-     * @param {number} index
-     */
-    function openLightbox(figures, index) {
-        currentItems = figures;
-        currentIndex = index;
-        displayItem(currentIndex);
-        lightboxOverlay.classList.add('active');
-        updateNavButtons();
-        document.body.style.overflow = 'hidden';
+  const show = (item) => {
+    const { figure, link, group, index } = item;
+    const { width, height } = link.dataset;
+    current = item;
 
-        // Sync URL hash so the open image is linkable and browser-history aware.
-        // Format: #gallery-{galleryId}-{index}  e.g. #gallery-abc123-2
-        const galleryId = figures[0].closest('[data-gallery-id]')?.dataset.galleryId || 'gallery';
-        history.pushState({ galleryId, index }, '', `#${galleryId}-${index}`);
-
-        // Move focus into the lightbox for keyboard users.
-        closeButton.focus();
+    // Known dimensions reserve the right space before the image has loaded
+    image.removeAttribute('src');
+    for (const [name, value] of Object.entries({ width, height })) {
+      value ? image.setAttribute(name, value) : image.removeAttribute(name);
     }
+    image.alt = figure.querySelector('img').alt;
+    image.src = link.href;
 
-    function closeLightbox() {
-        lightboxOverlay.classList.remove('active');
-        lightboxImage.setAttribute('src', '');
-        lightboxImage.setAttribute('alt', '');
-        lightboxTitle.textContent   = '';
-        lightboxCaption.textContent = '';
-        document.body.style.overflow = '';
+    title.textContent = figure.querySelector('.figure-title')?.textContent ?? '';
+    caption.replaceChildren(...(figure.querySelector('figcaption p')?.cloneNode(true).childNodes ?? []));
+    $('.lightbox-counter').textContent = group.length > 1 ? `${index + 1} / ${group.length}` : '';
+    dialog.querySelectorAll('.lightbox-nav').forEach((button) => { button.hidden = group.length < 2; });
+    if (status) status.textContent = '';
+  };
 
-        // Clear the hash without adding a new history entry.
-        history.replaceState(null, '', window.location.pathname + window.location.search);
+  const neighbour = (step) => current.group[(current.index + step + current.group.length) % current.group.length];
+
+  // Load the images on either side once the current one is ready
+  image.addEventListener('load', () => {
+    if (!current || current.group.length < 2) return;
+    [1, -1].forEach((step) => { new Image().src = neighbour(step).link.href; });
+  });
+
+  const move = (step) => {
+    if (current.group.length < 2) return;
+    show(neighbour(step));
+    history.replaceState(history.state, '', current.hash);
+  };
+
+  // Morphs between the thumbnail and the large image where view transitions are available
+  const transition = (from, to, update) => {
+    if (!('animate' in dialog.dataset) || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      update();
+      return;
     }
-
-    /**
-     * Updates the lightbox image and caption for the given index.
-     * @param {number} index
-     */
-    function displayItem(index) {
-        const figure  = currentItems[index];
-        const url     = resolveImageUrl(figure);
-        const title   = resolveTitle(figure);
-        const caption = resolveCaption(figure);
-
-        lightboxImage.setAttribute('src', url);
-        lightboxImage.setAttribute('alt', title || caption); // Prefer title for alt text.
-        lightboxTitle.textContent   = title;
-        lightboxCaption.textContent = caption;
-
-        // Hide elements when empty to avoid blank space in the layout.
-        lightboxTitle.style.display   = title   ? '' : 'none';
-        lightboxCaption.style.display = caption ? '' : 'none';
-    }
-
-    /** Advances to the next figure, wrapping at the end. */
-    function showNext() {
-        currentIndex = (currentIndex + 1) % currentItems.length;
-        displayItem(currentIndex);
-        const galleryId = currentItems[0].closest('[data-gallery-id]')?.dataset.galleryId || 'gallery';
-        history.replaceState({ galleryId, index: currentIndex }, '', `#${galleryId}-${currentIndex}`);
-    }
-
-    /** Retreats to the previous figure, wrapping at the start. */
-    function showPrev() {
-        currentIndex = (currentIndex - 1 + currentItems.length) % currentItems.length;
-        displayItem(currentIndex);
-        const galleryId = currentItems[0].closest('[data-gallery-id]')?.dataset.galleryId || 'gallery';
-        history.replaceState({ galleryId, index: currentIndex }, '', `#${galleryId}-${currentIndex}`);
-    }
-
-    /** Shows or hides nav arrows depending on whether there are multiple items. */
-    function updateNavButtons() {
-        const display = currentItems.length > 1 ? 'block' : 'none';
-        prevButton.style.display = display;
-        nextButton.style.display = display;
-    }
-
-    // -------------------------------------------------------------------------
-    // Lightbox controls
-    // -------------------------------------------------------------------------
-
-    closeButton.addEventListener('click', closeLightbox);
-
-    // Allow Enter key activation for keyboard users (role=button spans are not
-    // natively keyboard-activatable like <button> elements).
-    closeButton.addEventListener('keydown', e => { if (e.key === 'Enter') closeLightbox(); });
-    prevButton.addEventListener('keydown',  e => { if (e.key === 'Enter') showPrev(); });
-    nextButton.addEventListener('keydown',  e => { if (e.key === 'Enter') showNext(); });
-
-    // Click on the backdrop (not on the image/caption) closes the lightbox.
-    lightboxOverlay.addEventListener('click', e => {
-        if (e.target === lightboxOverlay) closeLightbox();
+    const root = document.documentElement;
+    root.classList.add('lightbox-transition');
+    from.style.viewTransitionName = 'lightbox-image';
+    const run = document.startViewTransition(() => {
+      from.style.viewTransitionName = '';
+      update();
+      to.style.viewTransitionName = 'lightbox-image';
     });
-
-    nextButton.addEventListener('click', showNext);
-    prevButton.addEventListener('click', showPrev);
-
-    // Close lightbox if the user navigates back via browser history.
-    window.addEventListener('popstate', () => {
-        if (lightboxOverlay.classList.contains('active')) closeLightbox();
+    run.ready.catch(() => {}); // skipped, e.g. because the tab is hidden
+    run.finished.finally(() => {
+      to.style.viewTransitionName = '';
+      root.classList.remove('lightbox-transition');
     });
+  };
 
-    // Keyboard navigation: Escape closes, arrow keys navigate.
-    document.addEventListener('keydown', e => {
-        if (!lightboxOverlay.classList.contains('active')) return;
-
-        if (e.key === 'Escape') {
-            closeLightbox();
-        } else if (currentItems.length > 1) {
-            if (e.key === 'ArrowRight') showNext();
-            if (e.key === 'ArrowLeft')  showPrev();
-        }
+  const open = async (item, addHistory) => {
+    if (opening || dialog.open) return;
+    opening = true;
+    show(item);
+    // Give the image a moment to load so there is something to grow into
+    await Promise.race([image.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 250))]);
+    transition(item.figure.querySelector('img'), image, () => {
+      dialog.showModal();
+      opening = false;
     });
-});
+    if (addHistory) {
+      history.pushState(null, '', item.hash);
+      pushed = true;
+    }
+  };
+
+  const close = () => {
+    if (!dialog.open) return;
+    const { figure, link } = current;
+    transition(image, figure.querySelector('img'), () => {
+      dialog.close();
+      link.focus(); // the image that was showing last
+    });
+  };
+
+  // Runs however the dialog was closed: button, backdrop, Esc or the back button
+  dialog.addEventListener('close', () => {
+    current = null;
+    if (!items.has(location.hash)) return;
+    if (pushed) {
+      history.back();
+    } else {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    pushed = false;
+  });
+
+  dialog.addEventListener('cancel', (e) => { // Esc
+    e.preventDefault();
+    close();
+  });
+
+  // Back, forward and edited links
+  window.addEventListener('popstate', () => {
+    const item = items.get(location.hash);
+    if (!item) {
+      pushed = false;
+      close();
+    } else if (!dialog.open) {
+      open(item, false);
+    } else if (item !== current) {
+      show(item);
+    }
+  });
+
+  $('.lightbox-close').addEventListener('click', close);
+  $('.prev').addEventListener('click', () => move(-1));
+  $('.next').addEventListener('click', () => move(1));
+
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog || e.target.classList.contains('lightbox-content')) close();
+  });
+
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') move(1);
+    if (e.key === 'ArrowLeft') move(-1);
+  });
+
+  // Swipe sideways on touch screens, unless zoomed in
+  let start = null;
+  dialog.addEventListener('pointerdown', (e) => {
+    start = e.pointerType === 'touch' && e.isPrimary && (window.visualViewport?.scale ?? 1) <= 1.01 ? e : null;
+  });
+  dialog.addEventListener('pointercancel', () => { start = null; });
+  dialog.addEventListener('pointerup', (e) => {
+    if (!start || !e.isPrimary) return;
+    const x = e.clientX - start.clientX;
+    const y = e.clientY - start.clientY;
+    start = null;
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) move(x < 0 ? 1 : -1);
+  });
+
+  download?.addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = current.link.dataset.original;
+    link.download = '';
+    // Browsers ignore "download" for other sites, so open those in a new tab
+    if (link.origin !== location.origin) link.target = '_blank';
+    link.click();
+  });
+
+  if (share && !navigator.clipboard) share.hidden = true;
+  share?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      status.textContent = status.dataset.copied;
+    } catch (err) {
+      console.error(err);
+    }
+  });
+
+  // Opened from a shared link
+  const linked = items.get(location.hash);
+  if (linked) {
+    linked.figure.scrollIntoView({ block: 'center', behavior: 'instant' });
+    open(linked, false);
+  }
+})();

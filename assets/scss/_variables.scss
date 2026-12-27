@@ -73,7 +73,7 @@ $table-border-spacing: 0;
 $table-empty-cells: show;
 $table-width: 100%;
 $table-max-width: 100%;
-$table-th-td-padding: 1.5%;
+$table-th-td-padding: .5em .7em; // not in %, which browsers ignore when sizing columns
 $table-th-td-border: 1px solid;
 $table-th-font-weight: 700;
 $table-th-vertical-align: bottom;
@@ -92,7 +92,7 @@ $highlight-copy-btn-border-radius: 4px;
 $highlight-copy-btn-padding: 1px;
 $highlight-copy-btn-font-size: 0.7em;
 $highlight-copy-btn-line-height: 1.8;
-$highlight-copy-btn-opacity: 0.6;
+$highlight-copy-btn-opacity: 0.9;
 $highlight-copy-btn-min-width: 55px;
 $highlight-copy-btn-text-align: center;
 
@@ -107,6 +107,13 @@ $site-header-box-sizing: border-box;
 $site-header-box-shadow: -1px -2px 3px rgba(0, 0, 0, 0.45);
 $site-header-animation-duration: .3s;
 $site-header-animation-fill-mode: forwards;
+
+/*
+* Variables related to transitions between pages
+*/
+$page-transition-out-duration: .15s;  // Old page fades out
+$page-transition-in-duration: .35s;   // New page fades in and rises
+$page-transition-distance: 24px;      // How far the new page rises
 
 // Header Wrapper
 $hdr-wrapper-display: flex;
@@ -208,8 +215,8 @@ $max-lines-mobile: 4;                // Maximum expected lines of text on mobile
 
 
 :root {
-    --ts: #{$typing-speed}ms;         // Typing speed accessible to JavaScript
-    --pbd: #{$pre-blink-duration}ms;  // Pre-blink duration accessible to JavaScript    
+    --ts: #{$typing-speed}ms;         // Typing speed used by the typewriter animation
+    --pbd: #{$pre-blink-duration}ms;  // Pre-blink duration used by the typewriter animation
 }
 
 /*

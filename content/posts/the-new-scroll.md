@@ -12,7 +12,7 @@ scrolltotop : true
 toc : true
 ---
 
-## This article explains how to use Scroll Up
+## How to enable it
 
 A button to return to the top of the page allows the user to quickly return to the top of the page without making too much effort. This can be very useful when the page has a lot of content or which happens, for example, on one page websites, when infinite scrolling is used, or on mobile devices where different screen sizes can cause the content to scroll extend.
 
@@ -20,23 +20,26 @@ A button to return to the top of the page allows the user to quickly return to t
 
 Set `scrollToTop` to true in `hugo.toml`
 
-```toml
-scrollToTop = true
+```toml {file="hugo.toml"}
+[params]
+  scrollToTop = true
 ```
 
 ### Step 2
 
-Enable `scrolltotop` to `true` in article front matter.
+Set `scrolltotop` to `true` in the front matter of each post that should have the button.
 
 ```yaml
-scrolltotop : true
+---
+scrolltotop: true
+---
 ```
 
 > Some pages/articles do not require scroll up button (if there is less content)
 
 ## Anti-JS crowd
 
-The button will work as intended if JS is disabled, but it will not hide/show on scroll position. So, if you have decided to disable JS on client, you will be struck with an floating icon.
+The button is made with CSS only, so it works the same with JS disabled. It appears about halfway down the page using a [scroll-driven animation](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations). In browsers that do not support those yet, the button is always visible.
 
 ## Icon
 Icon is located in `layouts/_partials/svg.html` under scrollup.
@@ -49,17 +52,11 @@ Icon svg code is as follows:
 ## HTML
 
 This is implemented as a partial located in `layouts/_partials/scroll-to-top.html`.
-Partial is injected in `layouts/_default/baseof.html`
+Partial is injected in `layouts/baseof.html`
 
 {{< highlight go "linenos=table,linenostart=1" >}}
 {{ if and (.Site.Params.scrollToTop) (.Params.scrolltotop) }}
 <a href="#" class="scroll-up">{{ partial "svg.html" (dict "context" . "name" "scrollup") }}</a>
-<noscript>
-    <a href="#" class="scroll-up show">{{ partial "svg.html" (dict "context" . "name" "scrollup") }}</a>
-</noscript>
-{{ $scrollwatcher := resources.Get "js/scrollwatcher.js" -}}
-{{ $script := $scrollwatcher | minify | fingerprint -}}
-<script src="{{ $script.Permalink }}" {{ printf "integrity=%q" $script.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>
 {{ end }}
 {{< /highlight >}}
 
@@ -69,28 +66,25 @@ Partial is injected in `layouts/_default/baseof.html`
 Located in `assets/scss/_scrolltotop.scss`.
 
 {{< highlight scss "linenos=table,linenostart=1" >}}
-.scroll-up{
-    position: fixed;
-    bottom: 10%;
-    right: 0;
-    z-index: 1;
-    opacity: 0;
-    transition: all 0.5s ease;
+@supports (animation-timeline: scroll()) {
+    .scroll-up {
+        visibility: hidden;
+        animation: scrolltotop linear both;
+        animation-timeline: scroll(root block);
+    }
+
+    @keyframes scrolltotop {
+        0%, 45% {
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        50%, 100% {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 }
-.hide{
-    opacity: 0;
-    transform: translateY(20px);
-}
-.show{
-    opacity: 1;
-    transform: translateY(0);
-  }
-{{< /highlight >}}
-
-## JavaScript
-
-Located in `assets/js/scrollwatcher.js`
-
-{{< highlight javascript "linenos=table,linenostart=1" >}}
-const scroll=document.querySelector(".scroll-up"),rootElement=document.documentElement;function handleScroll(){rootElement.scrollTop/(rootElement.scrollHeight-rootElement.clientHeight)>.4?(scroll.classList.remove("hide"),scroll.classList.add("show")):(scroll.classList.add("hide"),scroll.classList.remove("show"))}document.addEventListener("scroll",handleScroll);
 {{< /highlight >}}

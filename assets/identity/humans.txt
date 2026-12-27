@@ -4,15 +4,13 @@ To modify, copy this file to `/assets/identity/humans.txt`
 To exclude humans.txt generation: set value humansTxt to false in hugo.toml
 */ -}}
 
-Last update: {{ default (.Site.Lastmod.Format $.Site.Params.dateform.LongDate) (now.Format $.Site.Params.dateform.LongDate) }}
+Last update: {{ now.Format ($.Site.Params.dateform.LongDate | default "Jan 2, 2006") }}
 
-{{ with hugo.Sites }}
 Languages:
-{{- range hugo.Sites }}
-{{ .Language.Label }}
-  - {{ .Title }} {{ .Params.homeSubtitle }}
-{{ end }}
-{{ end }}
+{{- range site.Home.AllTranslations }}
+{{ .Language.Lang }}
+  - {{ .Site.Title }} {{ .Site.Params.homeSubtitle }}
+{{- end }}
 
 /* TEAM */
 {{ with .Site.Params.author -}}

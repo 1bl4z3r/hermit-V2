@@ -1,23 +1,35 @@
 {{- if .Page.Store.Get "hasMermaid" -}}
-  {{- $mermaid_initialize := `startOnLoad: true,theme: 'dark'` -}}
-  {{- with $mermaidLib := $.Site.Params.mermaidLib | default "https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs" -}}
-  {{- if not (or (findRE `http[s]{0,1}://` $mermaidLib 1) (findRE `^\/.*` $mermaidLib 1)) -}}
-  {{ $mm := resources.Get $mermaidLib }}
-  <script defer async type="module">
-    import mermaid from '{{ $mm.Permalink }}';
-    mermaid.initialize({ {{ $mermaid_initialize | safeJS }} });
+  {{- $lib := .Site.Params.mermaidLib | default "https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs" -}}
+  {{- $src := $lib -}}
+  {{- if findRE `^/` $lib 1 -}}
+    {{- $src = printf "%s%s" .Site.BaseURL (strings.TrimLeft "/" $lib) -}}
+  {{- else if not (findRE `^https?://` $lib 1) -}}
+    {{- $src = (resources.Get $lib).Permalink -}}
+  {{- end }}
+  <script type="module">
+    // Load Mermaid only when a diagram is about to scroll into view
+    const diagrams = document.querySelectorAll('pre.mermaid');
+    let mermaid;
+    let count = 0;
+    const load = () => mermaid ??= import({{ $src }}).then(({ default: m }) => {
+      m.initialize({ startOnLoad: false, theme: 'dark' });
+      return m;
+    });
+    const observer = new IntersectionObserver((entries) => {
+      const nodes = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+      if (!nodes.length) return;
+      nodes.forEach(async (node) => {
+        observer.unobserve(node);
+        try {
+          const m = await load();
+          const { svg, bindFunctions } = await m.render(`mermaid-${count++}`, node.textContent);
+          node.innerHTML = svg;
+          bindFunctions?.(node);
+        } catch (err) {
+          console.error(err); // the diagram source stays visible
+        }
+      });
+    }, { rootMargin: '300px' });
+    diagrams.forEach((d) => observer.observe(d));
   </script>
-  {{- else if findRE `^\/.*` $mermaidLib 1 -}}
-  {{ $mm := printf "%s%s" $.Site.BaseURL (strings.TrimLeft "/" $mermaidLib) }}
-  <script defer async type="module">
-    import mermaid from '{{ $mm }}';
-    mermaid.initialize({ {{ $mermaid_initialize | safeJS }} });
-  </script>
-  {{- else -}}
-  <script defer async type="module">
-    import mermaid from '{{ $mermaidLib }}';
-    mermaid.initialize({ {{ $mermaid_initialize | safeJS }} });
-  </script>
-  {{- end -}}
-  {{- end -}}
 {{- end -}}

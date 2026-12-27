@@ -10,6 +10,27 @@ defaultContentLanguageInSubdir = true
 #theme = "hermit-v2"
 #enableRobotsTXT = true ## set to true to enable inbuilt robots.txt
 
+# Keep these keys above the first [table], otherwise TOML makes them part of that table
+locale = "en-US"
+copyright = "CHANGE ME"
+enableEmoji = true
+# title = "CHANGE ME"
+# enableGitInfo = true
+# hasCJKLanguage = true
+
+#[outputs]
+#  home = ['html']
+#  page = ['html', 'rss']
+#  section = ['html', 'rss']
+#  taxonomy = ['html', 'rss']
+#  term = ['html', 'rss']
+
+#[frontmatter]
+#  date = ["lastmod", "date", "publishDate"]
+#  lastmod = ["date", "lastmod", ":git", "publishDate"]
+#  publishDate = ["publishDate", "date"]
+#  expiryDate = ["expiryDate"]
+
 #[languages]
 #  [languages.en]
 #    title = 'CHANGE ME'
@@ -26,22 +47,14 @@ defaultContentLanguageInSubdir = true
 #    [languages.it.params]
 #      homeSubtitle = "CHANGE ME"
 #    weight = 3
- 
-locale = "en-US"
 
-# title = "CHANGE ME"
-# enableGitInfo = true
+# Number of posts or tags per page, used when params.paginate is true
+[pagination]
+  pagerSize = 10
 
-pygmentsCodefences  = true
-pygmentsUseClasses  = true
-#hasCJKLanguage = true
-
-rssLimit = 10
-
-copyright = "CHANGE ME"
-enableEmoji = true
-
-#[services]
+[services]
+  [services.rss]
+    limit = 10
 #  [services.disqus]
 #    shortname = ''
 #  [services.googleAnalytics]
@@ -49,20 +62,20 @@ enableEmoji = true
 
 [params.author]
   name = "CHANGE SITE AUTHOR"
-  about = "CHANGE SITE AUTHOR ABOUT"
-
-[blackfriday]
-  # hrefTargetBlank = true
-  # noreferrerLinks = true
-  # nofollowLinks = true
+  # about = "about" # page about the author, here content/about.md. It must exist, otherwise the build fails
 
 [taxonomies]
   tag = "tags"
   # Categories are disabled by default.
   # category = "categories"
 
-# Enable to get proper Mathjax support
-#[markup]
+[markup]
+  # Use the CSS classes in assets/scss/_syntax.scss instead of inline colours
+  [markup.highlight]
+    codeFences = true
+    noClasses = false
+
+# Enable to get LaTeX support
 #  [markup.goldmark]
 #    [markup.goldmark.extensions]
 #      typographer = true
@@ -87,7 +100,7 @@ enableEmoji = true
   justifyContent = false
   code_copy_button = true
   homeSubtitlePrinter = true
-  scrollToTop = true 
+  scrollToTop = true
   global_mathjax = false
   # legacyLayout = false
   shareSocial = true
@@ -100,26 +113,43 @@ enableEmoji = true
   # initialPublish = "Initally Posted on: "
   # brainMade = ["single","posts"]
   # humansTxt = true
+  # paginate = true        # split long post and tag lists into pages
+  # readingProgress = true # bar at the top of posts that fills while scrolling
+  # codeLanguage = true    # show the language above code blocks
   # noIndex = false
   # denyRobots = "noindex, nofollow, noarchive"
   # allowRobots = "index, follow"
   # siteNoIndex = false
   # noIndexPages = ["404 Page not found"]
-  # usesAnimation = true
+  # usesAnimation = true # includes transitions between pages
+  # Only set this to render LaTeX in the browser with MathJax instead of at build time
   # mathjaxLib = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
   # mermaidLib = "https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs"
 
   [params.pages]
     LastmodOpen = '['
     LastmodClose = ']'
-    readTimeSeparator = "\u2026 \u23F2 Reading Time:"
+    readTimeSeparator = "\u2026 \u23F2 Reading Time: "
     lastUpdatedOn = "Last updated on: "
     relatedPosts = true
 
+  [params.search]
+    enable = false         # search button, also opened with "/" or Ctrl+K
+    # contentLength = 0    # characters of each post to search, 0 for all. Lower it on very large sites
+
+  [params.figure]
+    placeholder = "blur"   # shown while an image loads: "blur", "color" or "none"
+    zoom = false           # true lets every standalone figure open in the lightbox
+    # widths = [480, 768, 1200, 1600]
+
   [params.gallery]
     enable = true
-    width = '300'
-    layout = "grid"
+    thumbnail = '300'      # cell size, or row height for justified and carousel
+    layout = "grid"        # "grid", "justified", "carousel" or "masonry"
+    captions = "hover"     # "hover", "always" or "none"
+    # lightboxSize = 2048  # longest side of the image shown in the lightbox
+    # download = true      # download button in the lightbox
+    # share = true         # copy link button in the lightbox
 
   [params.dateform]
     CopyrightDate = "2006"

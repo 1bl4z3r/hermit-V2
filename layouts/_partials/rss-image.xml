@@ -1,44 +1,47 @@
-{{/* Generates RSS enclosure/media tags for a post's image.
-     Handles local assets, root-relative paths, and external URLs.
-     SVGs are emitted without width/height (unsupported by Hugo). */}}
-{{- with $path := .path -}}
+{{- /* RSS enclosure and media tags for a post's image. Expects path and title.
+       path: a file in /assets, "/file" in /static, or a remote URL. */ -}}
+{{- $path := .path -}}
+{{- $title := .title -}}
+{{- $url := "" -}}
+{{- $size := 0 -}}
+{{- $width := 0 -}}
+{{- $height := 0 -}}
+{{- $sub := strings.TrimPrefix "." (lower (path.Ext (index (split $path "?") 0))) | default "jpeg" -}}
+{{- $type := printf "image/%s" (index (dict "jpg" "jpeg" "svg" "svg+xml") $sub | default $sub) -}}
 
-  {{- $isLocal    := not (or (strings.HasPrefix $path "http://") (strings.HasPrefix $path "https://") (strings.HasPrefix $path "/")) -}}
-  {{- $isRooted   := and (not $isLocal) (strings.HasPrefix $path "/") -}}
-
-  {{- $res := "" -}}
-  {{- $url := "" -}}
-
-  {{- if $isLocal -}}
-    {{- with resources.Get $path -}}
-      {{- $res = . -}}
-      {{- $url = .RelPermalink | absURL -}}
-    {{- end -}}
-  {{- else if $isRooted -}}
-    {{- $remote := printf "%s%s" site.BaseURL (strings.TrimLeft "/" $path) -}}
-    {{- with resources.GetRemote $remote -}}
-      {{- $res = . -}}
-      {{- $url = .Permalink -}}
-    {{- end -}}
-  {{- else -}}
-    {{- with resources.GetRemote $path -}}
-      {{- $res = . -}}
-      {{- $url = .Permalink -}}
+{{- if findRE `^(https?:)?//` $path 1 -}}
+  {{- $url = $path -}}
+  {{- with try (resources.GetRemote $path) -}}
+    {{- if .Err -}}
+      {{- warnf "RSS: could not read %s: %s" $path .Err -}}
+    {{- else -}}
+      {{- with .Value -}}
+        {{- $type = .MediaType.Type -}}
+        {{- $size = len .Content -}}
+        {{- if and (eq .MediaType.MainType "image") (ne .MediaType.SubType "svg") -}}{{- $width = .Width -}}{{- $height = .Height -}}{{- end -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
-
-  {{- with $res -}}
-    {{- $isSVG := eq .MediaType.SubType "svg" -}}
-<enclosure url="{{ $url }}" length="" type="{{ .MediaType }}" />
-    {{- if $isSVG }}
-<media:thumbnail url="{{ $url }}" />
-<media:content url="{{ $url }}" medium="{{ .MediaType.MainType }}" type="{{ .MediaType }}">
-    {{- else }}
-<media:thumbnail url="{{ $url }}" width="{{ .Width }}" height="{{ .Height }}" />
-<media:content url="{{ $url }}" medium="{{ .MediaType.MainType }}" type="{{ .MediaType }}" width="{{ .Width }}" height="{{ .Height }}">
-    {{- end }}
-    <media:title type="html">{{ . }}</media:title>
-</media:content>
+{{- else if strings.HasPrefix $path "/" -}}
+  {{- $url = printf "%s%s" site.BaseURL (strings.TrimLeft "/" $path) -}}
+  {{- $file := printf "static%s" $path -}}
+  {{- if fileExists $file -}}
+    {{- $size = (os.Stat $file).Size -}}
+    {{- with try (imageConfig $file) -}}{{- if not .Err -}}{{- $width = .Value.Width -}}{{- $height = .Value.Height -}}{{- end -}}{{- end -}}
   {{- end -}}
+{{- else -}}
+  {{- with resources.Get $path -}}
+    {{- $url = .Permalink -}}
+    {{- $type = .MediaType.Type -}}
+    {{- $size = len .Content -}}
+    {{- if ne .MediaType.SubType "svg" -}}{{- $width = .Width -}}{{- $height = .Height -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
 
+{{- with $url }}
+			<enclosure url="{{ . }}" length="{{ $size }}" type="{{ $type }}" />
+			<media:content url="{{ . }}" medium="image" type="{{ $type }}"{{ if $width }} width="{{ $width }}" height="{{ $height }}"{{ end }}>
+				<media:title type="plain">{{ $title }}</media:title>
+				<media:thumbnail url="{{ . }}"{{ if $width }} width="{{ $width }}" height="{{ $height }}"{{ end }} />
+			</media:content>
 {{- end -}}

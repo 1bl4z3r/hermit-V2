@@ -45,3 +45,84 @@ other = "Featured Image"
 
 [Summary]
 other = "Summary"
+
+[permalink]
+other = "Link to this section"
+
+[taskDone]
+other = "Completed"
+
+[taskNotDone]
+other = "Not completed"
+
+[close]
+other = "Close"
+
+[gallery]
+other = "Image gallery"
+
+[lightbox]
+other = "Image viewer"
+
+[previousImage]
+other = "Previous image"
+
+[nextImage]
+other = "Next image"
+
+[download]
+other = "Download image"
+
+[copyLink]
+other = "Copy link"
+
+[linkCopied]
+other = "Link copied"
+
+[search]
+other = "Search"
+
+[searchPlaceholder]
+other = "Search posts…"
+
+[searchCount]
+other = "Results"
+
+[searchEmpty]
+other = "No results found"
+
+[searchFailed]
+other = "Search could not be loaded"
+
+[seriesPart]
+other = "Part {{ .part }} of {{ .total }}"
+
+[nextInSeries]
+other = "Next in this series"
+
+[pagination]
+other = "Pagination"
+
+[pageNumber]
+other = "Page {{ .number }}"
+
+[previousPage]
+other = "Previous page"
+
+[nextPage]
+other = "Next page"
+
+[tabs]
+other = "Options"
+
+[readHours]
+one = "{{ .Count }} Hour"
+other = "{{ .Count }} Hours"
+
+[readMinutes]
+one = "{{ .Count }} Minute"
+other = "{{ .Count }} Minutes"
+
+[readSeconds]
+one = "{{ .Count }} Second"
+other = "{{ .Count }} Seconds"
