@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Search on Hermit - V2</title><link>https://1bl4z3r.github.io/hermit-V2/en/tags/search/</link><description>Recent content in Search on Hermit - V2</description><generator>Hugo -- 0.172.1</generator><language>en</language><copyright>This work is licensed under the MIT License.</copyright><lastBuildDate>Sun, 27 Dec 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://1bl4z3r.github.io/hermit-V2/en/tags/search/index.xml" rel="self" type="application/rss+xml"/><item><title>Site Search</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/search/</link><pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate><author>BLZR</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/search/</guid><description>Add a search box that looks through titles, tags and the full text of your posts, without an external service.</description><content:encoded><![CDATA[<p>Try it: press <code>/</code>, or select the magnifying glass in the menu bar.</p>
+<h2 id="enable-search">Enable search<a href="#enable-search" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" class="feather">
+      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
+      <line x1="8" y1="12" x2="16" y2="12"></line>
+   </svg></a></h2>
+<div class="code-block">
+<div class="code-head"><span class="code-file">hugo.toml</span><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">params</span><span class="p">.</span><span class="nx">search</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">enable</span> <span class="p">=</span> <span class="kc">true</span></span></span></code></pre></div>
+</div><p>That&rsquo;s all. A search button appears in the menu bar and on the homepage. Hugo creates the search index each time it builds your site, so there is no service to sign up for.</p>
+<h2 id="using-it">Using it<a href="#using-it" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" class="feather">
+      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
+      <line x1="8" y1="12" x2="16" y2="12"></line>
+   </svg></a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/</code> or <code>Ctrl+K</code> (<code>Cmd+K</code> on a Mac)</td><td>Opens search</td></tr>
+<tr><td>Arrow down and arrow up</td><td>Moves through the results</td></tr>
+<tr><td><code>Enter</code></td><td>Opens the first result, or the selected one</td></tr>
+<tr><td><code>Escape</code>, or a click outside the box</td><td>Closes search</td></tr>
+</tbody>
+</table>
+</div>
+<p>A post is found when it contains <strong>all</strong> the words you type, in any order. Upper case and accents don&rsquo;t matter, so <code>cafe</code> also finds &ldquo;Café&rdquo;. Matches in the title come first, then tags, the description and the text.</p>
+<h2 id="leave-a-page-out">Leave a page out<a href="#leave-a-page-out" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" class="feather">
+      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
+      <line x1="8" y1="12" x2="16" y2="12"></line>
+   </svg></a></h2>
+<p>Set <code>search</code> to <code>false</code> in the front matter of the page. Pages with <code>noIndex: true</code> are left out too.</p>
+<div class="code-block">
+<div class="code-head"><span class="code-file">content/posts/private-notes.md</span><span class="code-lang">YAML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nn">---</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;Private notes&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">search</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nn">---</span></span></span></code></pre></div>
+</div><blockquote>
+<p>This only hides the page from the search box. Anyone with the link can still open it.</p>
+</blockquote>
+<h2 id="large-sites">Large sites<a href="#large-sites" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" class="feather">
+      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
+      <line x1="8" y1="12" x2="16" y2="12"></line>
+   </svg></a></h2>
+<p>The index holds the text of every post. It is only downloaded when a visitor opens search, so it doesn&rsquo;t slow down your pages. If you have many long posts, you can limit how much of each one is searched:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-file">hugo.toml</span><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">params</span><span class="p">.</span><span class="nx">search</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">enable</span> <span class="p">=</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">contentLength</span> <span class="p">=</span> <span class="mi">5000</span> <span class="c"># characters of each post; 0, the default, means all</span></span></span></code></pre></div>
+</div><h2 id="several-languages">Several languages<a href="#several-languages" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" class="feather">
+      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
+      <line x1="8" y1="12" x2="16" y2="12"></line>
+   </svg></a></h2>
+<p>Each language has its own index. A language without any content of its own searches the pages of another language instead.</p>
+<h2 id="change-the-look">Change the look<a href="#change-the-look" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" class="feather">
+      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
+      <line x1="8" y1="12" x2="16" y2="12"></line>
+   </svg></a></h2>
+<p>Copy these variables to <code>assets/scss/_colors.scss</code> in your site and edit them:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-file">assets/scss/_colors.scss</span><span class="code-lang">SCSS</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-scss" data-lang="scss"><span class="line"><span class="cl"><span class="nv">$search-background</span><span class="o">:</span> <span class="nv">$arsenic</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">$search-border-color</span><span class="o">:</span> <span class="nv">$css-grey</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">$search-backdrop</span><span class="o">:</span> <span class="nf">rgba</span><span class="p">(</span><span class="mi">0</span><span class="o">,</span> <span class="mi">0</span><span class="o">,</span> <span class="mi">0</span><span class="o">,</span> <span class="mi">0</span><span class="mf">.6</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="nv">$search-item-hover</span><span class="o">:</span> <span class="nf">rgba</span><span class="p">(</span><span class="mi">255</span><span class="o">,</span> <span class="mi">255</span><span class="o">,</span> <span class="mi">255</span><span class="o">,</span> <span class="mi">0</span><span class="mf">.08</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="nv">$search-width</span><span class="o">:</span> <span class="mi">640</span><span class="kt">px</span><span class="p">;</span></span></span></code></pre></div>
+</div><p>Your <code>_colors.scss</code> replaces the one from the theme, so start from <a href="https://github.com/1bl4z3r/hermit-V2/blob/staging/assets/scss/_colors.scss" target="_blank" >a copy of the original</a>.</p>
+<h2 id="without-javascript">Without JavaScript<a href="#without-javascript" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" class="feather">
+      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
+      <line x1="8" y1="12" x2="16" y2="12"></line>
+   </svg></a></h2>
+<p>Search needs JavaScript. The button is hidden for visitors who have turned it off.</p>
+]]></content:encoded></item></channel></rss>

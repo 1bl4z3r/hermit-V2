@@ -1,68 +1,52 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Typography on Hermit - V2</title><link>https://1bl4z3r.github.io/hermit-V2/en/tags/typography/</link><description>Recent content in Typography on Hermit - V2</description><generator>Hugo -- 0.168.0</generator><language>en</language><lastBuildDate>Sat, 01 Aug 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://1bl4z3r.github.io/hermit-V2/en/tags/typography/index.xml" rel="self" type="application/rss+xml"/><item><title>Speculation Rules API</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/speculation-rules-api/</link><pubDate>Sat, 01 Aug 2026 00:00:00 +0000</pubDate><author>blzr</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/speculation-rules-api/</guid><description>Near-Instant Page Loads with the Speculation Rules API</description><content type="text/html" mode="escaped"><![CDATA[<p>Static site generators like Hugo are already incredibly fast. By serving pre-compiled HTML directly from a CDN, Time to First Byte (TTFB) is often measured in milliseconds. But what if navigating between pages could feel completely instantaneous? What if the next page was already fully rendered before the user even clicked the link?</p>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Typography on Hermit - V2</title><link>https://1bl4z3r.github.io/hermit-V2/en/tags/typography/</link><description>Recent content in Typography on Hermit - V2</description><generator>Hugo -- 0.172.1</generator><language>en</language><copyright>This work is licensed under the MIT License.</copyright><lastBuildDate>Sat, 01 Aug 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://1bl4z3r.github.io/hermit-V2/en/tags/typography/index.xml" rel="self" type="application/rss+xml"/><item><title>Speculation Rules API</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/speculation-rules-api/</link><pubDate>Sat, 01 Aug 2026 00:00:00 +0000</pubDate><author>blzr</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/speculation-rules-api/</guid><description>Near-Instant Page Loads with the Speculation Rules API</description><content:encoded><![CDATA[<p>Static site generators like Hugo are already incredibly fast. By serving pre-compiled HTML directly from a CDN, Time to First Byte (TTFB) is often measured in milliseconds. But what if navigating between pages could feel completely instantaneous? What if the next page was already fully rendered before the user even clicked the link?</p>
 <p>Enter the Speculation Rules API. It’s a modern browser feature that allows developers to write JSON instructions telling the browser exactly which URLs to prefetch or prerender based on precise eagerness thresholds. Today, we are going to explore how to integrate a highly configurable Speculation Rules implementation natively into Hugo.</p>
-<h3 id="prefetching-vs-prerendering">Prefetching vs. Prerendering<a href="#prefetching-vs-prerendering" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h2 id="prefetching-vs-prerendering">Prefetching vs. Prerendering<a href="#prefetching-vs-prerendering" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h3>
+   </svg></a></h2>
 <p>Before diving into the configuration, it&rsquo;s crucial to understand the two core mechanisms of speculation:</p>
 <ul>
 <li><strong>Prefetch</strong>: The browser downloads the raw HTML payload of the target URL in the background. When the user navigates, the browser processes the HTML, downloads required assets (CSS/JS), and paints the page. It’s light on bandwidth and memory.</li>
 <li><strong>Prerender</strong>: The browser opens a hidden tab, downloads the HTML, executes the JavaScript, paints the CSS, and holds the fully rendered page in memory. When the user navigates, it instantly swaps the hidden tab into view. This feels like a Single Page Application (SPA) transition but requires more memory and CPU.</li>
 </ul>
-<h3 id="understanding-eagerness">Understanding Eagerness<a href="#understanding-eagerness" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h2 id="understanding-eagerness">Understanding Eagerness<a href="#understanding-eagerness" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h3>
+   </svg></a></h2>
 <p>The Speculation Rules API uses &ldquo;eagerness&rdquo; to decide when to trigger the preload action. This Hugo implementation exposes these thresholds directly via configuration variables.</p>
+<div class="table-wrapper">
 <table>
-	<thead>
-			<tr>
-					<th style="text-align: left">Eagerness Level</th>
-					<th style="text-align: left">Trigger Condition</th>
-					<th style="text-align: left">Best Used For</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td style="text-align: left"><strong>immediate</strong></td>
-					<td style="text-align: left">Fires as soon as the speculation rule script is parsed.</td>
-					<td style="text-align: left">The absolute most critical path (e.g., the very next logical step in a funnel). Use sparingly.</td>
-			</tr>
-			<tr>
-					<td style="text-align: left"><strong>eager</strong></td>
-					<td style="text-align: left">Fires quickly, usually right after immediate rules.</td>
-					<td style="text-align: left">High-probability links like the main menu or top recent posts.</td>
-			</tr>
-			<tr>
-					<td style="text-align: left"><strong>moderate</strong></td>
-					<td style="text-align: left">Fires when the user hovers over a link for &gt;200ms.</td>
-					<td style="text-align: left">General internal navigation, catch-all rules.</td>
-			</tr>
-			<tr>
-					<td style="text-align: left"><strong>conservative</strong></td>
-					<td style="text-align: left">Fires on pointer/mouse down (right before click release).</td>
-					<td style="text-align: left">Lower probability links or external cross-origin prefetching.</td>
-			</tr>
-	</tbody>
+<thead>
+<tr><th style="text-align: left">Eagerness Level</th><th style="text-align: left">Trigger Condition</th><th style="text-align: left">Best Used For</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><strong>immediate</strong></td><td style="text-align: left">Fires as soon as the speculation rule script is parsed.</td><td style="text-align: left">The absolute most critical path (e.g., the very next logical step in a funnel). Use sparingly.</td></tr>
+<tr><td style="text-align: left"><strong>eager</strong></td><td style="text-align: left">Fires quickly, usually right after immediate rules.</td><td style="text-align: left">High-probability links like the main menu or top recent posts.</td></tr>
+<tr><td style="text-align: left"><strong>moderate</strong></td><td style="text-align: left">Fires when the user hovers over a link for &gt;200ms.</td><td style="text-align: left">General internal navigation, catch-all rules.</td></tr>
+<tr><td style="text-align: left"><strong>conservative</strong></td><td style="text-align: left">Fires on pointer/mouse down (right before click release).</td><td style="text-align: left">Lower probability links or external cross-origin prefetching.</td></tr>
+</tbody>
 </table>
-<h3 id="breaking-down-the-configuration">Breaking Down the Configuration<a href="#breaking-down-the-configuration" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+</div>
+<h2 id="breaking-down-the-configuration">Breaking Down the Configuration<a href="#breaking-down-the-configuration" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" class="feather">
+      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
+      <line x1="8" y1="12" x2="16" y2="12"></line>
+   </svg></a></h2>
+<p>This Hugo setup uses a custom <code>[params.speculation]</code> block in the hugo.toml file. Let&rsquo;s explore how these variables dictate browser behavior dynamically.</p>
+<h3 id="1-header-links-site-menus">1. Header Links (Site Menus)<a href="#1-header-links-site-menus" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h3>
-<p>This Hugo setup uses a custom <code>[params.speculation]</code> block in the hugo.toml file. Let&rsquo;s explore how these variables dictate browser behavior dynamically.</p>
-<h4 id="1-header-links-site-menus">1. Header Links (Site Menus)<a href="#1-header-links-site-menus" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-      stroke-linecap="round" stroke-linejoin="round" class="feather">
-      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
-      <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h4>
 <p>The main navigation (menus) is the most heavily trafficked area of any site. Configuration allows you to explicitly preload these.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>[<span style="color:#a6e22e">params</span>.<span style="color:#a6e22e">speculation</span>]
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">headerLinks</span> = <span style="color:#e6db74">&#34;prefetch&#34;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">headerEagerness</span> = <span style="color:#e6db74">&#34;eager&#34;</span>
-</span></span></code></pre></div><aside class="admonition success">
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">params</span><span class="p">.</span><span class="nx">speculation</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">headerLinks</span> <span class="p">=</span> <span class="s2">&#34;prefetch&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">headerEagerness</span> <span class="p">=</span> <span class="s2">&#34;eager&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
     <div class="admonition-title"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle">
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -70,18 +54,20 @@
    </svg></span><b>How it works</b></div>
     <div class="admonition-content">The Hugo partial scans <code>site.Menus.main</code>. By setting it to eager, as soon as the page loads, the browser is instructed to quietly download the HTML (prefetch) for every link in the main navigation. If you set it to prerender, those pages would be fully processed in hidden tabs.</div>
 </aside>
-<h4 id="2-article-targeting">2. Article Targeting<a href="#2-article-targeting" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h3 id="2-article-targeting">2. Article Targeting<a href="#2-article-targeting" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h4>
+   </svg></a></h3>
 <p>When a user lands on the homepage or is reading an article, they are highly likely to read your newest content next.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>    <span style="color:#a6e22e">articles</span> = <span style="color:#e6db74">&#34;prefetch&#34;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">articleFolder</span> = <span style="color:#e6db74">&#34;posts&#34;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">articleCount</span> = <span style="color:#ae81ff">3</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">articleEagerness</span> = <span style="color:#e6db74">&#34;eager&#34;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">articleCAEagerness</span> = <span style="color:#e6db74">&#34;moderate&#34;</span>
-</span></span></code></pre></div><aside class="admonition success">
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl">    <span class="nx">articles</span> <span class="p">=</span> <span class="s2">&#34;prefetch&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">articleFolder</span> <span class="p">=</span> <span class="s2">&#34;posts&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">articleCount</span> <span class="p">=</span> <span class="mi">3</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">articleEagerness</span> <span class="p">=</span> <span class="s2">&#34;eager&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">articleCAEagerness</span> <span class="p">=</span> <span class="s2">&#34;moderate&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
     <div class="admonition-title"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle">
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -89,15 +75,17 @@
    </svg></span><b>How it works</b></div>
     <div class="admonition-content">The script dynamically fetches the latest 3 articles from the <code>posts</code> folder and explicitly lists them with an <code>eager</code> threshold. But what about the older posts linked on the page? That’s where <code>articleCAEagerness</code> (Catch-All) comes in. It generates a &ldquo;Document Rule&rdquo; telling the browser: &ldquo;If the user hovers over ANY other internal link for more than 200ms (moderate), prefetch that too.&rdquo;</div>
 </aside>
-<h4 id="3-pinned-articles">3. Pinned Articles<a href="#3-pinned-articles" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h3 id="3-pinned-articles">3. Pinned Articles<a href="#3-pinned-articles" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h4>
+   </svg></a></h3>
 <p>For high-priority, evergreen content pinned to the top of your lists. You can target these specifically without consuming your standard article limits.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>    <span style="color:#a6e22e">pinnedArticle</span> = <span style="color:#e6db74">&#34;prerender&#34;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">pinnedArticleEagerness</span> = <span style="color:#e6db74">&#34;immediate&#34;</span>
-</span></span></code></pre></div><aside class="admonition success">
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl">    <span class="nx">pinnedArticle</span> <span class="p">=</span> <span class="s2">&#34;prerender&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">pinnedArticleEagerness</span> <span class="p">=</span> <span class="s2">&#34;immediate&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
     <div class="admonition-title"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle">
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -105,17 +93,19 @@
    </svg></span><b>How it works</b></div>
     <div class="admonition-content">If a page&rsquo;s frontmatter has <code>pin: true</code>, the script isolates it from the standard top-article count and applies its own dedicated rules. By default, it uses the highly aggressive <code>immediate</code> eagerness and strictly <code>prerender</code>s the page to guarantee a zero-latency load.</div>
 </aside>
-<h4 id="4-taxonomy-tuning">4. Taxonomy Tuning<a href="#4-taxonomy-tuning" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h3 id="4-taxonomy-tuning">4. Taxonomy Tuning<a href="#4-taxonomy-tuning" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h4>
+   </svg></a></h3>
 <p>Category and Tag pages behave similarly to article lists, but require their own scoping.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>    <span style="color:#a6e22e">taxonomies</span> = <span style="color:#e6db74">&#34;prerender&#34;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">taxonomyCount</span> = <span style="color:#ae81ff">3</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">taxonomyEagerness</span> = <span style="color:#e6db74">&#34;eager&#34;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">taxonomyCAEagerness</span> = <span style="color:#e6db74">&#34;moderate&#34;</span>
-</span></span></code></pre></div><aside class="admonition success">
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl">    <span class="nx">taxonomies</span> <span class="p">=</span> <span class="s2">&#34;prerender&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">taxonomyCount</span> <span class="p">=</span> <span class="mi">3</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">taxonomyEagerness</span> <span class="p">=</span> <span class="s2">&#34;eager&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">taxonomyCAEagerness</span> <span class="p">=</span> <span class="s2">&#34;moderate&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
     <div class="admonition-title"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle">
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -123,14 +113,16 @@
    </svg></span><b>How it works</b></div>
     <div class="admonition-content">If a user navigates to /tags/hugo/, this block explicitly prerenders the top 3 articles listed under that specific tag immediately (<code>eager</code>). Any other links on that tag page fall back to a hover-based prefetch/prerender (<code>moderate</code>).</div>
 </aside>
-<h4 id="5-in-article-contextual-routing-same-origin">5. In-Article Contextual Routing (Same Origin)<a href="#5-in-article-contextual-routing-same-origin" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h3 id="5-in-article-contextual-routing-same-origin">5. In-Article Contextual Routing (Same Origin)<a href="#5-in-article-contextual-routing-same-origin" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h4>
+   </svg></a></h3>
 <p>When a user is deeply engaged reading a specific post, their clicking behavior is highly predictable.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>    <span style="color:#a6e22e">sameOriginEagerness</span> = <span style="color:#e6db74">&#34;eager&#34;</span>
-</span></span></code></pre></div><aside class="admonition success">
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl">    <span class="nx">sameOriginEagerness</span> <span class="p">=</span> <span class="s2">&#34;eager&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
     <div class="admonition-title"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle">
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -138,15 +130,17 @@
    </svg></span><b>How it works</b></div>
     <div class="admonition-content">This variable only triggers when a user is actively reading a single article page. If they encounter a link to <strong>another</strong> internal page within the text, the script creates a strict document rule to explicitly <code>prerender</code> that page. It defaults to <code>eager</code> to seamlessly prepare the next piece of content before the user finishes reading.</div>
 </aside>
-<h4 id="6-safe-cross-origin-prefetching">6. Safe Cross-Origin Prefetching<a href="#6-safe-cross-origin-prefetching" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h3 id="6-safe-cross-origin-prefetching">6. Safe Cross-Origin Prefetching<a href="#6-safe-cross-origin-prefetching" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h4>
+   </svg></a></h3>
 <p>Preloading links that point away from your site is risky. You don&rsquo;t want to accidentally prerender a heavy external site in the background, consuming user bandwidth.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>    <span style="color:#a6e22e">crossOrigin</span> = <span style="color:#66d9ef">true</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">crossOriginEagerness</span> = <span style="color:#e6db74">&#34;moderate&#34;</span>
-</span></span></code></pre></div><aside class="admonition success">
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl">    <span class="nx">crossOrigin</span> <span class="p">=</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">crossOriginEagerness</span> <span class="p">=</span> <span class="s2">&#34;moderate&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
     <div class="admonition-title"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle">
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -154,22 +148,22 @@
    </svg></span><b>How it works</b></div>
     <div class="admonition-content">The script safely restricts cross-origin links to prefetch only. It generates a rule matching all <code>https://*</code> links but uses a not condition dynamically bound to your <code>site.BaseURL</code> to prevent self-looping. Using a moderate or conservative eagerness ensures you are only pinging external servers if the user demonstrates real intent (like hovering or clicking).</div>
 </aside>
-<h3 id="limitations--browser-fallbacks">Limitations &amp; Browser Fallbacks<a href="#limitations--browser-fallbacks" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h2 id="limitations--browser-fallbacks">Limitations &amp; Browser Fallbacks<a href="#limitations--browser-fallbacks" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h3>
+   </svg></a></h2>
 <p>Speculation rules are treated strictly as <strong>speculative hints</strong> and progressive enhancements. The browser reserves the right to ignore your rules, and in certain conditions, prerendering or prefetching will fail completely:</p>
 <ol>
 <li><strong>User Settings Disabled</strong>: Browsers like Chrome and Edge allow users to toggle off speculative loading under their privacy/performance settings (e.g., &ldquo;Preload pages for faster browsing and searching&rdquo;). If disabled, speculative loads will silently halt.</li>
 <li><strong>Ad Blockers &amp; Extensions (uBlock Origin)</strong>: Browser extensions designed for privacy or network filtering—most notably <strong>uBlock Origin</strong>, frequently block network pre-fetching to prevent unrequested background connections. When uBlock Origin is enabled with its &ldquo;Disable pre-fetching&rdquo; setting turned on, background speculation requests will fail.</li>
 <li><strong>Data/Battery Saver Mode</strong>: If a user&rsquo;s mobile device or laptop is running on Data Saver or Low Power Mode, Chromium browsers automatically suppress speculative background tasks to protect client resources.</li>
 </ol>
-<h3 id="browser-compatibility">Browser Compatibility<a href="#browser-compatibility" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h2 id="browser-compatibility">Browser Compatibility<a href="#browser-compatibility" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h3>
+   </svg></a></h2>
 <p>The Speculation Rules API is a modern web standard currently championed heavily by Chromium-based browsers.</p>
 <ul>
 <li><strong>Supported:</strong> Google Chrome, Microsoft Edge, Opera, and Brave (version 109 and newer) fully support JSON-based speculation rules.</li>
@@ -187,7 +181,8 @@
 <p>Users on unsupported browsers will simply fall back to standard, non-speculative page navigation.</p>
 </div>
 </aside>
-]]></content></item><item><title>Admonition Shortcode</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/admonition-shortcode/</link><pubDate>Fri, 20 Oct 2023 20:06:06 +0530</pubDate><author>blzr</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/admonition-shortcode/</guid><description>This explains admonition shortcode implementation</description><content type="text/html" mode="escaped"><![CDATA[<p>The <code>admonition</code> shortcode supports <strong>8</strong> types of banners to help you put a notice on your page.</p>
+]]></content:encoded></item><item><title>Admonition Shortcode</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/admonition-shortcode/</link><pubDate>Fri, 20 Oct 2023 20:06:06 +0530</pubDate><author>blzr</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/admonition-shortcode/</guid><description>Highlight a note, tip or warning, or hide details until the reader opens them.</description><content:encoded><![CDATA[<p>The <code>admonition</code> shortcode supports <strong>8</strong> types of banners to help you put a notice on your page.</p>
+<p>It works without any setting in <code>hugo.toml</code>.</p>
 <p><em>Markdown or HTML format in the content is supported.</em></p>
 <aside class="admonition note">
     <div class="admonition-title"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -276,14 +271,16 @@
 </li>
 </ul>
 <p>Example <code>admonition</code> input:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span>{{&lt; admonition type=tip title=&#34;This is a tip&#34; &gt;}}
-</span></span><span style="display:flex;"><span>A <span style="font-weight:bold">**tip**</span> banner
-</span></span><span style="display:flex;"><span>{{&lt; /admonition &gt;}}
-</span></span><span style="display:flex;"><span>Or
-</span></span><span style="display:flex;"><span>{{&lt; admonition tip &#34;This is a tip&#34; &gt;}}
-</span></span><span style="display:flex;"><span>A <span style="font-weight:bold">**tip**</span> banner
-</span></span><span style="display:flex;"><span>{{&lt; /admonition &gt;}}
-</span></span></code></pre></div><p>The rendered output looks like this:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Markdown</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">{{&lt; admonition type=tip title=&#34;This is a tip&#34; &gt;}}
+</span></span><span class="line"><span class="cl">A <span class="gs">**tip**</span> banner
+</span></span><span class="line"><span class="cl">{{&lt; /admonition &gt;}}
+</span></span><span class="line"><span class="cl">Or
+</span></span><span class="line"><span class="cl">{{&lt; admonition tip &#34;This is a tip&#34; &gt;}}
+</span></span><span class="line"><span class="cl">A <span class="gs">**tip**</span> banner
+</span></span><span class="line"><span class="cl">{{&lt; /admonition &gt;}}</span></span></code></pre></div>
+</div><p>The rendered output looks like this:</p>
 <aside class="admonition tip">
     <div class="admonition-title"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-sun">
@@ -299,20 +296,22 @@
    </svg></span><b>This is a tip</b></div>
     <div class="admonition-content">A <strong>tip</strong> banner</div>
 </aside>
-<h3 id="summary">Summary<a href="#summary" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h2 id="summary">Summary<a href="#summary" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h3>
+   </svg></a></h2>
 <p>Summary is implemented in the admonition shortcode using type as <code>summary</code>.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span>{{&lt; admonition type=summary title=&#34;This is a Summary headline&#34; &gt;}}
-</span></span><span style="display:flex;"><span>Details for the summary can be entered here
-</span></span><span style="display:flex;"><span>{{&lt; /admonition &gt;}}
-</span></span><span style="display:flex;"><span>Or
-</span></span><span style="display:flex;"><span>{{&lt; admonition summary &gt;}}
-</span></span><span style="display:flex;"><span>Details for the summary can be entered here (with no title)
-</span></span><span style="display:flex;"><span>{{&lt; /admonition &gt;}}
-</span></span></code></pre></div><p>The rendered output looks like this:
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Markdown</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">{{&lt; admonition type=summary title=&#34;This is a Summary headline&#34; &gt;}}
+</span></span><span class="line"><span class="cl">Details for the summary can be entered here
+</span></span><span class="line"><span class="cl">{{&lt; /admonition &gt;}}
+</span></span><span class="line"><span class="cl">Or
+</span></span><span class="line"><span class="cl">{{&lt; admonition summary &gt;}}
+</span></span><span class="line"><span class="cl">Details for the summary can be entered here (with no title)
+</span></span><span class="line"><span class="cl">{{&lt; /admonition &gt;}}</span></span></code></pre></div>
+</div><p>The rendered output looks like this:
 <details class="admonition summary">
     <summary class="admonition-title"><span class="icon summary-arrow" aria-hidden="true">&#9654;</span><b>This is a Summary headline</b></summary>
     <div class="admonition-content">Details for the summary can be entered here</div>
@@ -321,427 +320,341 @@
     <summary class="admonition-title"><span class="icon summary-arrow" aria-hidden="true">&#9654;</span><b>Summary</b></summary>
     <div class="admonition-content">Details for the summary can be entered here (with no title)</div>
 </details>
-]]></content></item><item><title>MathJax Support Demo</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/mathjax-support/</link><pubDate>Fri, 18 Aug 2023 14:07:33 +0530</pubDate><author>blzr</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/mathjax-support/</guid><description>This page demos MathJax support, nothing else</description><content type="text/html" mode="escaped"><![CDATA[<h1 id="support-for-hermit-v2">\(LaTeX\) support for hermit-V2<a href="#support-for-hermit-v2" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+]]></content:encoded></item><item><title>MathJax Support Demo</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/mathjax-support/</link><pubDate>Fri, 18 Aug 2023 14:07:33 +0530</pubDate><author>blzr</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/mathjax-support/</guid><description>This page demos MathJax support, nothing else</description><content:encoded><![CDATA[<h1 id="support-for-hermit-v2"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>a</mi><mi>T</mi><mi>e</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">LaTeX</annotation></semantics></math></span> support for hermit-V2<a href="#support-for-hermit-v2" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h1>
-<h2 id="configuration">Configuration<a href="#configuration" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h2 id="configuration">Configuration<a href="#configuration" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h2>
 <p>Put the following in <code>hugo.toml</code></p>
-<div class="highlight"><div style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
-<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">3
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">4
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">5
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">6
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">7
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">8
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span><span class="lnt">8
 </span></code></pre></td>
-<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>[<span style="color:#a6e22e">markup</span>]
-</span></span><span style="display:flex;"><span>  [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>]
-</span></span><span style="display:flex;"><span>    [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">extensions</span>]
-</span></span><span style="display:flex;"><span>      [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">extensions</span>.<span style="color:#a6e22e">passthrough</span>]
-</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">enable</span> = <span style="color:#66d9ef">true</span>
-</span></span><span style="display:flex;"><span>        [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">extensions</span>.<span style="color:#a6e22e">passthrough</span>.<span style="color:#a6e22e">delimiters</span>]
-</span></span><span style="display:flex;"><span>          <span style="color:#a6e22e">block</span> = [[<span style="color:#e6db74">&#39;\[&#39;</span>, <span style="color:#e6db74">&#39;\]&#39;</span>], [<span style="color:#e6db74">&#39;$$&#39;</span>, <span style="color:#e6db74">&#39;$$&#39;</span>]]
-</span></span><span style="display:flex;"><span>          <span style="color:#a6e22e">inline</span> = [[<span style="color:#e6db74">&#39;\(&#39;</span>, <span style="color:#e6db74">&#39;\)&#39;</span>]]</span></span></code></pre></td></tr></table>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">markup</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">  <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">extensions</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">      <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">extensions</span><span class="p">.</span><span class="nx">passthrough</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">enable</span> <span class="p">=</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl">        <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">extensions</span><span class="p">.</span><span class="nx">passthrough</span><span class="p">.</span><span class="nx">delimiters</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">          <span class="nx">block</span> <span class="p">=</span> <span class="p">[[</span><span class="s1">&#39;\[&#39;</span><span class="p">,</span> <span class="s1">&#39;\]&#39;</span><span class="p">],</span> <span class="p">[</span><span class="s1">&#39;$$&#39;</span><span class="p">,</span> <span class="s1">&#39;$$&#39;</span><span class="p">]]</span>
+</span></span><span class="line"><span class="cl">          <span class="nx">inline</span> <span class="p">=</span> <span class="p">[[</span><span class="s1">&#39;\(&#39;</span><span class="p">,</span> <span class="s1">&#39;\)&#39;</span><span class="p">]]</span></span></span></code></pre></td></tr></table>
 </div>
 </div>
-<p>Mathjax support is implemented via partials. Please find partial in <code>/layouts/_partials/mathjax.html</code></p>
-<div class="highlight"><div style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
-<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">3
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">4
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">5
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">6
+<p>LaTeX is converted to MathML while Hugo builds the site, so visitors don&rsquo;t download any math scripts. This is done in <code>/layouts/_markup/render-passthrough.html</code>.</p>
+<p>If you would rather render LaTeX in the browser with <a href="https://www.mathjax.org/" target="_blank" >MathJax</a>, set <code>mathjaxLib</code> in <code>hugo.toml</code>. MathJax can then be configured in <code>/assets/js/mathjax-assistant.js</code>.</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
 </span></code></pre></td>
-<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-html" data-lang="html"><span style="display:flex;"><span>{{ if or (.Site.Params.global_mathjax) (.Params.mathjax) }}
-</span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">script</span> <span style="color:#a6e22e">id</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;MathJax-script&#34;</span> <span style="color:#a6e22e">async</span> <span style="color:#a6e22e">src</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js&#34;</span>&gt;&lt;/<span style="color:#f92672">script</span>&gt;
-</span></span><span style="display:flex;"><span>{{ $mathjaxa := resources.Get &#34;js/mathjax/mathjax-assistant.js&#34;}}
-</span></span><span style="display:flex;"><span>{{ $mathjaxscript := slice $mathjaxa | resources.Concat &#34;js/mathjaxs.js&#34; | minify | fingerprint -}}
-</span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">script</span> <span style="color:#a6e22e">type</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;text/javascript&#34;</span> <span style="color:#a6e22e">id</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;MathJax-script&#34;</span> <span style="color:#a6e22e">async</span> <span style="color:#a6e22e">src</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;{{ $mathjaxscript.Permalink }}&#34;</span> <span style="color:#960050;background-color:#1e0010">{{</span> <span style="color:#a6e22e">printf</span> <span style="color:#960050;background-color:#1e0010">&#34;</span><span style="color:#a6e22e">integrity</span><span style="color:#f92672">=</span><span style="color:#e6db74">%q&#34;</span> <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#a6e22e">mathjaxscript</span><span style="color:#960050;background-color:#1e0010">.</span><span style="color:#a6e22e">Data</span><span style="color:#960050;background-color:#1e0010">.</span><span style="color:#a6e22e">Integrity</span> <span style="color:#960050;background-color:#1e0010">|</span> <span style="color:#a6e22e">safeHTMLAttr</span> <span style="color:#960050;background-color:#1e0010">}}</span> <span style="color:#a6e22e">crossorigin</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;anonymous&#34;</span>&gt;&lt;/<span style="color:#f92672">script</span>&gt;
-</span></span><span style="display:flex;"><span>{{ end }}</span></span></code></pre></td></tr></table>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">params</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">mathjaxLib</span> <span class="p">=</span> <span class="s2">&#34;https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js&#34;</span></span></span></code></pre></td></tr></table>
 </div>
 </div>
-<p>Finally, Javacript. Mathjax has two JS.</p>
-<ul>
-<li><code>mathjax@3/es5/tex-chtml.js</code> (This is the main library downloaded from <a href="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" target="_blank" >jsDelivr</a>)</li>
-<li><code>/assets/js/mathjax/mathjax-assistant.js</code> (You may extend this according to your liking)</li>
-</ul>
-<div class="highlight"><div style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
-<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 1
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 2
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 3
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 4
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 5
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 6
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 7
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 8
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 9
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">10
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">11
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">12
-</span></code></pre></td>
-<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#a6e22e">MathJax</span> <span style="color:#f92672">=</span> {
-</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">tex</span><span style="color:#f92672">:</span> {
-</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">displayMath</span><span style="color:#f92672">:</span> [[<span style="color:#e6db74">&#39;\\[&#39;</span>, <span style="color:#e6db74">&#39;\\]&#39;</span>], [<span style="color:#e6db74">&#39;$$&#39;</span>, <span style="color:#e6db74">&#39;$$&#39;</span>]],
-</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">inlineMath</span><span style="color:#f92672">:</span> [[<span style="color:#e6db74">&#39;\\(&#39;</span>, <span style="color:#e6db74">&#39;\\)&#39;</span>]]
-</span></span><span style="display:flex;"><span>      <span style="color:#75715e">// processEscapes: true,
-</span></span></span><span style="display:flex;"><span>      <span style="color:#75715e">// processEnvironments: true,
-</span></span></span><span style="display:flex;"><span>  }
-</span></span><span style="display:flex;"><span>  <span style="color:#75715e">// options: {
-</span></span></span><span style="display:flex;"><span>  <span style="color:#75715e">//     skipHtmlTags: [&#39;script&#39;, &#39;noscript&#39;, &#39;style&#39;, &#39;textarea&#39;, &#39;pre&#39;],
-</span></span></span><span style="display:flex;"><span>  <span style="color:#75715e">//     enableMenu: false
-</span></span></span><span style="display:flex;"><span>  <span style="color:#75715e">// }
-</span></span></span><span style="display:flex;"><span>};</span></span></code></pre></td></tr></table>
-</div>
-</div>
-<p>You can invoke partial in following ways:</p>
+<p>You can enable LaTeX support in following ways:</p>
 <ol>
-<li>If you want global Mathjax support (for technical blog): set <code>global_mathjax</code> to true in hugo.toml</li>
-<li>If you want mathjax support in individual articles : add <code>mathjax : true</code> to Frontmatter</li>
+<li>If you want global LaTeX support (for technical blog): set <code>global_mathjax</code> to true in hugo.toml</li>
+<li>If you want LaTeX support in individual articles : add <code>mathjax : true</code> to Frontmatter</li>
 </ol>
-<h3 id="in-action">\(LaTeX\) in action<a href="#in-action" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h3 id="in-action"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>a</mi><mi>T</mi><mi>e</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">LaTeX</annotation></semantics></math></span> in action<a href="#in-action" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h3>
-<p>This is an inline \(a^*=x-b^*\) equation.</p>
+<p>This is an inline <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mo>∗</mo></msup><mo>=</mo><mi>x</mi><mo>−</mo><msup><mi>b</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex">a^*=x-b^*</annotation></semantics></math></span> equation.</p>
 <p>These are block equations:</p>
-\[a^*=x-b^*\]\[ a^*=x-b^* \]\[
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>a</mi><mo>∗</mo></msup><mo>=</mo><mi>x</mi><mo>−</mo><msup><mi>b</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex">a^*=x-b^*</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>a</mi><mo>∗</mo></msup><mo>=</mo><mi>x</mi><mo>−</mo><msup><mi>b</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex"> a^*=x-b^* </annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>a</mi><mo>∗</mo></msup><mo>=</mo><mi>x</mi><mo>−</mo><msup><mi>b</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex">
 a^*=x-b^*
-\]<p>These are block equations using alternate delimiters:</p>
-$$a^*=x-b^*$$$$ a^*=x-b^* $$$$
+</annotation></semantics></math></span><p>These are block equations using alternate delimiters:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>a</mi><mo>∗</mo></msup><mo>=</mo><mi>x</mi><mo>−</mo><msup><mi>b</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex">a^*=x-b^*</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>a</mi><mo>∗</mo></msup><mo>=</mo><mi>x</mi><mo>−</mo><msup><mi>b</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex"> a^*=x-b^* </annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>a</mi><mo>∗</mo></msup><mo>=</mo><mi>x</mi><mo>−</mo><msup><mi>b</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex">
 a^*=x-b^*
-$$\[
+</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>K</mi><mi>L</mi><mo stretchy="false">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi mathvariant="normal">∣</mi><mi mathvariant="normal">∣</mi><mi>y</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>c</mi></msub><mi>log</mi><mo>⁡</mo><mfrac><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>c</mi></msub><msub><mi>y</mi><mi>c</mi></msub></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>J</mi><mi>S</mi><mo stretchy="false">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi mathvariant="normal">∣</mi><mi mathvariant="normal">∣</mi><mi>y</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">(</mo><mi>K</mi><mi>L</mi><mo stretchy="false">(</mo><mi>y</mi><mi mathvariant="normal">∣</mi><mi mathvariant="normal">∣</mi><mfrac><mrow><mi>y</mi><mo>+</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover></mrow><mn>2</mn></mfrac><mo stretchy="false">)</mo><mo>+</mo><mi>K</mi><mi>L</mi><mo stretchy="false">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi mathvariant="normal">∣</mi><mi mathvariant="normal">∣</mi><mfrac><mrow><mi>y</mi><mo>+</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover></mrow><mn>2</mn></mfrac><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
-KL(\hat{y} || y) &= \sum_{c=1}^{M}\hat{y}_c \log{\frac{\hat{y}_c}{y_c}} \\
-JS(\hat{y} || y) &= \frac{1}{2}(KL(y||\frac{y+\hat{y}}{2}) + KL(\hat{y}||\frac{y+\hat{y}}{2}))
+KL(\hat{y} || y) &amp;= \sum_{c=1}^{M}\hat{y}_c \log{\frac{\hat{y}_c}{y_c}} \\
+JS(\hat{y} || y) &amp;= \frac{1}{2}(KL(y||\frac{y+\hat{y}}{2}) + KL(\hat{y}||\frac{y+\hat{y}}{2}))
 \end{aligned}
-\]$$C_p[\ce{H2O(l)}] = \pu{75.3 J // mol K}$$$$
+</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>C</mi><mi>p</mi></msub><mo stretchy="false">[</mo><mrow><mi mathvariant="normal">H</mi><msub><mpadded width="0px"><mphantom><mi>X</mi></mphantom></mpadded><mpadded height="0px"><mn>2</mn></mpadded></msub><mi mathvariant="normal">O</mi><mspace width="0.1111em"/><mo stretchy="false">(</mo><mi mathvariant="normal">l</mi><mo stretchy="false">)</mo></mrow><mo stretchy="false">]</mo><mo>=</mo><mrow><mn>75.3</mn><mtext> </mtext><mstyle scriptlevel="0" displaystyle="false"><mfrac><mi mathvariant="normal">J</mi><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mtext> </mtext><mi mathvariant="normal">K</mi></mrow></mfrac></mstyle></mrow></mrow><annotation encoding="application/x-tex">C_p[\ce{H2O(l)}] = \pu{75.3 J // mol K}</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
 x = {-b \pm \sqrt{b^2-4ac} \over 2a}
-$$$$
+</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><mi>i</mi></mrow></mfrac><mo>∮</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow><mrow><mi>z</mi><mo>−</mo><mi>a</mi></mrow></mfrac><mi>d</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">
 f(a) = \frac{1}{2\pi i} \oint\frac{f(z)}{z-a}dz
-$$$$
+</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mo>∫</mo><mi>D</mi></msub><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">∇</mi><mo>⋅</mo></mrow><mi>F</mi><mo stretchy="false">)</mo><mi>d</mi><mi>V</mi><mo>=</mo><msub><mo>∫</mo><mrow><mi mathvariant="normal">∂</mi><mi>D</mi></mrow></msub><mi>F</mi><mo>⋅</mo><mi>n</mi><mi>d</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">
 \int_D ({\nabla\cdot} F)dV=\int_{\partial D} F\cdot ndS
-$$$$
+</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi mathvariant="normal">∇</mi><mo>⃗</mo></mover><mo>×</mo><mover accent="true"><mi>F</mi><mo>⃗</mo></mover><mo>=</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><msub><mi>F</mi><mi>z</mi></msub></mrow><mrow><mi mathvariant="normal">∂</mi><mi>y</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><msub><mi>F</mi><mi>y</mi></msub></mrow><mrow><mi mathvariant="normal">∂</mi><mi>z</mi></mrow></mfrac><mo fence="true">)</mo></mrow><mi mathvariant="bold">i</mi><mo>+</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><msub><mi>F</mi><mi>x</mi></msub></mrow><mrow><mi mathvariant="normal">∂</mi><mi>z</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><msub><mi>F</mi><mi>z</mi></msub></mrow><mrow><mi mathvariant="normal">∂</mi><mi>x</mi></mrow></mfrac><mo fence="true">)</mo></mrow><mi mathvariant="bold">j</mi><mo>+</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><msub><mi>F</mi><mi>y</mi></msub></mrow><mrow><mi mathvariant="normal">∂</mi><mi>x</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><msub><mi>F</mi><mi>x</mi></msub></mrow><mrow><mi mathvariant="normal">∂</mi><mi>y</mi></mrow></mfrac><mo fence="true">)</mo></mrow><mi mathvariant="bold">k</mi></mrow><annotation encoding="application/x-tex">
 \vec{\nabla} \times \vec{F} =
             \left( \frac{\partial F_z}{\partial y} - \frac{\partial F_y}{\partial z} \right) \mathbf{i}
           + \left( \frac{\partial F_x}{\partial z} - \frac{\partial F_z}{\partial x} \right) \mathbf{j}
           + \left( \frac{\partial F_y}{\partial x} - \frac{\partial F_x}{\partial y} \right) \mathbf{k}
-$$$$
+</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>σ</mi><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">
 \sigma = \sqrt{ \frac{1}{N} \sum_{i=1}^N (x_i -\mu)^2}
-$$$$
+</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><msub><mi mathvariant="normal">∇</mi><mi>X</mi></msub><mi>Y</mi><msup><mo stretchy="false">)</mo><mi>k</mi></msup><mo>=</mo><msup><mi>X</mi><mi>i</mi></msup><mo stretchy="false">(</mo><msub><mi mathvariant="normal">∇</mi><mi>i</mi></msub><mi>Y</mi><msup><mo stretchy="false">)</mo><mi>k</mi></msup><mo>=</mo><msup><mi>X</mi><mi>i</mi></msup><mrow><mo fence="true">(</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><msup><mi>Y</mi><mi>k</mi></msup></mrow><mrow><mi mathvariant="normal">∂</mi><msup><mi>x</mi><mi>i</mi></msup></mrow></mfrac><mo>+</mo><msubsup><mi mathvariant="normal">Γ</mi><mrow><mi>i</mi><mi>m</mi></mrow><mi>k</mi></msubsup><msup><mi>Y</mi><mi>m</mi></msup><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">
 (\nabla_X Y)^k = X^i (\nabla_i Y)^k =
            X^i \left( \frac{\partial Y^k}{\partial x^i} + \Gamma_{im}^k Y^m \right)
-$$<p>When $a \ne 0$, there are two solutions to \(ax^2 + bx + c = 0\) and they are
+</annotation></semantics></math></span><p>When <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo mathvariant="normal">≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a \ne 0</annotation></semantics></math></span>, there are two solutions to <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>b</mi><mi>x</mi><mo>+</mo><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">ax^2 + bx + c = 0</annotation></semantics></math></span> and they are
 </p>
-$$x = {-b \pm \sqrt{b^2-4ac} \over 2a}.$$<p>\begin{equation}
-S (ω)=1.466, H_s<sup>2 ,  \frac{ω_0</sup>5}{ω<sup>6 }  , e</sup>[-3^ { ω/(ω_0  )]^2}
-\end{equation}</p>
-$$\sum_{i=0}^n i^2 = \frac{(n^2+n)(2n+1)}{6}$$]]></content></item><item><title>The New Scroll</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/the-new-scroll/</link><pubDate>Sun, 06 Aug 2023 16:07:33 +0530</pubDate><author>BLZR</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/the-new-scroll/</guid><description>A button to return to the top of the page allows the user to quickly return to the top of the page without making too much effort</description><content type="text/html" mode="escaped"><![CDATA[<h2 id="this-article-explains-how-to-use-scroll-up">This article explains how to use Scroll Up<a href="#this-article-explains-how-to-use-scroll-up" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">x = {-b \pm \sqrt{b^2-4ac} \over 2a}.</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>ω</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1.466</mn><mtext> </mtext><msubsup><mi>H</mi><mi>s</mi><mn>2</mn></msubsup><mtext> </mtext><mfrac><msubsup><mi>ω</mi><mn>0</mn><mn>5</mn></msubsup><msup><mi>ω</mi><mn>6</mn></msup></mfrac><mtext> </mtext><msup><mi>e</mi><mo stretchy="false">[</mo></msup><mo>−</mo><msup><mn>3</mn><mrow><mi>ω</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msub><mi>ω</mi><mn>0</mn></msub><mo stretchy="false">)</mo><msup><mo stretchy="false">]</mo><mn>2</mn></msup></mrow></msup></mrow><annotation encoding="application/x-tex">
+S (ω)=1.466\, H_s^2 \,  \frac{ω_0^5}{ω^6 }  \, e^[-3^ { ω/(ω_0  )]^2}
+</annotation></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><msup><mi>i</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>6</mn></mfrac></mrow><annotation encoding="application/x-tex">\sum_{i=0}^n i^2 = \frac{(n^2+n)(2n+1)}{6}</annotation></semantics></math></span>]]></content:encoded></item><item><title>The New Scroll</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/the-new-scroll/</link><pubDate>Sun, 06 Aug 2023 16:07:33 +0530</pubDate><author>BLZR</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/the-new-scroll/</guid><description>A button to return to the top of the page allows the user to quickly return to the top of the page without making too much effort</description><content:encoded><![CDATA[<h2 id="how-to-enable-it">How to enable it<a href="#how-to-enable-it" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h2>
 <p>A button to return to the top of the page allows the user to quickly return to the top of the page without making too much effort. This can be very useful when the page has a lot of content or which happens, for example, on one page websites, when infinite scrolling is used, or on mobile devices where different screen sizes can cause the content to scroll extend.</p>
-<h3 id="step-1">Step 1<a href="#step-1" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h3 id="step-1">Step 1<a href="#step-1" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h3>
 <p>Set <code>scrollToTop</code> to true in <code>hugo.toml</code></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span><span style="color:#a6e22e">scrollToTop</span> = <span style="color:#66d9ef">true</span>
-</span></span></code></pre></div><h3 id="step-2">Step 2<a href="#step-2" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<div class="code-block">
+<div class="code-head"><span class="code-file">hugo.toml</span><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">params</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">scrollToTop</span> <span class="p">=</span> <span class="kc">true</span></span></span></code></pre></div>
+</div><h3 id="step-2">Step 2<a href="#step-2" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h3>
-<p>Enable <code>scrolltotop</code> to <code>true</code> in article front matter.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#f92672">scrolltotop </span>: <span style="color:#66d9ef">true</span>
-</span></span></code></pre></div><blockquote>
+<p>Set <code>scrolltotop</code> to <code>true</code> in the front matter of each post that should have the button.</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">YAML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nn">---</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">scrolltotop</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nn">---</span></span></span></code></pre></div>
+</div><blockquote>
 <p>Some pages/articles do not require scroll up button (if there is less content)</p>
 </blockquote>
-<h2 id="anti-js-crowd">Anti-JS crowd<a href="#anti-js-crowd" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h2 id="anti-js-crowd">Anti-JS crowd<a href="#anti-js-crowd" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h2>
-<p>The button will work as intended if JS is disabled, but it will not hide/show on scroll position. So, if you have decided to disable JS on client, you will be struck with an floating icon.</p>
-<h2 id="icon">Icon<a href="#icon" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<p>The button is made with CSS only, so it works the same with JS disabled. It appears about halfway down the page using a <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations" target="_blank" >scroll-driven animation</a>. In browsers that do not support those yet, the button is always visible.</p>
+<h2 id="icon">Icon<a href="#icon" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h2>
 <p>Icon is located in <code>layouts/_partials/svg.html</code> under scrollup.
 Icon svg code is as follows:</p>
-<div class="highlight"><div style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
-<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
 </span></code></pre></td>
-<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-html" data-lang="html"><span style="display:flex;"><span>&lt;<span style="color:#f92672">svg</span> <span style="color:#a6e22e">fill</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;#3B3E48&#34;</span> <span style="color:#a6e22e">width</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;64px&#34;</span> <span style="color:#a6e22e">height</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;64px&#34;</span> <span style="color:#a6e22e">viewBox</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;-2.4 -2.4 28.80 28.80&#34;</span> <span style="color:#a6e22e">id</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;up-circle&#34;</span> <span style="color:#a6e22e">data-name</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;Flat Color&#34;</span> <span style="color:#a6e22e">xmlns</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;http://www.w3.org/2000/svg&#34;</span> <span style="color:#a6e22e">class</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;icon flat-color&#34;</span> <span style="color:#a6e22e">stroke</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;#3B3E48&#34;</span> <span style="color:#a6e22e">stroke-width</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;0.00024000000000000003&#34;</span>&gt;&lt;<span style="color:#f92672">g</span> <span style="color:#a6e22e">id</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;SVGRepo_bgCarrier&#34;</span> <span style="color:#a6e22e">stroke-width</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;0&#34;</span>&gt;&lt;/<span style="color:#f92672">g</span>&gt;&lt;<span style="color:#f92672">g</span> <span style="color:#a6e22e">id</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;SVGRepo_tracerCarrier&#34;</span> <span style="color:#a6e22e">stroke-linecap</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;round&#34;</span> <span style="color:#a6e22e">stroke-linejoin</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;round&#34;</span> <span style="color:#a6e22e">stroke</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;#CCCCCC&#34;</span> <span style="color:#a6e22e">stroke-width</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;0.9600000000000002&#34;</span>&gt;&lt;<span style="color:#f92672">circle</span> <span style="color:#a6e22e">id</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;primary&#34;</span> <span style="color:#a6e22e">cx</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;12&#34;</span> <span style="color:#a6e22e">cy</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;12&#34;</span> <span style="color:#a6e22e">r</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;10&#34;</span> <span style="color:#a6e22e">style</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;fill: #3B3E48;&#34;</span>&gt;&lt;/<span style="color:#f92672">circle</span>&gt;&lt;<span style="color:#f92672">path</span> <span style="color:#a6e22e">id</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;secondary&#34;</span> <span style="color:#a6e22e">d</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;M15,14a1,1,0,0,1-.71-.29L12,11.41l-2.29,2.3a1,1,0,0,1-1.42-1.42l3-3a1,1,0,0,1,1.42,0l3,3a1,1,0,0,1,0,1.42A1,1,0,0,1,15,14Z&#34;</span> <span style="color:#a6e22e">style</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;fill: #018574;&#34;</span>&gt;&lt;/<span style="color:#f92672">path</span>&gt;&lt;/<span style="color:#f92672">g</span>&gt;&lt;<span style="color:#f92672">g</span> <span style="color:#a6e22e">id</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;SVGRepo_iconCarrier&#34;</span>&gt;&lt;<span style="color:#f92672">circle</span> <span style="color:#a6e22e">id</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;primary&#34;</span> <span style="color:#a6e22e">cx</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;12&#34;</span> <span style="color:#a6e22e">cy</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;12&#34;</span> <span style="color:#a6e22e">r</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;10&#34;</span> <span style="color:#a6e22e">style</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;fill: #3B3E48;&#34;</span>&gt;&lt;/<span style="color:#f92672">circle</span>&gt;&lt;<span style="color:#f92672">path</span> <span style="color:#a6e22e">id</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;secondary&#34;</span> <span style="color:#a6e22e">d</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;M15,14a1,1,0,0,1-.71-.29L12,11.41l-2.29,2.3a1,1,0,0,1-1.42-1.42l3-3a1,1,0,0,1,1.42,0l3,3a1,1,0,0,1,0,1.42A1,1,0,0,1,15,14Z&#34;</span> <span style="color:#a6e22e">style</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;fill: #018574;&#34;</span>&gt;&lt;/<span style="color:#f92672">path</span>&gt;&lt;/<span style="color:#f92672">g</span>&gt;&lt;/<span style="color:#f92672">svg</span>&gt;</span></span></code></pre></td></tr></table>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-html" data-lang="html"><span class="line"><span class="cl"><span class="p">&lt;</span><span class="nt">svg</span> <span class="na">fill</span><span class="o">=</span><span class="s">&#34;#3B3E48&#34;</span> <span class="na">width</span><span class="o">=</span><span class="s">&#34;64px&#34;</span> <span class="na">height</span><span class="o">=</span><span class="s">&#34;64px&#34;</span> <span class="na">viewBox</span><span class="o">=</span><span class="s">&#34;-2.4 -2.4 28.80 28.80&#34;</span> <span class="na">id</span><span class="o">=</span><span class="s">&#34;up-circle&#34;</span> <span class="na">data-name</span><span class="o">=</span><span class="s">&#34;Flat Color&#34;</span> <span class="na">xmlns</span><span class="o">=</span><span class="s">&#34;http://www.w3.org/2000/svg&#34;</span> <span class="na">class</span><span class="o">=</span><span class="s">&#34;icon flat-color&#34;</span> <span class="na">stroke</span><span class="o">=</span><span class="s">&#34;#3B3E48&#34;</span> <span class="na">stroke-width</span><span class="o">=</span><span class="s">&#34;0.00024000000000000003&#34;</span><span class="p">&gt;&lt;</span><span class="nt">g</span> <span class="na">id</span><span class="o">=</span><span class="s">&#34;SVGRepo_bgCarrier&#34;</span> <span class="na">stroke-width</span><span class="o">=</span><span class="s">&#34;0&#34;</span><span class="p">&gt;&lt;/</span><span class="nt">g</span><span class="p">&gt;&lt;</span><span class="nt">g</span> <span class="na">id</span><span class="o">=</span><span class="s">&#34;SVGRepo_tracerCarrier&#34;</span> <span class="na">stroke-linecap</span><span class="o">=</span><span class="s">&#34;round&#34;</span> <span class="na">stroke-linejoin</span><span class="o">=</span><span class="s">&#34;round&#34;</span> <span class="na">stroke</span><span class="o">=</span><span class="s">&#34;#CCCCCC&#34;</span> <span class="na">stroke-width</span><span class="o">=</span><span class="s">&#34;0.9600000000000002&#34;</span><span class="p">&gt;&lt;</span><span class="nt">circle</span> <span class="na">id</span><span class="o">=</span><span class="s">&#34;primary&#34;</span> <span class="na">cx</span><span class="o">=</span><span class="s">&#34;12&#34;</span> <span class="na">cy</span><span class="o">=</span><span class="s">&#34;12&#34;</span> <span class="na">r</span><span class="o">=</span><span class="s">&#34;10&#34;</span> <span class="na">style</span><span class="o">=</span><span class="s">&#34;fill: #3B3E48;&#34;</span><span class="p">&gt;&lt;/</span><span class="nt">circle</span><span class="p">&gt;&lt;</span><span class="nt">path</span> <span class="na">id</span><span class="o">=</span><span class="s">&#34;secondary&#34;</span> <span class="na">d</span><span class="o">=</span><span class="s">&#34;M15,14a1,1,0,0,1-.71-.29L12,11.41l-2.29,2.3a1,1,0,0,1-1.42-1.42l3-3a1,1,0,0,1,1.42,0l3,3a1,1,0,0,1,0,1.42A1,1,0,0,1,15,14Z&#34;</span> <span class="na">style</span><span class="o">=</span><span class="s">&#34;fill: #018574;&#34;</span><span class="p">&gt;&lt;/</span><span class="nt">path</span><span class="p">&gt;&lt;/</span><span class="nt">g</span><span class="p">&gt;&lt;</span><span class="nt">g</span> <span class="na">id</span><span class="o">=</span><span class="s">&#34;SVGRepo_iconCarrier&#34;</span><span class="p">&gt;&lt;</span><span class="nt">circle</span> <span class="na">id</span><span class="o">=</span><span class="s">&#34;primary&#34;</span> <span class="na">cx</span><span class="o">=</span><span class="s">&#34;12&#34;</span> <span class="na">cy</span><span class="o">=</span><span class="s">&#34;12&#34;</span> <span class="na">r</span><span class="o">=</span><span class="s">&#34;10&#34;</span> <span class="na">style</span><span class="o">=</span><span class="s">&#34;fill: #3B3E48;&#34;</span><span class="p">&gt;&lt;/</span><span class="nt">circle</span><span class="p">&gt;&lt;</span><span class="nt">path</span> <span class="na">id</span><span class="o">=</span><span class="s">&#34;secondary&#34;</span> <span class="na">d</span><span class="o">=</span><span class="s">&#34;M15,14a1,1,0,0,1-.71-.29L12,11.41l-2.29,2.3a1,1,0,0,1-1.42-1.42l3-3a1,1,0,0,1,1.42,0l3,3a1,1,0,0,1,0,1.42A1,1,0,0,1,15,14Z&#34;</span> <span class="na">style</span><span class="o">=</span><span class="s">&#34;fill: #018574;&#34;</span><span class="p">&gt;&lt;/</span><span class="nt">path</span><span class="p">&gt;&lt;/</span><span class="nt">g</span><span class="p">&gt;&lt;/</span><span class="nt">svg</span><span class="p">&gt;</span></span></span></code></pre></td></tr></table>
 </div>
 </div>
-<h2 id="html">HTML<a href="#html" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h2 id="html">HTML<a href="#html" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h2>
 <p>This is implemented as a partial located in <code>layouts/_partials/scroll-to-top.html</code>.
-Partial is injected in <code>layouts/_default/baseof.html</code></p>
-<div class="highlight"><div style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
-<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">3
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">4
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">5
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">6
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">7
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">8
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">9
+Partial is injected in <code>layouts/baseof.html</code></p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
 </span></code></pre></td>
-<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-go" data-lang="go"><span style="display:flex;"><span>{{ <span style="color:#66d9ef">if</span> <span style="color:#a6e22e">and</span> (.<span style="color:#a6e22e">Site</span>.<span style="color:#a6e22e">Params</span>.<span style="color:#a6e22e">scrollToTop</span>) (.<span style="color:#a6e22e">Params</span>.<span style="color:#a6e22e">scrolltotop</span>) }}
-</span></span><span style="display:flex;"><span>&lt;<span style="color:#a6e22e">a</span> <span style="color:#a6e22e">href</span>=<span style="color:#e6db74">&#34;#&#34;</span> <span style="color:#a6e22e">class</span>=<span style="color:#e6db74">&#34;scroll-up&#34;</span>&gt;{{ <span style="color:#a6e22e">partial</span> <span style="color:#e6db74">&#34;svg.html&#34;</span> (<span style="color:#a6e22e">dict</span> <span style="color:#e6db74">&#34;context&#34;</span> . <span style="color:#e6db74">&#34;name&#34;</span> <span style="color:#e6db74">&#34;scrollup&#34;</span>) }}&lt;<span style="color:#f92672">/</span><span style="color:#a6e22e">a</span>&gt;
-</span></span><span style="display:flex;"><span>&lt;<span style="color:#a6e22e">noscript</span>&gt;
-</span></span><span style="display:flex;"><span>    &lt;<span style="color:#a6e22e">a</span> <span style="color:#a6e22e">href</span>=<span style="color:#e6db74">&#34;#&#34;</span> <span style="color:#a6e22e">class</span>=<span style="color:#e6db74">&#34;scroll-up show&#34;</span>&gt;{{ <span style="color:#a6e22e">partial</span> <span style="color:#e6db74">&#34;svg.html&#34;</span> (<span style="color:#a6e22e">dict</span> <span style="color:#e6db74">&#34;context&#34;</span> . <span style="color:#e6db74">&#34;name&#34;</span> <span style="color:#e6db74">&#34;scrollup&#34;</span>) }}&lt;<span style="color:#f92672">/</span><span style="color:#a6e22e">a</span>&gt;
-</span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">/</span><span style="color:#a6e22e">noscript</span>&gt;
-</span></span><span style="display:flex;"><span>{{ <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#a6e22e">scrollwatcher</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">resources</span>.<span style="color:#a6e22e">Get</span> <span style="color:#e6db74">&#34;js/scrollwatcher.js&#34;</span> <span style="color:#f92672">-</span>}}
-</span></span><span style="display:flex;"><span>{{ <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#a6e22e">script</span> <span style="color:#f92672">:=</span> <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#a6e22e">scrollwatcher</span> | <span style="color:#a6e22e">minify</span> | <span style="color:#a6e22e">fingerprint</span> <span style="color:#f92672">-</span>}}
-</span></span><span style="display:flex;"><span>&lt;<span style="color:#a6e22e">script</span> <span style="color:#a6e22e">src</span>=<span style="color:#e6db74">&#34;{{ $script.Permalink }}&#34;</span> {{ <span style="color:#a6e22e">printf</span> <span style="color:#e6db74">&#34;integrity=%q&#34;</span> <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#a6e22e">script</span>.<span style="color:#a6e22e">Data</span>.<span style="color:#a6e22e">Integrity</span> | <span style="color:#a6e22e">safeHTMLAttr</span> }} <span style="color:#a6e22e">crossorigin</span>=<span style="color:#e6db74">&#34;anonymous&#34;</span>&gt;&lt;<span style="color:#f92672">/</span><span style="color:#a6e22e">script</span>&gt;
-</span></span><span style="display:flex;"><span>{{ <span style="color:#a6e22e">end</span> }}</span></span></code></pre></td></tr></table>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="p">{{</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nf">and</span><span class="w"> </span><span class="p">(.</span><span class="nx">Site</span><span class="p">.</span><span class="nx">Params</span><span class="p">.</span><span class="nx">scrollToTop</span><span class="p">)</span><span class="w"> </span><span class="p">(.</span><span class="nx">Params</span><span class="p">.</span><span class="nx">scrolltotop</span><span class="p">)</span><span class="w"> </span><span class="p">}}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">&lt;</span><span class="nx">a</span><span class="w"> </span><span class="nx">href</span><span class="p">=</span><span class="s">&#34;#&#34;</span><span class="w"> </span><span class="nx">class</span><span class="p">=</span><span class="s">&#34;scroll-up&#34;</span><span class="p">&gt;{{</span><span class="w"> </span><span class="nx">partial</span><span class="w"> </span><span class="s">&#34;svg.html&#34;</span><span class="w"> </span><span class="p">(</span><span class="nx">dict</span><span class="w"> </span><span class="s">&#34;context&#34;</span><span class="w"> </span><span class="p">.</span><span class="w"> </span><span class="s">&#34;name&#34;</span><span class="w"> </span><span class="s">&#34;scrollup&#34;</span><span class="p">)</span><span class="w"> </span><span class="p">}}&lt;</span><span class="o">/</span><span class="nx">a</span><span class="p">&gt;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">{{</span><span class="w"> </span><span class="nx">end</span><span class="w"> </span><span class="p">}}</span></span></span></code></pre></td></tr></table>
 </div>
 </div>
-<h2 id="css">CSS<a href="#css" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h2 id="css">CSS<a href="#css" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h2>
 <p>Located in <code>assets/scss/_scrolltotop.scss</code>.</p>
-<div class="highlight"><div style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
-<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 1
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 2
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 3
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 4
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 5
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 6
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 7
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 8
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 9
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">10
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">11
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">12
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">13
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">14
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">15
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">16
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
 </span></code></pre></td>
-<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-scss" data-lang="scss"><span style="display:flex;"><span><span style="color:#a6e22e">.scroll-up</span>{
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">position</span><span style="color:#f92672">:</span> fixed;
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">bottom</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">10</span><span style="color:#66d9ef">%</span>;
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">right</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">0</span>;
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">z-index</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">1</span>;
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">opacity</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">0</span>;
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">transition</span><span style="color:#f92672">:</span> all <span style="color:#ae81ff">0</span><span style="color:#ae81ff">.5</span><span style="color:#66d9ef">s</span> ease;
-</span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">.hide</span>{
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">opacity</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">0</span>;
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">transform</span><span style="color:#f92672">:</span> <span style="color:#a6e22e">translateY</span>(<span style="color:#ae81ff">20</span><span style="color:#66d9ef">px</span>);
-</span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">.show</span>{
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">opacity</span><span style="color:#f92672">:</span> <span style="color:#ae81ff">1</span>;
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">transform</span><span style="color:#f92672">:</span> <span style="color:#a6e22e">translateY</span>(<span style="color:#ae81ff">0</span>);
-</span></span><span style="display:flex;"><span>  }</span></span></code></pre></td></tr></table>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-scss" data-lang="scss"><span class="line"><span class="cl"><span class="k">@supports</span> <span class="o">(</span><span class="nt">animation-timeline</span><span class="nd">:</span> <span class="nt">scroll</span><span class="o">())</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nc">.scroll-up</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="na">visibility</span><span class="o">:</span> <span class="ni">hidden</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="na">animation</span><span class="o">:</span> <span class="n">scrolltotop</span> <span class="ni">linear</span> <span class="ni">both</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="na">animation-timeline</span><span class="o">:</span> <span class="nf">scroll</span><span class="p">(</span><span class="n">root</span> <span class="ni">block</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">@keyframes</span> <span class="nt">scrolltotop</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nt">0</span><span class="err">%</span><span class="o">,</span> <span class="nt">45</span><span class="err">%</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="na">visibility</span><span class="o">:</span> <span class="ni">hidden</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="na">opacity</span><span class="o">:</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="na">transform</span><span class="o">:</span> <span class="nf">translateY</span><span class="p">(</span><span class="mi">20</span><span class="kt">px</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="nt">50</span><span class="err">%</span><span class="o">,</span> <span class="nt">100</span><span class="err">%</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="na">visibility</span><span class="o">:</span> <span class="ni">visible</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="na">opacity</span><span class="o">:</span> <span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="na">transform</span><span class="o">:</span> <span class="nf">translateY</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
 </div>
 </div>
-<h2 id="javascript">JavaScript<a href="#javascript" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-      stroke-linecap="round" stroke-linejoin="round" class="feather">
-      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
-      <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h2>
-<p>Located in <code>assets/js/scrollwatcher.js</code></p>
-<div class="highlight"><div style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
-<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1
-</span></code></pre></td>
-<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">scroll</span><span style="color:#f92672">=</span>document.<span style="color:#a6e22e">querySelector</span>(<span style="color:#e6db74">&#34;.scroll-up&#34;</span>),<span style="color:#a6e22e">rootElement</span><span style="color:#f92672">=</span>document.<span style="color:#a6e22e">documentElement</span>;<span style="color:#66d9ef">function</span> <span style="color:#a6e22e">handleScroll</span>(){<span style="color:#a6e22e">rootElement</span>.<span style="color:#a6e22e">scrollTop</span><span style="color:#f92672">/</span>(<span style="color:#a6e22e">rootElement</span>.<span style="color:#a6e22e">scrollHeight</span><span style="color:#f92672">-</span><span style="color:#a6e22e">rootElement</span>.<span style="color:#a6e22e">clientHeight</span>)<span style="color:#f92672">&gt;</span>.<span style="color:#ae81ff">4</span><span style="color:#f92672">?</span>(<span style="color:#a6e22e">scroll</span>.<span style="color:#a6e22e">classList</span>.<span style="color:#a6e22e">remove</span>(<span style="color:#e6db74">&#34;hide&#34;</span>),<span style="color:#a6e22e">scroll</span>.<span style="color:#a6e22e">classList</span>.<span style="color:#a6e22e">add</span>(<span style="color:#e6db74">&#34;show&#34;</span>))<span style="color:#f92672">:</span>(<span style="color:#a6e22e">scroll</span>.<span style="color:#a6e22e">classList</span>.<span style="color:#a6e22e">add</span>(<span style="color:#e6db74">&#34;hide&#34;</span>),<span style="color:#a6e22e">scroll</span>.<span style="color:#a6e22e">classList</span>.<span style="color:#a6e22e">remove</span>(<span style="color:#e6db74">&#34;show&#34;</span>))}document.<span style="color:#a6e22e">addEventListener</span>(<span style="color:#e6db74">&#34;scroll&#34;</span>,<span style="color:#a6e22e">handleScroll</span>);</span></span></code></pre></td></tr></table>
-</div>
-</div>
-]]></content></item><item><title>Typography</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/typography/</link><pubDate>Sat, 22 Jul 2023 14:36:33 +0530</pubDate><author>BLZR</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/typography/</guid><description>Integer lobortis vulputate mauris quis maximus. Vestibulum ac eros porttitor, auctor sem sed, tincidunt nulla. In sit amet tincidunt ex.</description><content type="text/html" mode="escaped"><![CDATA[<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+]]></content:encoded></item><item><title>Typography</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/typography/</link><pubDate>Sat, 22 Jul 2023 14:36:33 +0530</pubDate><author>BLZR</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/typography/</guid><description>Integer lobortis vulputate mauris quis maximus. Vestibulum ac eros porttitor, auctor sem sed, tincidunt nulla. In sit amet tincidunt ex.</description><content:encoded><![CDATA[<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
 <p>Footnote:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span>Text that links to footnote has [^1]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>Footnote text (at the bottom of the article):
-</span></span><span style="display:flex;"><span>[^1]: From : [<span style="color:#f92672">https://www.markdownguide.org/extended-syntax/#footnotes</span>](<span style="color:#a6e22e">https://www.markdownguide.org/extended-syntax/#footnotes</span>)
-</span></span></code></pre></div><p>Text that links to footnote has <sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup></p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Markdown</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">Text that links to footnote has [^1]
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">Footnote text (at the bottom of the article):
+</span></span><span class="line"><span class="cl">[^1]: From : [<span class="nt">https://www.markdownguide.org/extended-syntax/#footnotes</span>](<span class="na">https://www.markdownguide.org/extended-syntax/#footnotes</span>)</span></span></code></pre></div>
+</div><p>Text that links to footnote has <sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup></p>
 <p>Inline styles:</p>
+<div class="table-wrapper">
 <table>
-	<thead>
-			<tr>
-					<th>Inline styles</th>
-					<th>When rendered</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>**strong**</code></td>
-					<td><strong>strong</strong></td>
-			</tr>
-			<tr>
-					<td><code>__strong__</code></td>
-					<td><strong>strong</strong></td>
-			</tr>
-			<tr>
-					<td><code>*emphasis*</code></td>
-					<td><em>emphasis</em></td>
-			</tr>
-			<tr>
-					<td><code>_emphasis_</code></td>
-					<td><em>emphasis</em></td>
-			</tr>
-			<tr>
-					<td><code>***strong &amp; emphasis***</code></td>
-					<td><em><strong>strong and emphasis</strong></em></td>
-			</tr>
-			<tr>
-					<td><code>`code`</code></td>
-					<td><code>code</code></td>
-			</tr>
-			<tr>
-					<td><code>~~strikethrough~~</code><sup id="fnref:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
-					<td><del>strikethrough</del></td>
-			</tr>
-			<tr>
-					<td><code>++inserted text++</code><sup id="fnref1:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
-					<td><ins>inserted text</ins></td>
-			</tr>
-			<tr>
-					<td><code>==marked text==</code><sup id="fnref2:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
-					<td><mark>marked text</mark></td>
-			</tr>
-			<tr>
-					<td><code>subscript~2~text</code><sup id="fnref3:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
-					<td>subscript<sub>2</sub>text</td>
-			</tr>
-			<tr>
-					<td><code>superscript^6^text</code><sup id="fnref4:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
-					<td>superscript<sup>6</sup>text</td>
-			</tr>
-			<tr>
-					<td><code>:joy:</code><sup id="fnref:3"><a href="#fn:3" class="footnote-ref" role="doc-noteref">3</a></sup></td>
-					<td>&#x1f602;</td>
-			</tr>
-			<tr>
-					<td><code>&lt;cite&gt;HTML tag&lt;/cite&gt;</code><sup id="fnref:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup></td>
-					<td><cite>HTML tag</cite></td>
-			</tr>
-			<tr>
-					<td><code>\(LaTeX\)</code><sup id="fnref:5"><a href="#fn:5" class="footnote-ref" role="doc-noteref">5</a></sup></td>
-					<td>\(LaTeX\)</td>
-			</tr>
-			<tr>
-					<td><code>[Link](https://example.com)</code></td>
-					<td><a href="https://example.com" target="_blank" >Link</a></td>
-			</tr>
-	</tbody>
+<thead>
+<tr><th>Inline styles</th><th>When rendered</th></tr>
+</thead>
+<tbody>
+<tr><td><code>**strong**</code></td><td><strong>strong</strong></td></tr>
+<tr><td><code>__strong__</code></td><td><strong>strong</strong></td></tr>
+<tr><td><code>*emphasis*</code></td><td><em>emphasis</em></td></tr>
+<tr><td><code>_emphasis_</code></td><td><em>emphasis</em></td></tr>
+<tr><td><code>***strong &amp; emphasis***</code></td><td><em><strong>strong and emphasis</strong></em></td></tr>
+<tr><td><code>`code`</code></td><td><code>code</code></td></tr>
+<tr><td><code>~~strikethrough~~</code><sup id="fnref:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td><td><del>strikethrough</del></td></tr>
+<tr><td><code>++inserted text++</code><sup id="fnref1:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td><td><ins>inserted text</ins></td></tr>
+<tr><td><code>==marked text==</code><sup id="fnref2:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td><td><mark>marked text</mark></td></tr>
+<tr><td><code>subscript~2~text</code><sup id="fnref3:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td><td>subscript<sub>2</sub>text</td></tr>
+<tr><td><code>superscript^6^text</code><sup id="fnref4:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td><td>superscript<sup>6</sup>text</td></tr>
+<tr><td><code>:joy:</code><sup id="fnref:3"><a href="#fn:3" class="footnote-ref" role="doc-noteref">3</a></sup></td><td>&#x1f602;</td></tr>
+<tr><td><code>&lt;cite&gt;HTML tag&lt;/cite&gt;</code><sup id="fnref:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup></td><td><cite>HTML tag</cite></td></tr>
+<tr><td><code>\(LaTeX\)</code><sup id="fnref:5"><a href="#fn:5" class="footnote-ref" role="doc-noteref">5</a></sup></td><td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>a</mi><mi>T</mi><mi>e</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">LaTeX</annotation></semantics></math></span></td></tr>
+<tr><td><code>[Link](https://example.com)</code></td><td><a href="https://example.com" target="_blank" >Link</a></td></tr>
+</tbody>
 </table>
+</div>
 <blockquote>
 <p>To use HTML tags in hugo, add following to <code>hugo.toml</code></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>[<span style="color:#a6e22e">markup</span>]
-</span></span><span style="display:flex;"><span>  [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>]
-</span></span><span style="display:flex;"><span>    [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">renderer</span>]
-</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">unsafe</span> = <span style="color:#66d9ef">true</span>
-</span></span></code></pre></div></blockquote>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">markup</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">  <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">renderer</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">      <span class="nx">unsafe</span> <span class="p">=</span> <span class="kc">true</span></span></span></code></pre></div>
+</div></blockquote>
 <blockquote>
 <p>To use deleted text, inserted text, mark text, subscript, and superscript elements in Markdown, add following to <code>hugo.toml</code></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>[<span style="color:#a6e22e">markup</span>]
-</span></span><span style="display:flex;"><span>  [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>]
-</span></span><span style="display:flex;"><span>    [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">renderer</span>]
-</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">unsafe</span> = <span style="color:#66d9ef">true</span>
-</span></span><span style="display:flex;"><span>    [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">extensions</span>]
-</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">strikethrough</span> = <span style="color:#66d9ef">false</span>
-</span></span><span style="display:flex;"><span>      [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">extensions</span>.<span style="color:#a6e22e">extras</span>]
-</span></span><span style="display:flex;"><span>        [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">extensions</span>.<span style="color:#a6e22e">extras</span>.<span style="color:#a6e22e">insert</span>]
-</span></span><span style="display:flex;"><span>          <span style="color:#a6e22e">enable</span> = <span style="color:#66d9ef">true</span>
-</span></span><span style="display:flex;"><span>        [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">extensions</span>.<span style="color:#a6e22e">extras</span>.<span style="color:#a6e22e">delete</span>]
-</span></span><span style="display:flex;"><span>          <span style="color:#a6e22e">enable</span> = <span style="color:#66d9ef">true</span>
-</span></span><span style="display:flex;"><span>        [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">extensions</span>.<span style="color:#a6e22e">extras</span>.<span style="color:#a6e22e">mark</span>]
-</span></span><span style="display:flex;"><span>          <span style="color:#a6e22e">enable</span> = <span style="color:#66d9ef">true</span>
-</span></span><span style="display:flex;"><span>        [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">extensions</span>.<span style="color:#a6e22e">extras</span>.<span style="color:#a6e22e">subscript</span>]
-</span></span><span style="display:flex;"><span>          <span style="color:#a6e22e">enable</span> = <span style="color:#66d9ef">true</span>
-</span></span><span style="display:flex;"><span>        [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">goldmark</span>.<span style="color:#a6e22e">extensions</span>.<span style="color:#a6e22e">extras</span>.<span style="color:#a6e22e">superscript</span>]
-</span></span><span style="display:flex;"><span>          <span style="color:#a6e22e">enable</span> = <span style="color:#66d9ef">true</span>
-</span></span></code></pre></div></blockquote>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">markup</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">  <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">renderer</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">      <span class="nx">unsafe</span> <span class="p">=</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">extensions</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">      <span class="nx">strikethrough</span> <span class="p">=</span> <span class="kc">false</span>
+</span></span><span class="line"><span class="cl">      <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">extensions</span><span class="p">.</span><span class="nx">extras</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">        <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">extensions</span><span class="p">.</span><span class="nx">extras</span><span class="p">.</span><span class="nx">insert</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">          <span class="nx">enable</span> <span class="p">=</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl">        <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">extensions</span><span class="p">.</span><span class="nx">extras</span><span class="p">.</span><span class="nx">delete</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">          <span class="nx">enable</span> <span class="p">=</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl">        <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">extensions</span><span class="p">.</span><span class="nx">extras</span><span class="p">.</span><span class="nx">mark</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">          <span class="nx">enable</span> <span class="p">=</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl">        <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">extensions</span><span class="p">.</span><span class="nx">extras</span><span class="p">.</span><span class="nx">subscript</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">          <span class="nx">enable</span> <span class="p">=</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl">        <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">goldmark</span><span class="p">.</span><span class="nx">extensions</span><span class="p">.</span><span class="nx">extras</span><span class="p">.</span><span class="nx">superscript</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">          <span class="nx">enable</span> <span class="p">=</span> <span class="kc">true</span></span></span></code></pre></div>
+</div></blockquote>
 <p>Headings:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span># Heading 1
-</span></span><span style="display:flex;"><span><span style="color:#75715e">## Heading 2 
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">### Heading 3
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#### Heading 4 
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">##### Heading 5 
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">###### Heading 6 
-</span></span></span></code></pre></div><h1 id="heading-1">Heading 1<a href="#heading-1" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Markdown</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl"><span class="gh"># Heading 1
+</span></span></span><span class="line"><span class="cl"><span class="gu">## Heading 2 
+</span></span></span><span class="line"><span class="cl"><span class="gu">### Heading 3
+</span></span></span><span class="line"><span class="cl"><span class="gu">#### Heading 4 
+</span></span></span><span class="line"><span class="cl"><span class="gu">##### Heading 5 
+</span></span></span><span class="line"><span class="cl">###### Heading 6 </span></span></code></pre></div>
+</div><h1 id="heading-1">Heading 1<a href="#heading-1" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h1>
-<h2 id="heading-2">Heading 2<a href="#heading-2" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h2 id="heading-2">Heading 2<a href="#heading-2" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h2>
-<h3 id="heading-3">Heading 3<a href="#heading-3" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h3 id="heading-3">Heading 3<a href="#heading-3" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h3>
-<h4 id="heading-4">Heading 4<a href="#heading-4" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h4 id="heading-4">Heading 4<a href="#heading-4" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h4>
-<h5 id="heading-5">Heading 5<a href="#heading-5" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h5 id="heading-5">Heading 5<a href="#heading-5" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h5>
-<h6 id="heading-6">Heading 6<a href="#heading-6" class="anchor" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+<h6 id="heading-6">Heading 6<a href="#heading-6" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" class="feather">
       <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
       <line x1="8" y1="12" x2="16" y2="12"></line>
    </svg></a></h6>
 <p>Table of Contents returns an unordered list of level 2 and level 3 headings by default. You can adjust this in your site configuration. <sup id="fnref:6"><a href="#fn:6" class="footnote-ref" role="doc-noteref">6</a></sup></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>[<span style="color:#a6e22e">markup</span>]
-</span></span><span style="display:flex;"><span>  [<span style="color:#a6e22e">markup</span>.<span style="color:#a6e22e">tableOfContents</span>]
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">endLevel</span> = <span style="color:#ae81ff">3</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">ordered</span> = <span style="color:#66d9ef">false</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">startLevel</span> = <span style="color:#ae81ff">2</span>
-</span></span></code></pre></div><p>Blockquote:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span><span style="color:#66d9ef">&gt; </span><span style="font-style:italic">First line
-</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">&gt; </span><span style="font-style:italic">Another line (To keep the quote together, blank lines inside the quote must contain the &gt; character.)
-</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">&gt;
-</span></span></span><span style="display:flex;"><span><span style="font-style:italic">&gt; &gt; Nested line
-</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">&gt;
-</span></span></span><span style="display:flex;"><span><span style="font-style:italic">&gt; Last line (The space between the &gt; and the quoted text is optional.)
-</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">&gt;
-</span></span></span><span style="display:flex;"><span><span style="font-style:italic">&gt; --- Citation remarks
-</span></span></span></code></pre></div><blockquote>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">markup</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">  <span class="p">[</span><span class="nx">markup</span><span class="p">.</span><span class="nx">tableOfContents</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">endLevel</span> <span class="p">=</span> <span class="mi">3</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">ordered</span> <span class="p">=</span> <span class="kc">false</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">startLevel</span> <span class="p">=</span> <span class="mi">2</span></span></span></code></pre></div>
+</div><p>Blockquote:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Markdown</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl"><span class="k">&gt; </span><span class="ge">First line
+</span></span></span><span class="line"><span class="cl"><span class="k">&gt; </span><span class="ge">Another line (To keep the quote together, blank lines inside the quote must contain the &gt; character.)
+</span></span></span><span class="line"><span class="cl"><span class="k">&gt;
+</span></span></span><span class="line"><span class="cl"><span class="ge">&gt; &gt; Nested line
+</span></span></span><span class="line"><span class="cl"><span class="k">&gt;
+</span></span></span><span class="line"><span class="cl"><span class="ge">&gt; Last line (The space between the &gt; and the quoted text is optional.)
+</span></span></span><span class="line"><span class="cl">&gt;
+</span></span><span class="line"><span class="cl">&gt; --- Citation remarks</span></span></code></pre></div>
+</div><blockquote>
 <p>First line
 Another line (To keep the quote together, blank lines inside the quote must contain the &gt; character.)</p>
 <blockquote>
@@ -751,48 +664,38 @@ Another line (To keep the quote together, blank lines inside the quote must cont
 <p>&mdash; Citation remarks</p>
 </blockquote>
 <p>Table:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span>| Left-Aligned  | Center Aligned  | Right Aligned |
-</span></span><span style="display:flex;"><span>| :------------ | :-------------: | ------------: |
-</span></span><span style="display:flex;"><span>| col 3 is      | some wordy text |         $1600 |
-</span></span><span style="display:flex;"><span>| col 2 is      |    centered     |           $12 |
-</span></span><span style="display:flex;"><span>| zebra stripes |    are neat     |            $1 |
-</span></span></code></pre></div><table>
-	<thead>
-			<tr>
-					<th style="text-align: left">Left-Aligned</th>
-					<th style="text-align: center">Center Aligned</th>
-					<th style="text-align: right">Right Aligned</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td style="text-align: left">col 3 is</td>
-					<td style="text-align: center">some wordy text</td>
-					<td style="text-align: right">$1600</td>
-			</tr>
-			<tr>
-					<td style="text-align: left">col 2 is</td>
-					<td style="text-align: center">centered</td>
-					<td style="text-align: right">$12</td>
-			</tr>
-			<tr>
-					<td style="text-align: left">zebra stripes</td>
-					<td style="text-align: center">are neat</td>
-					<td style="text-align: right">$1</td>
-			</tr>
-	</tbody>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Markdown</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">| Left-Aligned  | Center Aligned  | Right Aligned |
+</span></span><span class="line"><span class="cl">| :------------ | :-------------: | ------------: |
+</span></span><span class="line"><span class="cl">| col 3 is      | some wordy text |         $1600 |
+</span></span><span class="line"><span class="cl">| col 2 is      |    centered     |           $12 |
+</span></span><span class="line"><span class="cl">| zebra stripes |    are neat     |            $1 |</span></span></code></pre></div>
+</div><div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Left-Aligned</th><th style="text-align: center">Center Aligned</th><th style="text-align: right">Right Aligned</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">col 3 is</td><td style="text-align: center">some wordy text</td><td style="text-align: right">$1600</td></tr>
+<tr><td style="text-align: left">col 2 is</td><td style="text-align: center">centered</td><td style="text-align: right">$12</td></tr>
+<tr><td style="text-align: left">zebra stripes</td><td style="text-align: center">are neat</td><td style="text-align: right">$1</td></tr>
+</tbody>
 </table>
+</div>
 <p>Lists:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span><span style="color:#66d9ef">*</span> Unordered list item 1.
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">*</span> Unordered list item 2.
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">1.</span> ordered list item 1.
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">2.</span> ordered list item 2.
-</span></span><span style="display:flex;"><span>   + sub-unordered list item 1.
-</span></span><span style="display:flex;"><span>   + sub-unordered list item 2.
-</span></span><span style="display:flex;"><span>     + [x] something is DONE.
-</span></span><span style="display:flex;"><span>     + [ ] something is NOT DONE.
-</span></span></code></pre></div><ul>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Markdown</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl"><span class="k">*</span> Unordered list item 1.
+</span></span><span class="line"><span class="cl"><span class="k">*</span> Unordered list item 2.
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">1.</span> ordered list item 1.
+</span></span><span class="line"><span class="cl"><span class="k">2.</span> ordered list item 2.
+</span></span><span class="line"><span class="cl">   + sub-unordered list item 1.
+</span></span><span class="line"><span class="cl">   + sub-unordered list item 2.
+</span></span><span class="line"><span class="cl">     + [x] something is DONE.
+</span></span><span class="line"><span class="cl">     + [ ] something is NOT DONE.</span></span></code></pre></div>
+</div><ul>
 <li>Unordered list item 1.</li>
 <li>Unordered list item 2.</li>
 </ul>
@@ -816,180 +719,178 @@ sorted_dt = {key: value for key, value in sorted(dt.items(), key=lambda item: it
 print(sorted_dt)
 </code></pre>
 <p>Syntax Highlighting with backticks:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#66d9ef">var</span> <span style="color:#a6e22e">num1</span>, <span style="color:#a6e22e">num2</span>, <span style="color:#a6e22e">sum</span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">num1</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">prompt</span>(<span style="color:#e6db74">&#34;Enter first number&#34;</span>)
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">num2</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">prompt</span>(<span style="color:#e6db74">&#34;Enter second number&#34;</span>)
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">sum</span> <span style="color:#f92672">=</span> parseInt(<span style="color:#a6e22e">num1</span>) <span style="color:#f92672">+</span> parseInt(<span style="color:#a6e22e">num2</span>) <span style="color:#75715e">// &#34;+&#34; means &#34;add&#34;
-</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">alert</span>(<span style="color:#e6db74">&#34;Sum = &#34;</span> <span style="color:#f92672">+</span> <span style="color:#a6e22e">sum</span>)  <span style="color:#75715e">// &#34;+&#34; means combine into a string
-</span></span></span></code></pre></div><p>Syntax Highlighting with <a href="https://gohugo.io/content-management/syntax-highlighting/" target="_blank" ><code>highlight</code> shortcode</a></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-go" data-lang="go"><span style="display:flex;"><span>{{<span style="color:#75715e">/*&lt; highlight css &#34;linenos=table,linenostart=5&#34; &gt;*/</span>}}
-</span></span><span style="display:flex;"><span><span style="color:#75715e">/* LineHighlight */</span> .<span style="color:#a6e22e">chroma</span> .<span style="color:#a6e22e">hl</span> { <span style="color:#a6e22e">display</span>: <span style="color:#a6e22e">block</span>; <span style="color:#a6e22e">width</span>: <span style="color:#ae81ff">100</span><span style="color:#f92672">%</span>;<span style="color:#a6e22e">background</span><span style="color:#f92672">-</span><span style="color:#a6e22e">color</span>: <span style="color:#960050;background-color:#1e0010">#</span><span style="color:#ae81ff">55595</span><span style="color:#a6e22e">ebb</span> }
-</span></span><span style="display:flex;"><span>{{<span style="color:#75715e">/*&lt; /highlight &gt;*/</span>}}
-</span></span></code></pre></div><div class="highlight"><div style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
-<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">5
+<div class="code-block">
+<div class="code-head"><span class="code-lang">JavaScript</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-javascript" data-lang="javascript"><span class="line"><span class="cl"><span class="kd">var</span> <span class="nx">num1</span><span class="p">,</span> <span class="nx">num2</span><span class="p">,</span> <span class="nx">sum</span>
+</span></span><span class="line"><span class="cl"><span class="nx">num1</span> <span class="o">=</span> <span class="nx">prompt</span><span class="p">(</span><span class="s2">&#34;Enter first number&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="nx">num2</span> <span class="o">=</span> <span class="nx">prompt</span><span class="p">(</span><span class="s2">&#34;Enter second number&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="nx">sum</span> <span class="o">=</span> <span class="nb">parseInt</span><span class="p">(</span><span class="nx">num1</span><span class="p">)</span> <span class="o">+</span> <span class="nb">parseInt</span><span class="p">(</span><span class="nx">num2</span><span class="p">)</span> <span class="c1">// &#34;+&#34; means &#34;add&#34;
+</span></span></span><span class="line"><span class="cl"><span class="nx">alert</span><span class="p">(</span><span class="s2">&#34;Sum = &#34;</span> <span class="o">+</span> <span class="nx">sum</span><span class="p">)</span>  <span class="c1">// &#34;+&#34; means combine into a string
+</span></span></span></code></pre></div>
+</div><p>Syntax Highlighting with <a href="https://gohugo.io/content-management/syntax-highlighting/" target="_blank" ><code>highlight</code> shortcode</a></p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Go</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="p">{{</span><span class="cm">/*&lt; highlight css &#34;linenos=table,linenostart=5&#34; &gt;*/</span><span class="p">}}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="cm">/* LineHighlight */</span><span class="w"> </span><span class="p">.</span><span class="nx">chroma</span><span class="w"> </span><span class="p">.</span><span class="nx">hl</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">display</span><span class="p">:</span><span class="w"> </span><span class="nx">block</span><span class="p">;</span><span class="w"> </span><span class="nx">width</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="o">%</span><span class="p">;</span><span class="nx">background</span><span class="o">-</span><span class="nx">color</span><span class="p">:</span><span class="w"> </span><span class="err">#</span><span class="mi">55595</span><span class="nx">ebb</span><span class="w"> </span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">{{</span><span class="cm">/*&lt; /highlight &gt;*/</span><span class="p">}}</span></span></span></code></pre></div>
+</div><div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">5
 </span></code></pre></td>
-<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-css" data-lang="css"><span style="display:flex;"><span><span style="color:#75715e">/* LineHighlight */</span> .<span style="color:#a6e22e">chroma</span> .<span style="color:#a6e22e">hl</span> { <span style="color:#66d9ef">display</span>: <span style="color:#66d9ef">block</span>; <span style="color:#66d9ef">width</span>: <span style="color:#ae81ff">100</span><span style="color:#66d9ef">%</span>;<span style="color:#66d9ef">background-color</span>: <span style="color:#ae81ff">#55595e</span>bb }</span></span></code></pre></td></tr></table>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-css" data-lang="css"><span class="line"><span class="cl"><span class="c">/* LineHighlight */</span> <span class="p">.</span><span class="nc">chroma</span> <span class="p">.</span><span class="nc">hl</span> <span class="p">{</span> <span class="k">display</span><span class="p">:</span> <span class="kc">block</span><span class="p">;</span> <span class="k">width</span><span class="p">:</span> <span class="mi">100</span><span class="kt">%</span><span class="p">;</span><span class="k">background-color</span><span class="p">:</span> <span class="mh">#55595e</span><span class="n">bb</span> <span class="p">}</span></span></span></code></pre></td></tr></table>
 </div>
 </div>
 <p>Change Highlight color in <code>_syntax.scss</code> Line 5</p>
-<div class="highlight"><div style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;display:grid;">
-<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;display:grid;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 1
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 2
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 3
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 4
-</span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 5
-</span></span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 6
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 7
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 8
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 9
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">10
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">11
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">12
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">13
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">14
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">15
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">16
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">17
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">18
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">19
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">20
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">21
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">22
-</span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">23
-</span></span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">24
-</span></span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">25
-</span></span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">26
-</span></span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">27
-</span></span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">28
-</span></span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">29
-</span></span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">30
-</span></span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">31
-</span></span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">32
-</span></span><span style="background-color:#3c3d38"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">33
-</span></span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">34
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">35
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">36
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">37
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">38
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">39
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">40
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">41
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">42
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">43
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">44
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">45
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">46
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">47
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">48
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">49
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">50
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">51
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">52
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">53
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">54
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">55
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">56
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">57
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">58
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">59
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">60
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">61
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">62
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">63
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">64
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">65
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">66
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="hl"><span class="lnt"> 5
+</span></span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="hl"><span class="lnt">23
+</span></span><span class="hl"><span class="lnt">24
+</span></span><span class="hl"><span class="lnt">25
+</span></span><span class="hl"><span class="lnt">26
+</span></span><span class="hl"><span class="lnt">27
+</span></span><span class="hl"><span class="lnt">28
+</span></span><span class="hl"><span class="lnt">29
+</span></span><span class="hl"><span class="lnt">30
+</span></span><span class="hl"><span class="lnt">31
+</span></span><span class="hl"><span class="lnt">32
+</span></span><span class="hl"><span class="lnt">33
+</span></span><span class="lnt">34
+</span><span class="lnt">35
+</span><span class="lnt">36
+</span><span class="lnt">37
+</span><span class="lnt">38
+</span><span class="lnt">39
+</span><span class="lnt">40
+</span><span class="lnt">41
+</span><span class="lnt">42
+</span><span class="lnt">43
+</span><span class="lnt">44
+</span><span class="lnt">45
+</span><span class="lnt">46
+</span><span class="lnt">47
+</span><span class="lnt">48
+</span><span class="lnt">49
+</span><span class="lnt">50
+</span><span class="lnt">51
+</span><span class="lnt">52
+</span><span class="lnt">53
+</span><span class="lnt">54
+</span><span class="lnt">55
+</span><span class="lnt">56
+</span><span class="lnt">57
+</span><span class="lnt">58
+</span><span class="lnt">59
+</span><span class="lnt">60
+</span><span class="lnt">61
+</span><span class="lnt">62
+</span><span class="lnt">63
+</span><span class="lnt">64
+</span><span class="lnt">65
+</span><span class="lnt">66
 </span></code></pre></td>
-<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;display:grid;"><code class="language-css" data-lang="css"><span style="display:flex;"><span><span style="color:#f92672">html</span> {
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">background</span>: <span style="color:#960050;background-color:#1e0010">$</span>light-grey;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">line-height</span>: <span style="color:#ae81ff">1.6</span>;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">letter-spacing</span>: <span style="color:#ae81ff">.06</span><span style="color:#66d9ef">em</span>;
-</span></span><span style="display:flex; background-color:#3c3d38"><span>  <span style="color:#66d9ef">scroll-behavior</span>: <span style="color:#66d9ef">smooth</span>;
-</span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">body</span><span style="color:#f92672">,</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">button</span><span style="color:#f92672">,</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">input</span><span style="color:#f92672">,</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">select</span><span style="color:#f92672">,</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">textarea</span> {
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">color</span>: <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#66d9ef">text</span>;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">font-family</span>: <span style="color:#960050;background-color:#1e0010">$</span>fonts;
-</span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">pre</span><span style="color:#f92672">,</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">code</span><span style="color:#f92672">,</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">pre</span> <span style="color:#f92672">tt</span> {
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">font-family</span>: <span style="color:#960050;background-color:#1e0010">$</span>code-fonts;
-</span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex; background-color:#3c3d38"><span><span style="color:#f92672">pre</span> {
-</span></span><span style="display:flex; background-color:#3c3d38"><span>  <span style="color:#66d9ef">padding</span>: <span style="color:#ae81ff">.7</span><span style="color:#66d9ef">em</span> <span style="color:#ae81ff">1.1</span><span style="color:#66d9ef">em</span>;
-</span></span><span style="display:flex; background-color:#3c3d38"><span>  <span style="color:#66d9ef">overflow</span>: <span style="color:#66d9ef">auto</span>;
-</span></span><span style="display:flex; background-color:#3c3d38"><span>  <span style="color:#66d9ef">font-size</span>: <span style="color:#ae81ff">.9</span><span style="color:#66d9ef">em</span>;
-</span></span><span style="display:flex; background-color:#3c3d38"><span>  <span style="color:#66d9ef">line-height</span>: <span style="color:#ae81ff">1.5</span>;
-</span></span><span style="display:flex; background-color:#3c3d38"><span>  <span style="color:#66d9ef">letter-spacing</span>: <span style="color:#66d9ef">normal</span>;
-</span></span><span style="display:flex; background-color:#3c3d38"><span>  <span style="color:#66d9ef">white-space</span>: <span style="color:#66d9ef">pre</span>;
-</span></span><span style="display:flex; background-color:#3c3d38"><span>  <span style="color:#66d9ef">color</span>: <span style="color:#ae81ff">#eee</span>;
-</span></span><span style="display:flex; background-color:#3c3d38"><span>  <span style="color:#66d9ef">background</span>: <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#66d9ef">midnightblue</span>;
-</span></span><span style="display:flex; background-color:#3c3d38"><span>  <span style="color:#66d9ef">border-radius</span>: <span style="color:#ae81ff">4</span><span style="color:#66d9ef">px</span>;
-</span></span><span style="display:flex; background-color:#3c3d38"><span>  <span style="color:#960050;background-color:#1e0010">//</span> <span style="color:#66d9ef">-webkit-</span>overflow-scrolling: touch;
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>  <span style="color:#960050;background-color:#1e0010">code</span> <span style="color:#960050;background-color:#1e0010">{</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">padding</span>: <span style="color:#ae81ff">0</span>;
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">margin</span>: <span style="color:#ae81ff">0</span>;
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">background</span>: <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#66d9ef">midnightblue</span>;
-</span></span><span style="display:flex;"><span>  }
-</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">}</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">code</span> {
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">color</span>: <span style="color:#ae81ff">#eee</span>;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">background</span>: <span style="color:#960050;background-color:#1e0010">$</span>highlight-grey;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">border-radius</span>: <span style="color:#ae81ff">3</span><span style="color:#66d9ef">px</span>;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">padding</span>: <span style="color:#ae81ff">0</span> <span style="color:#ae81ff">3</span><span style="color:#66d9ef">px</span>;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">margin</span>: <span style="color:#ae81ff">0</span> <span style="color:#ae81ff">4</span><span style="color:#66d9ef">px</span>;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">word-wrap</span>: <span style="color:#66d9ef">break-word</span>;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">letter-spacing</span>: <span style="color:#66d9ef">normal</span>;
-</span></span><span style="display:flex;"><span>}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">blockquote</span> {
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">border-left</span>: <span style="color:#ae81ff">.25</span><span style="color:#66d9ef">em</span> <span style="color:#66d9ef">solid</span>;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">margin</span>: <span style="color:#ae81ff">1</span><span style="color:#66d9ef">em</span>;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">padding</span>: <span style="color:#ae81ff">0</span> <span style="color:#ae81ff">1</span><span style="color:#66d9ef">em</span>;
-</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">font-style</span>: <span style="color:#66d9ef">italic</span>;
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>  <span style="color:#960050;background-color:#1e0010">cite</span> <span style="color:#960050;background-color:#1e0010">{</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">font-weight</span>: <span style="color:#66d9ef">bold</span>;
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">font-style</span>: <span style="color:#66d9ef">normal</span>;
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#960050;background-color:#1e0010">&amp;::before</span> <span style="color:#960050;background-color:#1e0010">{</span>
-</span></span><span style="display:flex;"><span>      <span style="color:#66d9ef">content</span>: <span style="color:#e6db74">&#34;—— &#34;</span>;
-</span></span><span style="display:flex;"><span>    }
-</span></span><span style="display:flex;"><span>  <span style="color:#960050;background-color:#1e0010">}</span>
-</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">}</span></span></span></code></pre></td></tr></table>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-scss" data-lang="scss"><span class="line"><span class="cl"><span class="nt">html</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="na">background</span><span class="o">:</span> <span class="nv">$light-grey</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">line-height</span><span class="o">:</span> <span class="mi">1</span><span class="mf">.6</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">letter-spacing</span><span class="o">:</span> <span class="mf">.06</span><span class="kt">em</span><span class="p">;</span>
+</span></span><span class="line hl"><span class="cl">  <span class="na">scroll-behavior</span><span class="o">:</span> <span class="ni">smooth</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nt">body</span><span class="o">,</span>
+</span></span><span class="line"><span class="cl"><span class="nt">button</span><span class="o">,</span>
+</span></span><span class="line"><span class="cl"><span class="nt">input</span><span class="o">,</span>
+</span></span><span class="line"><span class="cl"><span class="nt">select</span><span class="o">,</span>
+</span></span><span class="line"><span class="cl"><span class="nt">textarea</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="na">color</span><span class="o">:</span> <span class="nv">$text</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">font-family</span><span class="o">:</span> <span class="nv">$fonts</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nt">pre</span><span class="o">,</span>
+</span></span><span class="line"><span class="cl"><span class="nt">code</span><span class="o">,</span>
+</span></span><span class="line"><span class="cl"><span class="nt">pre</span> <span class="nt">tt</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="na">font-family</span><span class="o">:</span> <span class="nv">$code-fonts</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line hl"><span class="cl"><span class="nt">pre</span> <span class="p">{</span>
+</span></span><span class="line hl"><span class="cl">  <span class="na">padding</span><span class="o">:</span> <span class="mf">.7</span><span class="kt">em</span> <span class="mi">1</span><span class="mf">.1</span><span class="kt">em</span><span class="p">;</span>
+</span></span><span class="line hl"><span class="cl">  <span class="na">overflow</span><span class="o">:</span> <span class="ni">auto</span><span class="p">;</span>
+</span></span><span class="line hl"><span class="cl">  <span class="na">font-size</span><span class="o">:</span> <span class="mf">.9</span><span class="kt">em</span><span class="p">;</span>
+</span></span><span class="line hl"><span class="cl">  <span class="na">line-height</span><span class="o">:</span> <span class="mi">1</span><span class="mf">.5</span><span class="p">;</span>
+</span></span><span class="line hl"><span class="cl">  <span class="na">letter-spacing</span><span class="o">:</span> <span class="ni">normal</span><span class="p">;</span>
+</span></span><span class="line hl"><span class="cl">  <span class="na">white-space</span><span class="o">:</span> <span class="ni">pre</span><span class="p">;</span>
+</span></span><span class="line hl"><span class="cl">  <span class="na">color</span><span class="o">:</span> <span class="mh">#eee</span><span class="p">;</span>
+</span></span><span class="line hl"><span class="cl">  <span class="na">background</span><span class="o">:</span> <span class="nv">$midnightblue</span><span class="p">;</span>
+</span></span><span class="line hl"><span class="cl">  <span class="na">border-radius</span><span class="o">:</span> <span class="mi">4</span><span class="kt">px</span><span class="p">;</span>
+</span></span><span class="line hl"><span class="cl">  <span class="c1">// -webkit-overflow-scrolling: touch;
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="nt">code</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="na">padding</span><span class="o">:</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="na">margin</span><span class="o">:</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="na">background</span><span class="o">:</span> <span class="nv">$midnightblue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nt">code</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="na">color</span><span class="o">:</span> <span class="mh">#eee</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">background</span><span class="o">:</span> <span class="nv">$highlight-grey</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">border-radius</span><span class="o">:</span> <span class="mi">3</span><span class="kt">px</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">padding</span><span class="o">:</span> <span class="mi">0</span> <span class="mi">3</span><span class="kt">px</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">margin</span><span class="o">:</span> <span class="mi">0</span> <span class="mi">4</span><span class="kt">px</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">word-wrap</span><span class="o">:</span> <span class="ni">break-word</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">letter-spacing</span><span class="o">:</span> <span class="ni">normal</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nt">blockquote</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="na">border-left</span><span class="o">:</span> <span class="mf">.25</span><span class="kt">em</span> <span class="ni">solid</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">margin</span><span class="o">:</span> <span class="mi">1</span><span class="kt">em</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">padding</span><span class="o">:</span> <span class="mi">0</span> <span class="mi">1</span><span class="kt">em</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="na">font-style</span><span class="o">:</span> <span class="ni">italic</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="nt">cite</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="na">font-weight</span><span class="o">:</span> <span class="ni">bold</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="na">font-style</span><span class="o">:</span> <span class="ni">normal</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">&amp;</span><span class="nd">::before</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">      <span class="na">content</span><span class="o">:</span> <span class="s2">&#34;—— &#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></td></tr></table>
 </div>
 </div>
-<p>Images can also be implemented via figure shortcode. It extends in-built hugo shortcode to convert images to webp format.<sup id="fnref:7"><a href="#fn:7" class="footnote-ref" role="doc-noteref">7</a></sup>
-<img src="https://picsum.photos/600/400/?random" alt="img"></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-go" data-lang="go"><span style="display:flex;"><span>{ {&lt; <span style="color:#a6e22e">figure</span> <span style="color:#a6e22e">src</span>=<span style="color:#e6db74">&#34;images/928-600x400.jpg&#34;</span> <span style="color:#a6e22e">alt</span>=<span style="color:#e6db74">&#34;A WEBP converted image&#34;</span> <span style="color:#a6e22e">caption</span>=<span style="color:#e6db74">&#34;A WEBP converted image&#34;</span> <span style="color:#a6e22e">class</span>=<span style="color:#e6db74">&#34;webp&#34;</span> <span style="color:#a6e22e">loading</span>=<span style="color:#e6db74">&#34;lazy&#34;</span> &gt;} }
-</span></span></code></pre></div>
+<p>Images can also be implemented via figure shortcode. It extends in-built hugo shortcode to convert images to webp format.<sup id="fnref:7"><a href="#fn:7" class="footnote-ref" role="doc-noteref">7</a></sup></p>
+<figure><picture><source type="image/webp" srcset="/hermit-V2/images/928-600x400_hu_529a1c343f62fa65.webp 480w, /hermit-V2/images/928-600x400_hu_f9b80ba93ab3895.webp 600w" sizes="min(600px, 93vw)"><img src="/hermit-V2/images/928-600x400_hu_eb32e3a3d4b6e4e6.jpg" alt="Sample landscape photo" width="600" height="400" loading="lazy" decoding="async" style="background: url('data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoQAAsAAdhaJ6QAA2AFoBRUtooAAP7pkhncjLDF+IRIsTV2Qodow2po9BacLwkpZShzOWgwFTtzGFffxJABItM2+rAAAA==') center / cover no-repeat"></picture></figure>
 
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Go</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="p">{</span><span class="w"> </span><span class="p">{&lt;</span><span class="w"> </span><span class="nx">figure</span><span class="w"> </span><span class="nx">src</span><span class="p">=</span><span class="s">&#34;images/928-600x400.jpg&#34;</span><span class="w"> </span><span class="nx">alt</span><span class="p">=</span><span class="s">&#34;A WEBP converted image&#34;</span><span class="w"> </span><span class="nx">caption</span><span class="p">=</span><span class="s">&#34;A WEBP converted image&#34;</span><span class="w"> </span><span class="nx">class</span><span class="p">=</span><span class="s">&#34;webp&#34;</span><span class="w"> </span><span class="nx">loading</span><span class="p">=</span><span class="s">&#34;lazy&#34;</span><span class="w"> </span><span class="p">&gt;}</span><span class="w"> </span><span class="p">}</span></span></span></code></pre></div>
+</div><figure class="webp"><picture><source type="image/webp" srcset="/hermit-V2/images/928-600x400_hu_529a1c343f62fa65.webp 480w, /hermit-V2/images/928-600x400_hu_f9b80ba93ab3895.webp 600w" sizes="min(600px, 93vw)"><img src="/hermit-V2/images/928-600x400_hu_eb32e3a3d4b6e4e6.jpg" alt="A WEBP converted image" width="600" height="400" loading="lazy" decoding="async" style="background: url('data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoQAAsAAdhaJ6QAA2AFoBRUtooAAP7pkhncjLDF+IRIsTV2Qodow2po9BacLwkpZShzOWgwFTtzGFffxJABItM2+rAAAA==') center / cover no-repeat"></picture><figcaption><p>A WEBP converted image</p></figcaption></figure>
 
-
-    
-    
-
-<figure class="webp "><picture>
-            <source srcset="/hermit-V2/images/928-600x400_hu_44fe612ee2f34034.webp" type="image/webp">
-            <source srcset="/hermit-V2/images/928-600x400_hu_a7b9dfbe70d1c8ba.jpg"  type="image/jpeg">
-            <img src="/hermit-V2/images/928-600x400_hu_44fe612ee2f34034.webp" alt="A WEBP converted image" width="600" height="400" loading="lazy"
-                decoding="async" />
-        </picture><figcaption><p>A WEBP converted image</p></figcaption></figure>
 <p>Mermaid</p>
 <pre class="mermaid">  flowchart TD
+    accTitle: Newspaper processing workflow
     A["Cron Job Starts at 9 AM"] --> B["Loop Through Each Newspaper"]
     B --> C["Get Newspaper URL and Upload Image"]
     C --> D["Convert Image to Base64 & Calculate Hash"]
@@ -1009,7 +910,7 @@ print(sorted_dt)
 <hr>
 <ol>
 <li id="fn:1">
-<p>From : <a href="https://www.markdownguide.org/extended-syntax/#footnotes" target="_blank" >https://www.markdownguide.org/extended-syntax/#footnotes</a>&#160;<a href="#fnref:1" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+<p>From : <a href="https://www.markdownguide.org/extended-syntax/#footnotes" target="_blank" >Markdown Guide: Footnotes</a>&#160;<a href="#fnref:1" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
 </li>
 <li id="fn:2">
 <p>To use mentioned features. <a href="https://gohugo.io/getting-started/configuration-markup/#extras" target="_blank" >Hugo Docs</a>&#160;<a href="#fnref:2" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref1:2" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref2:2" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref3:2" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref4:2" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
@@ -1021,7 +922,7 @@ print(sorted_dt)
 <p>Hugo&rsquo;s default renderer (Goldmark) cannot render HTML tags by default.&#160;<a href="#fnref:4" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
 </li>
 <li id="fn:5">
-<p>LaTeX is supported by Mathjax, explained <a href="/hermit-V2/en/posts/mathjax-support/" >in this article</a>&#160;<a href="#fnref:5" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+<p>LaTeX support is explained <a href="/hermit-V2/en/posts/mathjax-support/" >in this article</a>&#160;<a href="#fnref:5" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
 </li>
 <li id="fn:6">
 <p>Customize Table of Contents. <a href="https://gohugo.io/methods/page/tableofcontents/" target="_blank" >Hugo Docs</a>&#160;<a href="#fnref:6" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
@@ -1031,4 +932,4 @@ print(sorted_dt)
 </li>
 </ol>
 </div>
-]]></content></item></channel></rss>
+]]></content:encoded></item></channel></rss>
