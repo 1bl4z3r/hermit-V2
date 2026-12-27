@@ -1,4 +1,3 @@
-<meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="ie=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {{- if (or (in .Page.RelPermalink "404") (or .Site.Params.siteNoIndex .Params.noIndex) (in .Site.Params.noIndexPages .Title)) -}}
@@ -15,7 +14,10 @@
 
 {{- $themeColor := site.Params.themeColor | default "#494f5c" }}
 <meta name="theme-color" content="{{ $themeColor }}">
-<link rel="canonical" href="{{ .Permalink }}">
+{{- /* Pages 2 and up of a list are pages of their own, not copies of the first */ -}}
+{{- $canonical := .Permalink -}}
+{{- with partial "pager.html" . }}{{ if gt .PageNumber 1 }}{{ $canonical = absURL .URL }}{{ end }}{{ end }}
+<link rel="canonical" href="{{ $canonical }}">
 {{- range .AlternativeOutputFormats }}
 {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Title | safeHTML }}
 {{ end -}}

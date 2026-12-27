@@ -1,0 +1,10 @@
+{{- /* Featured (background) image: featuredImg, else the first entry of images. Accepts a file in /assets, a site path or a remote URL. */ -}}
+{{- $src := .Params.featuredImg -}}
+{{- if not $src -}}{{- with .Params.images -}}{{- $src = index . 0 -}}{{- end -}}{{- end -}}
+{{- with $src -}}
+  {{- $url := . | absURL -}}
+  {{- if not (findRE `^(https?:)?/` . 1) -}}
+    {{- with resources.Get . -}}{{- $url = .Permalink -}}{{- end -}}
+  {{- end -}}
+<style>.bg-img {background-image: url('{{ $url }}');}</style>
+{{- end -}}

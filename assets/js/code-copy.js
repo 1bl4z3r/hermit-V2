@@ -18,10 +18,10 @@
 
   // Helper: temporarily show a status message on the button
   const flashCopyMessage = (button, msg) => {
-    const originalText = button.textContent;
+    clearTimeout(button.resetTimer); // clicked again while the message is showing
     button.textContent = msg;
-    setTimeout(() => {
-      button.textContent = originalText;
+    button.resetTimer = setTimeout(() => {
+      button.textContent = COPY_BTN_TEXT;
     }, 1000);
   };
 

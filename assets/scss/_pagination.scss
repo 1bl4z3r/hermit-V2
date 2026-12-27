@@ -1,0 +1,33 @@
+// ==========================================
+// PAGINATION (see layouts/_partials/pagination.html)
+// ==========================================
+.pagination ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 2em 0 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: block;
+    min-width: 36px;
+    box-sizing: border-box;
+    padding: 6px;
+    line-height: 24px;
+    text-align: center;
+    border: 1px solid transparent;
+    border-radius: 5px;
+
+    &:hover {
+      border-color: $post-item-border-bottom;
+    }
+
+    &[aria-current] {
+      font-weight: bold;
+      border-color: currentColor;
+    }
+  }
+}

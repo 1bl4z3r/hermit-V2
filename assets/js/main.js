@@ -12,14 +12,6 @@ const throttle = (callback, limit) => {
   };
 };
 
-// addEventListener Helper
-//
-const listen = (ele, e, callback) => {
-  if (document.querySelector(ele) !== null) {
-    document.querySelector(ele).addEventListener(e, callback);
-  }
-}
-
 /**
  * Functions
  */
@@ -48,81 +40,54 @@ const autoHideHeader = () => {
   lastScrollPosition = currentScrollPosition;
 }
 
-// Mobile Menu Toggle
+// The menus open and close with the HTML popover attribute. This only adds "close on scroll".
 //
-let mobileMenuVisible = false;
-
-const toggleMobileMenu = () => {
-  let mobileMenu = document.getElementById('mobile-menu');
-  if (mobileMenuVisible == false) {
-    mobileMenu.style.animationName = 'bounceInRight';
-    mobileMenu.style.webkitAnimationName = 'bounceInRight';
-    mobileMenu.style.display = 'block';
-    mobileMenuVisible = true;
-  } else {
-    mobileMenu.style.animationName = 'bounceOutRight';
-    mobileMenu.style.webkitAnimationName = 'bounceOutRight';
-    mobileMenu.style.display = 'none';
-    mobileMenuVisible = false;
-  }
+const closeMenus = () => {
+  ['mobile-menu', 'share-links'].forEach((id) => document.getElementById(id)?.hidePopover?.());
 }
-
-// Social Share Toggle
-//
-let shareMenuVisible = false;
-const shareMobileMenu = () => {
-  let shareMenu = document.getElementById('share-links');
-  if (shareMenuVisible == false) {
-    shareMenu.style.animationName = 'bounceInRight';
-    shareMenu.style.webkitAnimationName = 'bounceInRight';
-    shareMenu.style.display = 'block';
-    shareMenuVisible = true;
-  } else {
-    shareMenu.style.animationName = 'bounceOutRight';
-    shareMenu.style.webkitAnimationName = 'bounceOutRight';
-    shareMenu.style.display = 'none';
-    shareMenuVisible = false;
-  }
-}
-
-// Featured Image Toggle
-//
-const showImg = () => {
-  document.querySelector('.bg-img').classList.add('show-bg-img');
-}
-
-const hideImg = () => {
-  document.querySelector('.bg-img').classList.remove('show-bg-img');
-}
-
-// ToC Toggle
-//
-const toggleToc = () => {
-  document.getElementById('toc').classList.toggle('show-toc');
-}
-
 
 if (header !== null) {
-  listen('#menu-btn', "click", toggleMobileMenu);
-  listen('#share-btn', "click", shareMobileMenu);
-  listen('#toc-btn', "click", toggleToc);
-  listen('#img-btn', "click", showImg);
-  listen('.bg-img', "click", hideImg);
-
-  document.querySelectorAll('.post-year').forEach((ele) => {
-    ele.addEventListener('click', () => {
-      window.location.hash = '#' + ele.id;
-    });
-  });
-
   window.addEventListener('scroll', throttle(() => {
     autoHideHeader();
-
-    if (mobileMenuVisible == true) {
-      toggleMobileMenu();
-    }
-    if (shareMenuVisible == true) {
-      shareMobileMenu();
-    }
+    closeMenus();
   }, 250));
+}
+
+// Search: opens with the search button, "/" or Ctrl+K (Cmd+K). The script and the index
+// are only downloaded the first time.
+//
+const searchDialog = document.querySelector('.search-dialog');
+
+const openSearch = () => {
+  if (searchDialog.open || document.querySelector('dialog[open]')) return;
+  closeMenus();
+  searchDialog.showModal();
+  if (searchDialog.dataset.script) {
+    const script = document.createElement('script');
+    script.src = searchDialog.dataset.script;
+    script.integrity = searchDialog.dataset.integrity;
+    script.crossOrigin = 'anonymous';
+    script.onerror = () => {
+      searchDialog.querySelector('.search-status').textContent = searchDialog.dataset.failed;
+    };
+    delete searchDialog.dataset.script;
+    document.head.append(script);
+  }
+};
+
+if (searchDialog !== null) {
+  document.querySelectorAll('.search-btn').forEach((button) => button.addEventListener('click', openSearch));
+  // A click on the dialog element itself is a click outside its content
+  searchDialog.addEventListener('click', (event) => {
+    if (event.target === searchDialog || event.target.closest('.search-close')) searchDialog.close();
+  });
+  document.addEventListener('keydown', (event) => {
+    const typing = event.target.closest?.('input, textarea, select, [contenteditable]');
+    const slash = event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey;
+    const ctrlK = event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
+    if (slash || ctrlK) {
+      event.preventDefault();
+      openSearch();
+    }
+  });
 }

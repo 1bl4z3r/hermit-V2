@@ -1,0 +1,23 @@
+{{- /* Returns the search index of the current language, as a JSON file. Call with partialCached, once per language.
+       A language without pages of its own searches the pages of another language, like the menu does. */ -}}
+{{- $pages := site.RegularPages -}}
+{{- if not $pages -}}
+  {{- range site.Home.AllTranslations -}}
+    {{- if not $pages }}{{ $pages = .Site.RegularPages }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $lang := site.Language.Lang -}}
+{{- with $pages }}{{ $lang = (index . 0).Site.Language.Lang }}{{ end -}}
+{{- $limit := site.Params.search.contentLength | default 0 | int -}}
+{{- $items := slice -}}
+{{- range $pages -}}
+  {{- if not (or (eq .Params.search false) .Params.noIndex) -}}
+    {{- $text := .Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+    {{- if gt $limit 0 }}{{ $text = substr $text 0 $limit }}{{ end -}}
+    {{- $date := "" -}}
+    {{- if not .Date.IsZero }}{{ $date = .Date.Format (site.Params.dateform.LongDate | default "Jan 2, 2006") }}{{ end -}}
+    {{- $items = $items | append (dict "title" .Title "url" .RelPermalink "date" $date "tags" (.Params.tags | default slice) "description" (.Description | default "") "text" $text) -}}
+  {{- end -}}
+{{- end -}}
+{{- $index := resources.FromString (printf "search/%s.json" $lang) ($items | jsonify (dict "noHTMLEscape" true)) | fingerprint -}}
+{{- return $index -}}

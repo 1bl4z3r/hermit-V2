@@ -1,3 +1,5 @@
+@use "sass:color";
+
 // Default Colors for site
 $pine-green: #018472;
 $bright-grey: #eeeeee;
@@ -70,9 +72,9 @@ $pagescrollbar-thumb-hover: $bright-grey !default;
 $tableofcontents-background: transparent;
 
 // Table of Contents Scrollbar
-$tableofcontents-scrollbar-track: darken($pagescrollbar-thumb, 10%) !default;
+$tableofcontents-scrollbar-track: color.adjust($pagescrollbar-thumb, $lightness: -10%) !default;
 $tableofcontents-scrollbar-thumb: $japanese-indigo !default;
-$tableofcontents-scrollbar-thumb-hover: lighten($japanese-indigo, 10%) !default;
+$tableofcontents-scrollbar-thumb-hover: color.adjust($japanese-indigo, $lightness: 10%) !default;
 
 // Text color
 $text: $bright-grey !default;
@@ -81,7 +83,7 @@ $text: $bright-grey !default;
 $text-select: $css-grey !default;
 
 // Marked text color
-$marked-text:$bright-grey !default;
+$marked-text:$white !default;
 
 // Link text color on hover
 $a-hover: $white !default;
@@ -100,14 +102,14 @@ $share-links-a-hover-active-focus: $bright-grey !default;
 $pre-code-background: transparent !default;
 $code-color: $bright-grey !default;
 $code-background:$arsenic !default;
-$syntax-background: $japanese-indigo !default;
+$syntax-background: $pine-tree !default;
 $pre-background: $japanese-indigo !default;
 $mermaid-background: $pine-tree !default;
 
 // Code copy button
 $highlight-copy-btn: $white !default;
-$highlight-copy-btn-hover: $sonic-silver !default;
-$highlight-copy-btn-background: $granite-grey !default;
+$highlight-copy-btn-hover: $granite-grey !default;
+$highlight-copy-btn-background: $davys-grey !default;
 
 // Site Header color
 $site-header-background:$arsenic !default;

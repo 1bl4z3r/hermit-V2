@@ -3,14 +3,16 @@
 {{- $title := "" -}}
 {{- if .IsNamedParams -}}
     {{- $type = .Get "type" | default "note" -}}
-    {{- $title = .Get "title" | default (T $type) | strings.FirstUpper -}}
+    {{- $title = .Get "title" -}}
 {{- else -}}
     {{- $type = .Get 0 | default "note" -}}
-    {{- $title = .Get 1 | default $type | strings.FirstUpper -}}
+    {{- $title = .Get 1 -}}
 {{- end -}}
+{{- /* Without a title, show the type: translated if i18n has it, otherwise as written */ -}}
+{{- $key := cond (eq $type "summary") "Summary" $type -}}
+{{- $title = $title | default (i18n $key) | default $type | strings.FirstUpper -}}
 
 {{- if eq $type "summary" -}}
-{{- $title = $title | default (cond (fileExists "i18n") (i18n "Summary") "Summary") -}}
 <details class="admonition summary">
     <summary class="admonition-title"><span class="icon summary-arrow" aria-hidden="true">&#9654;</span><b>{{- $title -}}</b></summary>
     <div class="admonition-content">{{- $inner -}}</div>

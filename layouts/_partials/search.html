@@ -1,0 +1,13 @@
+{{- /* Search dialog. assets/js/main.js opens it, and only then loads assets/js/search.js and the index */ -}}
+{{- $index := partialCached "search-index.html" . site.Language.Lang -}}
+{{- $script := resources.Get "js/search.js" | minify | fingerprint -}}
+{{- $placeholder := i18n "searchPlaceholder" | default "Search posts…" -}}
+{{- $close := i18n "close" | default "Close" -}}
+<dialog class="search-dialog" aria-label="{{ i18n "search" | default "Search" }}" data-index="{{ $index.RelPermalink }}" data-script="{{ $script.RelPermalink }}" data-integrity="{{ $script.Data.Integrity }}" data-count="{{ i18n "searchCount" | default "Results" }}" data-empty="{{ i18n "searchEmpty" | default "No results found" }}" data-failed="{{ i18n "searchFailed" | default "Search could not be loaded" }}">
+  <div class="search-bar">
+    <input type="search" class="search-input" placeholder="{{ $placeholder }}" aria-label="{{ $placeholder }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" autofocus>
+    <button type="button" class="search-close" title="{{ $close }}" aria-label="{{ $close }}"><svg class="feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <p class="search-status" role="status"></p>
+  <ul class="search-results"></ul>
+</dialog>

@@ -1,0 +1,68 @@
+// ==========================================
+// PAGE TRANSITIONS (cross-document View Transitions API)
+// ==========================================
+// Applies to every navigation between pages of this site. The old page fades out, the new page
+// fades in while rising slightly, and the bottom header stays in place. Browsers without support
+// load pages as usual. Only imported when usesAnimation is not false.
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+// Animated separately from the page, so it does not move between two pages that both have it
+#site-header {
+  view-transition-name: site-header;
+}
+
+// Shown behind the two pages while they cross-fade
+::view-transition {
+  background: $html-background;
+}
+
+::view-transition-old(root) {
+  animation: page-out $page-transition-out-duration ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: page-in $page-transition-in-duration $page-transition-out-duration ease-out both;
+}
+
+// The home and 404 pages have no header: slide it out when going there, and in when coming back
+::view-transition-old(site-header):only-child {
+  animation: header-out $site-header-animation-duration ease-in both;
+}
+
+::view-transition-new(site-header):only-child {
+  animation: header-in $site-header-animation-duration ease-out both;
+}
+
+// The transition replaces the on-load animations, so skip those to their end. A negative delay is
+// used because removing the animation would make it start over once the transition finishes.
+html:active-view-transition {
+  #site-header,
+  .animated.fadeIn {
+    animation-delay: -1s;
+  }
+}
+
+// On-load fades must not last longer than the page transition, or their end would show after it
+.animated.fadeIn {
+  animation-duration: $page-transition-out-duration + $page-transition-in-duration;
+}
+
+@keyframes page-out {
+  to { opacity: 0; }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY($page-transition-distance); }
+}
+
+@keyframes header-out {
+  to { transform: translateY(100%); }
+}
+
+@keyframes header-in {
+  from { transform: translateY(100%); }
+}

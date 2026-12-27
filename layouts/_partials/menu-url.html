@@ -1,0 +1,17 @@
+{{- /* Absolute URL of a menu entry. If the current language has no such page, links to a language that does. */ -}}
+{{- $url := .URL | absLangURL -}}
+{{- if and hugo.IsMultilingual (not (findRE `^([a-z]+:|//|#)` .URL 1)) -}}
+  {{- $path := printf "/%s" (strings.Trim .URL "/") -}}
+  {{- if not (site.GetPage $path) -}}
+    {{- $found := false -}}
+    {{- range site.Home.AllTranslations -}}
+      {{- if not $found -}}
+        {{- with .Site.GetPage $path -}}
+          {{- $url = .Permalink -}}
+          {{- $found = true -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

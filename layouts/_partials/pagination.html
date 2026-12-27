@@ -1,0 +1,29 @@
+{{- /* Links to the other pages of a list. Expects a paginator. Shows the first, last and nearby pages. */ -}}
+{{- if gt .TotalPages 1 -}}
+{{- $current := .PageNumber -}}
+{{- $total := .TotalPages -}}
+{{- $previous := i18n "previousPage" | default "Previous page" -}}
+{{- $next := i18n "nextPage" | default "Next page" -}}
+<nav class="pagination" aria-label="{{ i18n "pagination" | default "Pagination" }}">
+  <ul>
+    {{- with .Prev }}
+    <li><a href="{{ .URL }}" rel="prev" title="{{ $previous }}" aria-label="{{ $previous }}"><svg class="feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a></li>
+    {{- end }}
+    {{- $gap := false }}
+    {{- range .Pagers }}
+      {{- $n := .PageNumber }}
+      {{- if or (eq $n 1) (eq $n $total) (and (ge $n (sub $current 1)) (le $n (add $current 1))) }}
+        {{- $gap = false }}
+        {{- $label := i18n "pageNumber" (dict "number" $n) | default (printf "Page %d" $n) }}
+    <li><a href="{{ .URL }}" aria-label="{{ $label }}"{{ if eq $n $current }} aria-current="page"{{ end }}>{{ $n }}</a></li>
+      {{- else if not $gap }}
+        {{- $gap = true }}
+    <li aria-hidden="true">…</li>
+      {{- end }}
+    {{- end }}
+    {{- with .Next }}
+    <li><a href="{{ .URL }}" rel="next" title="{{ $next }}" aria-label="{{ $next }}"><svg class="feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li>
+    {{- end }}
+  </ul>
+</nav>
+{{- end -}}

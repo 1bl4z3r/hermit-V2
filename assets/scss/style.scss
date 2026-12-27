@@ -14,7 +14,7 @@
 {{- if and .Site.Params.shareSocial (templates.Exists "_partials/social-share.html") }}@import "socialshare";{{ end -}} /* Conditionally import share social styles if enabled in site configuration */
 {{- with .Site.Params.gallery -}} /* Conditionally import gallery styles and set thumbnail size if gallery feature is enabled */
   {{- if .enable }}
-$thumbnail: {{ printf "%spx" (.thumbnail | default "300") }};
+$thumbnail: {{ printf "%spx" (.thumbnail | default .width | default "300") }};
 @import "gallery";
   {{- end }}
 {{- end -}}
@@ -38,6 +38,21 @@ $inserted-text-underline: {{.}};
 
 {{- if and (.Site.Params.scrollToTop) }}@import "scrolltotop";{{ end -}}  /* Conditionally import scroll to top styles if enabled in site configuration */
 
+
+// Fade in from just above zero: browsers do not count fully transparent content as painted,
+// which delays (or loses) First Contentful Paint on pages that fade in as a whole
+.animated.fadeIn {
+  animation-name: fade-in-visible;
+}
+
+@keyframes fade-in-visible {
+  from { opacity: .01; }
+  to { opacity: 1; }
+}
+
+{{- if ne false .Site.Params.usesAnimation }}
+@import "viewtransition";
+{{- end }}
 
 // ==========================================
 // TEXT SELECTION STYLING
@@ -135,6 +150,27 @@ pre {
   }
 }
 
+// Let wide equations scroll instead of overflowing the page
+math[display="block"] {
+  max-width: 100%;
+  margin: 1em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+// Browsers ignore these MathML attributes, so apply them with CSS
+math {
+  mtable[columnalign^="right left"] > mtr > mtd {
+    &:nth-child(odd) { text-align: right; padding-right: 0; }
+    &:nth-child(even) { text-align: left; padding-left: 0; }
+  }
+
+  [mathvariant="bold"] {
+    font-weight: bold;
+    text-transform: none;
+  }
+}
+
 // Style inline code elements with rounded corners and spacing
 code {
   color: $code-color;
@@ -194,6 +230,12 @@ hr {
 // TABLE STYLING
 // ==========================================
 // Style data tables with consistent borders and spacing
+.table-wrapper {
+  overflow-x: auto;
+  padding-bottom: 1px; // room for the outer half of the bottom border
+  margin: 1em 0;
+}
+
 table {
   border-collapse: $table-border-collapse;
   border-spacing: $table-border-spacing;
@@ -227,6 +269,12 @@ table {
   overflow-x: auto;
   border-radius: $highlight-pre-border-radius;
   -webkit-overflow-scrolling: touch;
+}
+
+// Leave room at the end of long lines, so the copy button never covers the last characters
+.highlight > pre,
+.highlight td:last-child pre {
+  padding-right: 75px;
 }
 
 // Style the copy-to-clipboard button for code blocks
@@ -334,6 +382,7 @@ table {
 
 // Mobile dropdown menu overlay
 #mobile-menu {
+  @include popover-reset;
   position: $mobile-menu-position;
   bottom: $mobile-menu-bottom;
   right: $mobile-menu-right;
@@ -347,12 +396,21 @@ table {
   box-shadow: $mobile-menu-box-shadow;
   background-color: $mobile-menu-background;
 
+  &:popover-open {
+    display: block;
+    animation-name: bounceInRight;
+  }
+
   ul {
     list-style: $mobile-menu-ul-list-style;
     margin: $mobile-menu-ul-margin;
     padding: $mobile-menu-ul-padding;
     line-height: $mobile-menu-ul-line-height;
     font-size: $mobile-menu-ul-font-size;
+  }
+
+  .sub-menu {
+    font-size: $sub-menu-font-size;
   }
 }
 
@@ -546,9 +604,6 @@ p.img-404 {
     font-size: $post-year-font-size;
     @include dimmed;
 
-    &:hover {
-      cursor: pointer;
-    }
   }
 
   // List of posts within each year group
@@ -631,12 +686,15 @@ p.img-404 {
 // ==========================================
 // Full-screen background image overlay functionality
 .bg-img {
+  @include popover-reset;
+  display: block; // also shown, faintly, while the popover is closed
   width: 100vw;
   height: 100vh;
   opacity: .03;
   z-index: -1;
   position: fixed;
   top: 0;
+  left: 0;
   background-attachment: fixed;
   background-repeat: no-repeat;
   background-size: cover;
@@ -645,10 +703,24 @@ p.img-404 {
 }
 
 // Active state for background image overlay
-.show-bg-img {
+.bg-img:popover-open {
   z-index: 100;
   opacity: 1;
+}
+
+// Invisible button that covers the image, so clicking anywhere closes it
+.bg-img-close {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: none;
+  background: none;
   cursor: pointer;
+
+  .bg-img:popover-open > & {
+    display: block;
+  }
 }
 
 // Copyright notice overlay for featured background images
@@ -676,7 +748,7 @@ p.img-404 {
 }
 
 // Show copyright when background image is active
-.bg-img.show-bg-img + .bg-img-copyright {
+.bg-img:popover-open > .bg-img-copyright {
   opacity: 1;
   visibility: visible; // Make it visible
   pointer-events: auto; // Allow interaction
@@ -726,6 +798,11 @@ hr.post-end {
     height: auto;
     margin: 0;
     text-align: center;
+
+    .figure-title {
+      margin: 1.33em 0;
+      font-weight: bold;
+    }
 
     // Figure captions styling
     p {
@@ -825,6 +902,10 @@ hr.post-end {
     }
 
     &.footnote-backref {
+      display: inline-block;
+      min-width: 24px;
+      min-height: 24px;
+      text-align: center;
       text-decoration: none;
     }
   }
@@ -896,6 +977,7 @@ a.footnote-ref {
 // ==========================================
 // Fixed-position table of contents for long articles
 #toc {
+  @include popover-reset;
   position: fixed;
   left: 50%;
   top: 0;
@@ -985,6 +1067,12 @@ a.footnote-ref {
     margin-top: $related-posts-ul-margin-top;
     margin-bottom: 0;
   }
+
+  // Keep links at least 24px tall so they are easy to tap
+  li a {
+    display: inline-block;
+    padding: 5px 0;
+  }
 }
 
 // Positioning of brainmade label at the end of articles
@@ -1030,34 +1118,49 @@ a.footnote-ref {
 // 2. ANIMATION LOGIC (Conditional)
 // Only applied if homeSubtitlePrinter is set to true in config
 {{- if .Site.Params.homeSubtitlePrinter -}}
-// Enhanced typewriter animation functionality when printer feature is enabled
-#home-subtitle {
-  .char {
-    opacity: 0;
-    transition: none;
+// CSS-only typewriter: home.html wraps each character in a span and numbers it with --i.
+// Timing comes from --pbd (pause before typing) and --ts (time per character).
+.typewriter {
+  .char,
+  .typewriter-start {
     position: relative;    // required for cursor pseudo-element anchoring
+  }
 
-    /* Allow wrapping while preserving multiple spaces */
+  // Cursor blinks at the start of the line before typing begins
+  .typewriter-start::after {
+    @include cursor-state(0, #{blink 1s infinite, typewriter-hide 0s var(--pbd) forwards});
+  }
+
+  // Characters appear one after another
+  .char {
+    --delay: calc(var(--pbd) + var(--i) * var(--ts));
     white-space: pre-wrap;
-    display: inline;       // let chars flow inline and wrap naturally
+    visibility: hidden;
+    animation: typewriter-show 0s var(--delay) forwards;
+  }
+
+  // The cursor stays on a character until the next one appears...
+  .char::after {
+    @include cursor-state(100%, typewriter-cursor var(--ts) var(--delay) step-end);
+    visibility: hidden;
+  }
+
+  // ...and keeps blinking after the last one
+  .char:last-child::after {
+    animation: typewriter-show 0s var(--delay) forwards, blink 1s var(--delay) infinite;
   }
 }
 
+@keyframes typewriter-show { to { visibility: visible; } }
+@keyframes typewriter-hide { to { visibility: hidden; } }
+@keyframes typewriter-cursor { from, to { visibility: visible; } }
 
-// STATE 1: READY (Waiting to start)
-#home-subtitle.ready .char:first-child {
-  opacity: 1;
-  color: transparent; 
+// Show the whole text at once for people who prefer less motion
+@media (prefers-reduced-motion: reduce) {
+  .typewriter .char { visibility: visible; animation: none; }
+  .typewriter .char::after,
+  .typewriter .typewriter-start { display: none; }
 }
-#home-subtitle.ready .char:first-child::after {@include cursor-state(0, blink 1s infinite);}
-
-// STATE 2: TYPING (Active)
-// Cursor is anchored to the RIGHT of the current character
-.char.cursor-active::after {@include cursor-state(100%, none);}
-
-// STATE 3: IDLE (Finished)
-// Cursor remains on the right of the last character
-.char.cursor-idle::after {@include cursor-state(100%, blink 1s infinite);}
 
 // Blink Animation
 @keyframes blink {
@@ -1093,15 +1196,6 @@ a.footnote-ref {
 // Small Mobile Devices - Phones and small tablets (up to 760px)
 @media (max-width: 760px) {
 
-  .hide-in-mobile,
-  .site-nav.hide-in-mobile {
-    display: none;
-  }
-
-  #menu-btn {
-    display: inline-block;
-  }
-
   .posts-group {
     display: block;
 
@@ -1123,6 +1217,10 @@ a.footnote-ref {
     font-size: .7rem;
   }
 
+  #home-footer {
+    white-space: normal;
+  }
+
   // Mobile-specific typewriter container sizing
   #typewriter-container {
     width: $width-mobile;
@@ -1138,24 +1236,42 @@ a.footnote-ref {
     min-height: auto !important;
     width: 100%;
     max-width: 100%;
-    white-space: normal;
+    white-space: pre-line; // keeps the line breaks of homeSubtitle
     overflow-wrap: break-word;
   }
 
 
-  /* CRITICAL: stop per-character whitespace preservation */
+  /* CRITICAL: stop per-character whitespace preservation, but keep line breaks */
   #home-subtitle .char {
-    white-space: normal;
+    white-space: pre-line;
   }
 
+  // Takes up no width, so the hidden icon never wraps and leaves an empty line under the heading
   .content a.anchor {
-    float: inherit;
+    float: none;
+    display: inline-block; // keeps the icon and its margins together
     margin-left: 10px;
+    margin-right: -40px;
+  }
+
+  .site-main {
+    overflow-x: clip;
   }
 }
 
-// Above Mobile - Desktop and tablet devices (761px and up)
-@media (min-width: 761px) {
+// The full navigation needs about 900px to fit in one row, so smaller screens use the menu button
+@media (max-width: 959px) {
+  .hide-in-mobile,
+  .site-nav.hide-in-mobile {
+    display: none;
+  }
+
+  #menu-btn {
+    display: inline-block;
+  }
+}
+
+@media (min-width: 960px) {
   #mobile-menu {
     display: none !important;
   }
@@ -1194,7 +1310,7 @@ a.footnote-ref {
 
   // Show desktop-only elements and table of contents
   .desktop-only,
-  #toc.show-toc {
+  #toc:popover-open {
     display: block;
   }
 
@@ -1246,6 +1362,21 @@ a.footnote-ref {
     max-width: 300px;
   }
 }
+
+// ==========================================
+// OPTIONAL FEATURES
+// ==========================================
+@import "codeblocks";
+@import "series";
+{{- if .Site.Params.paginate }}
+@import "pagination";
+{{- end }}
+{{- if .Site.Params.readingProgress }}
+@import "readingprogress";
+{{- end }}
+{{- with .Site.Params.search }}{{ if .enable }}
+@import "search";
+{{- end }}{{ end }}
 
 // ==========================================
 // USER CUSTOMIZATION OVERRIDE

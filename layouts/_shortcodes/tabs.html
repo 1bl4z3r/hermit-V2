@@ -1,0 +1,4 @@
+{{- /* Tabs without JavaScript: each tab is a radio button. Use with the tab shortcode. */ -}}
+<div class="tabs" role="group" aria-label="{{ .Get "label" | default (i18n "tabs" | default "Options") }}">
+{{- .Inner -}}
+</div>

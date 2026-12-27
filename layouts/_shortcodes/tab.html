@@ -1,0 +1,11 @@
+{{- /* One tab inside the tabs shortcode. The first one is open. */ -}}
+{{- if not .Parent }}{{ errorf "The tab shortcode must be used inside tabs: %s" .Position }}{{ end -}}
+{{- $name := .Get "name" | default (.Get 0) -}}
+{{- if not $name }}{{ errorf "The tab shortcode needs a name: %s" .Position }}{{ end -}}
+{{- $group := printf "tabs-%d" .Parent.Ordinal -}}
+{{- $id := printf "%s-%d" $group .Ordinal -}}
+<input type="radio" class="tab-input" name="{{ $group }}" id="{{ $id }}" autocomplete="off"{{ if eq .Ordinal 0 }} checked{{ end }}>
+<label class="tab-label" for="{{ $id }}">{{ $name }}</label>
+<div class="tab-panel">
+{{ .Inner | .Page.RenderString (dict "display" "block") }}
+</div>

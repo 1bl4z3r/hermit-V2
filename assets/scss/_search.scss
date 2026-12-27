@@ -1,0 +1,155 @@
+// ==========================================
+// SEARCH (<dialog>, see layouts/_partials/search.html)
+// ==========================================
+// Only imported when params.search.enable is true
+$search-background: $arsenic !default;
+$search-border-color: $css-grey !default;
+$search-backdrop: rgba(0, 0, 0, 0.6) !default;
+$search-item-hover: rgba(255, 255, 255, 0.08) !default;
+$search-width: 640px !default;
+
+// Search needs JavaScript
+@media (scripting: none) {
+  .search-btn {
+    display: none;
+  }
+}
+
+// On the home page the button follows the menu, centred like its links
+#home-nav .search-btn {
+  display: block;
+  margin: .5em auto 0;
+  font-size: inherit;
+}
+
+// Make room for the extra button on the narrowest phones
+@media (max-width: 360px) {
+  .hdr-wrapper {
+    font-size: 1rem;
+  }
+}
+
+.search-dialog {
+  box-sizing: border-box;
+  width: min(#{$search-width}, 100vw - 24px);
+  max-width: none;
+  max-height: 80vh;
+  max-height: 80dvh;
+  margin: 8vh auto auto;
+  padding: 0;
+  border: 1px solid $search-border-color;
+  border-radius: 10px;
+  color: $text;
+  background: $search-background;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &::backdrop {
+    background: $search-backdrop;
+  }
+
+  mark {
+    padding: 0 1px;
+    border-radius: 2px;
+  }
+}
+
+.search-bar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: $search-background;
+  border-bottom: 1px solid $search-border-color;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 4px;
+  border: none;
+  outline: none; // the dialog only has one field, and the caret shows it is active
+  font-size: 1.1rem; // below 16px, iOS zooms in on focus
+  background: none;
+  appearance: none;
+
+  &::placeholder {
+    color: inherit;
+    opacity: .75;
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.search-close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  font-size: 1.2rem;
+  background: none;
+  cursor: pointer;
+}
+
+.search-status {
+  margin: 0;
+  padding: 8px 18px;
+  font-size: .8rem;
+  @include dimmed;
+
+  &:empty {
+    padding: 0;
+  }
+}
+
+.search-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &:not(:empty) {
+    padding-bottom: 8px;
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    align-items: baseline;
+    padding: 9px 18px;
+    line-height: 1.4;
+
+    &:hover,
+    &:focus-visible {
+      background: $search-item-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
+    }
+  }
+}
+
+.search-title,
+.search-snippet {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.search-date {
+  font-size: .75rem;
+  @include dimmed;
+}
+
+.search-snippet {
+  grid-column: 1 / -1;
+  font-size: .8rem;
+  opacity: .85;
+}

@@ -1,0 +1,14 @@
+{{- /* Returns the posts of a list page, newest first, without the pinned posts that are shown separately.
+       Sorted by effective date: Lastmod when it is later than Date, otherwise Date. */ -}}
+{{- $isTaxonomy := or (in .RelPermalink "tags") (in .RelPermalink "categories") -}}
+{{- $skipPinned := and site.Params.pinned (not $isTaxonomy) -}}
+{{- $annotated := slice -}}
+{{- range .Data.Pages -}}
+  {{- if not (and $skipPinned .Params.pin) -}}
+    {{- $effDate := cond (gt .Lastmod .Date) .Lastmod .Date -}}
+    {{- $annotated = $annotated | append (dict "page" . "effectiveDate" $effDate) -}}
+  {{- end -}}
+{{- end -}}
+{{- $pages := slice -}}
+{{- range sort $annotated "effectiveDate" "desc" }}{{ $pages = $pages | append .page }}{{ end -}}
+{{- return $pages -}}

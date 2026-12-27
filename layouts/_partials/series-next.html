@@ -1,0 +1,11 @@
+{{- /* Link to the next part, shown below a post that belongs to a series */ -}}
+{{- $current := . -}}
+{{- $found := false -}}
+{{- $next := false -}}
+{{- range partial "series-pages.html" . -}}
+  {{- if and $found (not $next) }}{{ $next = .page }}{{ end -}}
+  {{- if eq .page $current }}{{ $found = true }}{{ end -}}
+{{- end -}}
+{{- with $next -}}
+<p class="series-next">{{ i18n "nextInSeries" | default "Next in this series" }}: <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
+{{- end -}}

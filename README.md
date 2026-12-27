@@ -17,11 +17,19 @@ The demo site doubles as the theme's full documentation — every feature is sho
 
 ## Requirements
 
-- **Hugo Extended** `v0.146.0` or later is required.
+- **Hugo** `v0.170.0` or later. The standard edition is all you need.
+- **Dart Sass**, which Hugo uses to compile the theme's SCSS. The simplest way to install it is with [Node.js](https://nodejs.org/):
 
-  - **Upgrading from an older version?** Hugo `0.146.0` introduced a new flat layout system — `_default` is removed, `partials` is renamed to `_partials`, and `shortcodes` to `_shortcodes`. If you have customised any layout files in your site root, you will need to rename those directories accordingly. See the [full migration overview](https://gohugo.io/templates/new-templatesystem-overview/) from the Hugo team.
+  ```
+  npm install -g sass-embedded
+  ```
 
-  - **Debian users:** the Debian repositories may still carry an older Hugo binary. You will need to grab the `v0.146.0`+ binary directly from the [Hugo releases page](https://github.com/gohugoio/hugo/releases).
+  Other options are in the [Hugo documentation](https://gohugo.io/functions/css/sass/#dart-sass). Run `hugo env` to check: the output should list `dart-sass`. If it doesn't, the build stops with `Dart Sass not found`; make sure `sass` is on your `PATH`.
+- **Deploying with GitHub Actions?** The build needs Dart Sass there too. See the `build-and-deploy-site` job in [the workflow of this site](https://github.com/1bl4z3r/hermit-V2/blob/staging/.github/workflows/staging-workflow.yml).
+
+- **Upgrading from an older version?** Hugo `0.146.0` introduced a new flat layout system — `_default` is removed, `partials` is renamed to `_partials`, and `shortcodes` to `_shortcodes`. If you have customised any layout files in your site root, you will need to rename those directories accordingly. See the [full migration overview](https://gohugo.io/templates/new-templatesystem-overview/) from the Hugo team.
+
+- **Debian users:** the Debian repositories may still carry an older Hugo binary. You will need to grab the `v0.170.0`+ binary directly from the [Hugo releases page](https://github.com/gohugoio/hugo/releases).
 
 
 ## Installation
@@ -78,7 +86,7 @@ see the [Hugo deployment docs](https://gohugo.io/hosting-and-deployment/).
 
 ## Configuration
 
-All site configuration lives in `hugo.toml` (or `hugo.yaml`) in the root of your Hugo project. A fully annotated example is available at [`hugo.toml.example`](https://github.com/1bl4z3r/hermit-V2/blob/main/hugo.toml.example). For a detailed walkthrough of every option, see [Explaining Configs](https://1bl4z3r.github.io/hermit-V2/en/posts/explaining-configs/).
+All site configuration lives in `hugo.toml` (or `hugo.yaml`) in the root of your Hugo project. A fully annotated example is available at [`hugo.toml.example`](https://github.com/1bl4z3r/hermit-V2/blob/main/hugo.toml.example). To see every feature and the setting that enables it, go to [Features and How to Enable Them](https://1bl4z3r.github.io/hermit-V2/en/posts/features/). For a detailed walkthrough of every option, see [Explaining Configs](https://1bl4z3r.github.io/hermit-V2/en/posts/explaining-configs/).
 
 A minimal starting configuration looks like this:
 
@@ -130,11 +138,11 @@ These have been part of the theme since the original Hermit and remain front and
 - Single-column layout with carefully crafted typography for a great reading experience
 - Navigation bar that hides as you scroll down — and reappears when you reach the end of a page
 - Featured image support, displayed as a dimmed full-page background
-- All posts displayed on a single page, grouped by year
+- Posts grouped by year, on a single page or split into several
 - Extremely lightweight — no third-party frameworks, no unnecessary code
 - Syntax highlighting and one-click code copying on all code blocks
 - Responsive and retina-ready, scales gracefully from desktop to the smallest phone
-- LaTeX support via MathJax and diagram support via Mermaid
+- LaTeX support, rendered at build time, and diagram support via Mermaid
 
 ## Features
 
@@ -145,7 +153,8 @@ through for a full walkthrough with configuration snippets.
 **Out of the box**
 - [Single-column layout with focused typography](#core-features)
 - [Navigation bar that hides on scroll and reappears at the bottom of a page](#core-features)
-- [Posts listed on a single page, grouped by year](#core-features)
+- [Posts grouped by year, with optional pagination](#pagination)
+- [Site search](#search)
 - [Syntax highlighting and one-click code copying](#syntax-highlighting)
 - [Responsive and retina-ready](#core-features)
 
@@ -157,11 +166,14 @@ through for a full walkthrough with configuration snippets.
 - [Read time estimate](#read-time)
 - [Pinned posts](#pinned-posts)
 - [Related posts](#related-posts)
+- [Post series](#post-series)
+- [Reading progress bar](#reading-progress-bar)
 - [Print styling per page](#print-styling)
 
 **Writing & Formatting**
 - [Markdown extended inline styles](#markdown-inline-styles)
 - [Table of Contents](#table-of-contents)
+- [Code block file names, languages and tabs](#code-block-labels--tabs)
 - [The `figure` shortcode with automatic WebP conversion](#the-figure-shortcode)
 - [LaTeX support via MathJax](#mathjax--latex-support)
 - [Diagram support via Mermaid](#mermaid--diagram-support)
@@ -190,40 +202,43 @@ through for a full walkthrough with configuration snippets.
 Embed a responsive image gallery anywhere in your content using the built-in `gallery` shortcode. Compose it with nested `{{< figure >}}` shortcodes — one per image. For a full demo and complete parameter reference, see the [Image Gallery Shortcode](https://1bl4z3r.github.io/hermit-V2/en/posts/image-gallery-shortcode/) page.
 
 **What you get out of the box:**
-- **Grid and masonry layouts** — square uniform grid, or a staggered layout that preserves natural image heights
-- **Automatic thumbnails** — local assets (from `/assets`) are smart-cropped at build time; the full-resolution image loads only when the lightbox opens
-- **Lightbox** — keyboard-navigable modal with title, caption, and URL-hash deep-linking (each open image gets its own shareable URL)
-- **No-JS warning** — hovering over a thumbnail shows a clear message if JavaScript is disabled, instead of silently doing nothing
-- **SEO & accessibility** — `schema.org` structured data, meaningful alt text fallbacks, `loading="lazy"`, `decoding="async"`, ARIA roles, and keyboard support throughout
+- **Four layouts** — square grid, justified rows, a swipeable carousel, and masonry
+- **Automatic thumbnails** — local assets (from `/assets`) are resized and converted to WebP at build time, with sharper versions for high-density screens
+- **Lightbox** — keyboard and swipe navigation, image counter, download and copy link buttons, and a link for every image that opens it directly
+- **Works without JavaScript** — thumbnails are normal links to the large image
+- **SEO & accessibility** — `schema.org` structured data, meaningful alt text fallbacks, lazy loading, translated labels, and full keyboard support
 
 **Step 1** — Enable the gallery in `hugo.toml`:
 
 ```toml
 [params.gallery]
   enable    = true
-  thumbnail = "300"   # thumbnail size in px — default is 300
-  layout    = "grid"  # site-wide default: "grid" or "masonry"
+  thumbnail = "300"    # thumbnail size in px — default is 300
+  layout    = "grid"   # site-wide default: "grid", "justified", "carousel" or "masonry"
+  captions  = "hover"  # "hover", "always" or "none"
 ```
 
 **Step 2** — Add a gallery to your content using nested `{{< figure >}}` shortcodes:
 
 ```
-{{< gallery mode="grid" >}}
+{{< gallery mode="grid" id="trip" >}}
   {{< figure src="images/photo1.jpg" title="Sunset"    caption="Taken at the coast" >}}
   {{< figure src="images/photo2.jpg" title="Mountains" caption="Early morning hike" >}}
 {{< /gallery >}}
 ```
 
-Switch to masonry for a staggered layout:
+Switch the layout or show captions below the images:
 
 ```
-{{< gallery mode="masonry" >}}
+{{< gallery mode="justified" captions="always" id="portraits" >}}
   {{< figure src="images/wide.jpg"     caption="Landscape" >}}
   {{< figure src="images/portrait.jpg" caption="Portrait"  >}}
 {{< /gallery >}}
 ```
 
 The `mode` parameter overrides the site-wide `layout` value from `hugo.toml`, so you can set a sensible default and override it per gallery as needed.
+
+Give each gallery an `id` so that links to its images, such as `#trip-2`, keep working when the page changes.
 
 **Image path conventions:**
 
@@ -233,7 +248,13 @@ The `mode` parameter overrides the site-wide `layout` value from `hugo.toml`, so
 | `static/` folder | `/images/photo.jpg` | Prefix with `/`; served as-is, no resizing |
 | Remote URL | `https://example.com/photo.jpg` | Thumbnail is CSS-scaled; no server-side processing |
 
-Gallery and lightbox colours are customisable via SCSS variables in `_colors.scss` — the full variable list is in the [gallery docs](https://1bl4z3r.github.io/hermit-V2/en/posts/image-gallery-shortcode/#scss-variables). The gallery JavaScript is only loaded on pages where the shortcode is used.
+Gallery and lightbox colours are customisable via SCSS variables in `_colors.scss` — the full variable list is in the [gallery docs](https://1bl4z3r.github.io/hermit-V2/en/posts/image-gallery-shortcode/#scss-variables). The gallery JavaScript is only loaded on pages that need it.
+
+**Single images** — a `figure` from `/assets` gets several sizes, so phones download smaller files, and a blurred preview while it loads. Add `zoom="true"` to open it in the lightbox:
+
+```
+{{< figure src="images/photo.jpg" caption="Click to enlarge" zoom="true" >}}
+```
 
 ### Featured Image
 
@@ -272,9 +293,9 @@ Hermit-V2 supports multiple authors on a single site. Each author can have their
 First, define the site-level fallback author in `hugo.toml`:
 
 ```toml
-[author]
-  name = "BLZR"
-  link = "/en/about-hugo/"
+[params.author]
+  name  = "BLZR"
+  about = "about-hugo"   # content/about-hugo.md; this page must exist
 ```
 
 **Scenario 1 — Author with a name and a link to their own bio page:**
@@ -282,11 +303,11 @@ First, define the site-level fallback author in `hugo.toml`:
 ```yaml
 
 author: "Michael Henderson"
-authorLink: "/en/michael-henderson/"
+authorLink: michael-henderson
 
 ```
 
-The post byline links directly to the URL provided in `authorLink`.
+The post byline links to `content/michael-henderson.md`. The page must exist, otherwise the build fails.
 
 **Scenario 2 — Author with a name but no personal link:**
 
@@ -300,13 +321,13 @@ The byline link falls back to the site-level author page defined in `hugo.toml`.
 
 **Scenario 3 — No author specified in front matter:**
 
-The site-level `[author]` values from `hugo.toml` are used entirely.
+The site-level `[params.author]` values from `hugo.toml` are used entirely.
 
 Author bio pages are regular content pages — create one at `content/<author-slug>.md` and write freely.
 
 ### Scroll to Top
 
-A floating button that returns the reader to the top of the page — useful for long posts. The button appears after the reader has scrolled past 40% of the page and hides again when they scroll back up. For full implementation details, see [The New Scroll](https://1bl4z3r.github.io/hermit-V2/en/posts/the-new-scroll/).
+A floating button that returns the reader to the top of the page — useful for long posts. The button appears about halfway down the page and hides again when they scroll back up. For full implementation details, see [The New Scroll](https://1bl4z3r.github.io/hermit-V2/en/posts/the-new-scroll/).
 
 **Step 1** — Enable it site-wide in `hugo.toml`:
 
@@ -409,11 +430,61 @@ Date formats are defined in a nested map, giving you fine-grained control. They 
 Automatically surface related content at the bottom of every post:
 
 ```toml
-[params]
+[params.pages]
   relatedPosts = true
 ```
 
 Hugo's built-in taxonomy matching handles the rest — no extra configuration required.
+
+### Post Series
+
+Group posts into an ordered series by giving them the same `series` name in their front matter:
+
+```yaml
+---
+series: "Learning Hugo"
+seriesPart: 2
+---
+```
+
+Each post then shows which part it is, with links to the others, and a link to the next part at the end. Without `seriesPart`, posts are ordered by date. More in [Post Series](https://1bl4z3r.github.io/hermit-V2/en/posts/post-series/).
+
+### Search
+
+Search the titles, tags, descriptions and text of all posts and pages:
+
+```toml
+[params.search]
+  enable = true
+  # contentLength = 5000  # characters of each post to search; all of them by default
+```
+
+Visitors open it with the button in the header, `/` or `Ctrl+K`. Hugo builds the index, so no external service is needed, and it is only downloaded when someone opens the search. To leave a page out, set `search: false` in its front matter. More in [Site Search](https://1bl4z3r.github.io/hermit-V2/en/posts/search/).
+
+### Pagination
+
+Split long post and tag lists into pages:
+
+```toml
+[pagination]
+  pagerSize = 10   # posts per page
+
+[params]
+  paginate = true
+```
+
+More in [Post Lists](https://1bl4z3r.github.io/hermit-V2/en/posts/post-lists/).
+
+### Reading Progress Bar
+
+Show a thin bar at the top of posts that fills while scrolling:
+
+```toml
+[params]
+  readingProgress = true
+```
+
+It uses CSS only, and is hidden in browsers without support for scroll-driven animations. Set `readingProgress: false` in the front matter to hide it on one post. More in [Reading Features](https://1bl4z3r.github.io/hermit-V2/en/posts/reading-features/).
 
 ### Pinned Posts
 
@@ -425,7 +496,7 @@ Highlight important posts at the top of your post list:
   pinnedSVGname = "pin"
 ```
 
-Then add `pinned: true` to the front matter of any post you wish to pin.
+Then add `pin: true` to the front matter of any post you wish to pin.
 
 ### Read Time
 
@@ -467,9 +538,8 @@ For per-page control, use front matter:
 
 ```yaml
 
-noIndex: true
-denyRobots:  "noindex, nofollow, noarchive"
-allowRobots: "index, follow"
+noIndex: true   # adds a robots meta tag that keeps the page out of search engines
+robots: false   # adds the page to robots.txt as "Disallow"
 
 ```
 
@@ -480,9 +550,11 @@ To disable indexing across the entire site:
   siteNoIndex = true
 ```
 
+The values of the robots meta tag can be changed for the whole site with `denyRobots` and `allowRobots` under `[params]`.
+
 ### humans.txt and brainMade
 
-To display a `humans.txt` link in the footer or configure the site attribution badge, you can expose these variables in your `hugo.toml` under `[params]`. Note that the legacy `humans` variable has been renamed to `brainMade`:
+To publish a `humans.txt` file or configure the site attribution badge, you can expose these variables in your `hugo.toml` under `[params]`. Note that the legacy `humans` variable has been renamed to `brainMade`:
 
 ```toml
 [params]
@@ -510,6 +582,8 @@ Animations are enabled by default. To disable them site-wide (useful for accessi
 [params]
   usesAnimation = false
 ```
+
+Moving between pages uses a CSS-only [view transition](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API): the page fades and rises while the header stays in place. It is skipped for visitors who prefer reduced motion. The styles are in `assets/scss/_viewtransition.scss`, and the timing is set by the `$page-transition-*` variables in `_variables.scss`. More in [Animations and Page Transitions](https://1bl4z3r.github.io/hermit-V2/en/posts/page-transitions/).
 
 ### List Layout Customisation
 
@@ -609,7 +683,15 @@ enableEmoji = true
 
 ### Table of Contents
 
-The theme renders a Table of Contents for posts. By default it includes level 2 and level 3 headings as an unordered list. Customise this in `hugo.toml`:
+The theme can show a Table of Contents next to a post, in windows at least 1300 pixels wide. Enable it in the front matter of the post:
+
+```yaml
+---
+toc: true
+---
+```
+
+By default it includes level 2 and level 3 headings as an unordered list. Customise this in `hugo.toml`:
 
 ```toml
 [markup]
@@ -657,6 +739,19 @@ For fine-grained control — line numbers, line ranges, a custom starting line n
 
 To adjust the highlight line colour, edit line 5 of `assets/scss/_syntax.scss`.
 
+### Code Block Labels & Tabs
+
+Add a file name above a code block with `file`, and show the language of every code block with `codeLanguage = true` under `[params]`:
+
+````
+```toml {file="hugo.toml"}
+[params]
+  codeLanguage = true
+```
+````
+
+To show an example in several languages, put the code blocks in `{{< tab "Name" >}}` shortcodes inside `{{< tabs >}}`. See [Code Blocks and Tabs](https://1bl4z3r.github.io/hermit-V2/en/posts/code-blocks/) for examples.
+
 ### The `figure` Shortcode
 
 Hermit-V2 extends Hugo's built-in `figure` shortcode to automatically convert local images to WebP format (with a JPG fallback), wrap them in a `<picture>` tag, and support lazy loading. For the full attribute reference and live examples, see [The Figure Shortcode](https://1bl4z3r.github.io/hermit-V2/en/posts/the-figure-shortcode/).
@@ -696,7 +791,7 @@ target = 'assets'
 
 ### MathJax — LaTeX Support
 
-LaTeX is supported via MathJax. For a full demo, see the [MathJax Support Demo](https://1bl4z3r.github.io/hermit-V2/en/posts/mathjax-support/).
+LaTeX is converted to MathML when the site is built, so no math script is loaded in the browser. For a full demo, see the [MathJax Support Demo](https://1bl4z3r.github.io/hermit-V2/en/posts/mathjax-support/).
 
 **Step 1** — Enable Goldmark's passthrough extension so Hugo doesn't mangle LaTeX delimiters:
 
@@ -711,7 +806,7 @@ LaTeX is supported via MathJax. For a full demo, see the [MathJax Support Demo](
           inline = [['\(', '\)']]
 ```
 
-**Step 2** — Enable MathJax globally or per-page:
+**Step 2** — Enable LaTeX globally or per-page:
 
 ```toml
 # Site-wide in hugo.toml
@@ -726,11 +821,11 @@ mathjax: true
 
 ```
 
-To point MathJax at your own library copy rather than the CDN default:
+To render LaTeX in the browser with MathJax instead, set `mathjaxLib` to a MathJax build:
 
 ```toml
 [params]
-  mathjaxLib = "https://your-cdn.example.com/mathjax/tex-chtml.js"
+  mathjaxLib = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
 ```
 
 ### Mermaid — Diagram Support
@@ -816,17 +911,17 @@ Create any of the following partials in `layouts/_partials/` to inject content i
 
 ## Social Icons
 
-Social links are configured in `hugo.toml` under `[[params.social]]`. Add one block per platform. The `name` field must exactly match a value from the table below:
+Social links are configured in `hugo.toml` under `[[params.socialLinks]]`. Add one block per platform. The `name` field must exactly match a value from the table below:
 ```toml
-[[params.social]]
+[[params.socialLinks]]
   name = "github"
   url  = "https://github.com/yourusername"
 
-[[params.social]]
-  name = "twitter (Now X)"
+[[params.socialLinks]]
+  name = "x"
   url  = "https://x.com/yourhandle"
 
-[[params.social]]
+[[params.socialLinks]]
   name = "email"
   url  = "mailto:you@example.com"
 ```
@@ -835,12 +930,12 @@ Social links are configured in `hugo.toml` under `[[params.social]]`. Add one bl
 |-|-|-|-|-|
 | `email` | `codepen` | `facebook` | `github` | `gitlab` |
 | `instagram` | `linkedin` | `slack` | `stackoverflow` | `telegram` |
-| `twitter (Now X)` | `youtube` | `shutterstock` | `freepik` | `adobestock` |
+| `x` | `youtube` | `shutterstock` | `freepik` | `adobestock` |
 | `dreamstime` | `dribbble` | `behance` | `123rf` | `paypal` |
 | `twitch` | `qq` | `mastodon` | `discord` | `matrix` |
 | `etsy` | `tiktok` | `imgur` | `bluesky` | `xmpp` |
-| `medium` | `medium old` | `pixelfed` | `ko-fi` | `threads` |
-| `wechat` | `sourcehut` | | | |
+| `medium` | `medium_alt` | `pixelfed` | `ko-fi` | `threads` |
+| `wechat` | `sourcehut` | `codeberg` | `rss` | `twitter` |
 
 Need an icon that isn't listed? Copy `layouts/_partials/svg.html` to your site and add it — see [Layout Overrides](#layout-overrides).
 

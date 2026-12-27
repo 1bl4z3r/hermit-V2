@@ -1,0 +1,19 @@
+{{- /* "Part 2 of 4" box with links to every part, shown above a post that sets `series` in its front matter */ -}}
+{{- $current := . -}}
+{{- $list := partial "series-pages.html" . -}}
+{{- $total := len $list -}}
+{{- if gt $total 1 -}}
+  {{- $part := 1 -}}
+  {{- range $i, $item := $list }}{{ if eq $item.page $current }}{{ $part = add $i 1 }}{{ end }}{{ end -}}
+  {{- $name := (index $list 0).name -}}
+<nav class="series" aria-label="{{ $name }}">
+  <details{{ if le $total 8 }} open{{ end }}>
+    <summary><span class="series-name">{{ $name }}</span> <span class="series-part">{{ i18n "seriesPart" (dict "part" $part "total" $total) | default (printf "Part %d of %d" $part $total) }}</span></summary>
+    <ol>
+      {{- range $list }}
+      <li>{{ if eq .page $current }}<span aria-current="page">{{ .page.Title }}</span>{{ else }}<a href="{{ .page.RelPermalink }}">{{ .page.Title }}</a>{{ end }}</li>
+      {{- end }}
+    </ol>
+  </details>
+</nav>
+{{- end -}}

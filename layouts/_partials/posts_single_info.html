@@ -1,4 +1,4 @@
-{{- with .Params.description -}}
+{{- with .Description -}}
   <p>{{ . }}</p>
 {{- end -}}
 {{- with $author := default .Site.Params.author.name .Params.author -}}
@@ -8,9 +8,9 @@
     <p>{{ partial "svg.html" (dict "context" . "name" "author") }}{{ $author }}</p>
   {{- end -}}
 {{- end -}}
-{{- with .Params.tags -}}<p>{{- partial "svg.html" (dict "context" . "name" "posts_single_tags") -}}{{- range . -}}<span class="tag"><a href="{{ "tags/" | absLangURL }}{{ . | urlize }}">{{ . }}</a></span>{{- end -}}</p>{{- end -}}
-{{- with .Params.categories -}}<p>{{- partial "svg.html" (dict "context" . "name" "posts_single_categories") -}}{{- range . -}}<span class="category"><a href="{{ "categories/" | absLangURL }}{{ . | urlize }}">{{ . }}</a></span>{{- end -}}</p>{{- end -}}
-<p>{{- partial "svg.html" (dict "context" . "name" "posts_single_wordcount") }}{{- .WordCount }}&nbsp;{{- if fileExists "i18n" }} {{ i18n "wordCount" . -}} {{- else -}} Words {{- end }} {{ partial "readTime.html" . -}}</p>
+{{- with .Params.tags -}}<p>{{- partial "svg.html" (dict "context" . "name" "posts_single_tags") -}}{{- range . -}}<span class="tag"><a href="{{ "tags/" | absLangURL }}{{ . | urlize }}/">{{ . }}</a></span>{{- end -}}</p>{{- end -}}
+{{- with .Params.categories -}}<p>{{- partial "svg.html" (dict "context" . "name" "posts_single_categories") -}}{{- range . -}}<span class="category"><a href="{{ "categories/" | absLangURL }}{{ . | urlize }}/">{{ . }}</a></span>{{- end -}}</p>{{- end -}}
+<p>{{- partial "svg.html" (dict "context" . "name" "posts_single_wordcount") }}{{- .WordCount }} {{ i18n "wordCount" . | default "Words" }} {{ partial "readTime.html" . -}}</p>
 <p>{{- partial "svg.html" (dict "context" . "name" "posts_single_date") }}{{ dateFormat (default "2006-01-02 15:04 -0700" .Site.Params.dateform.NumDateLong) .Date.Local }}
     {{- if .Page.Params.ShowLastmod -}}
     {{- /* Check configuration for custom brackets, fallback to standard brackets */ -}}

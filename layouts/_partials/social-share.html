@@ -1,10 +1,10 @@
-<button id="share-btn" class="hdr-btn" title="{{i18n "share"}}">{{- partial "svg.html" (dict "context" . "name" "share") -}}</button>
+<button id="share-btn" class="hdr-btn" popovertarget="share-links" title="{{i18n "share"}}">{{- partial "svg.html" (dict "context" . "name" "share") -}}</button>
  
-<div id="share-links" {{- if ne false .Site.Params.usesAnimation }} class="animated fast" {{- end -}}>
+<div id="share-links" popover {{- if ne false .Site.Params.usesAnimation }} class="animated fast" {{- end -}}>
     {{ $title := .Title }}
     {{ $url := printf "%s" .Permalink }}
     {{ $author := (.Params.author | default .Site.Params.author.name) }}
-    {{ $summary := print $title ", by " $author "\n\n" .Params.description "\n" }}
+    {{ $summary := print $title ", by " $author "\n\n" .Description "\n" }}
     <ul>
         <li>
             <a href="https://twitter.com/intent/tweet?hashtags=hermit2&amp;url={{ .Permalink }}&amp;text={{ .Title }}" target="_blank" rel="noopener" aria-label="Share on X">{{- partial "svg.html" (dict "context" . "name" "x") -}}</a>

@@ -1,0 +1,7 @@
+{{- /* Page content, with accessible names added to Markdown task list checkboxes (Goldmark emits them unlabelled). */ -}}
+{{- $done := i18n "taskDone" | default "Completed" -}}
+{{- $todo := i18n "taskNotDone" | default "Not completed" -}}
+{{- $content := .Content -}}
+{{- $content = replace $content `<input checked="" disabled="" type="checkbox">` (printf `<input checked="" disabled="" type="checkbox" aria-label="%s">` $done) -}}
+{{- $content = replace $content `<input disabled="" type="checkbox">` (printf `<input disabled="" type="checkbox" aria-label="%s">` $todo) -}}
+{{- $content | safeHTML -}}

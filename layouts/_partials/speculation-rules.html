@@ -7,8 +7,10 @@
 
   {{- /* 0. Pre-compute Static Assets Exclusions */ -}}
   {{- $extBlocks := slice -}}
+  {{- $crossExtBlocks := slice -}}
   {{- range slice "*.pdf" "*.zip" "*.png" "*.jpg" "*.jpeg" "*.gif" "*.svg" "*.webp" "*.mp4" "*.mp3" "*.xml" "*.json" -}}
-    {{- $extBlocks = $extBlocks | append (dict "not" (dict "href_matches" .)) -}}
+    {{- $extBlocks = $extBlocks | append (dict "not" (dict "href_matches" (printf "/%s" .))) -}}
+    {{- $crossExtBlocks = $crossExtBlocks | append (dict "not" (dict "href_matches" (printf "https://*/%s" .))) -}}
   {{- end -}}
 
   {{- /* ======================================== */ -}}
@@ -19,15 +21,15 @@
     {{- $urls := slice -}}
     
     {{- range site.Menus.main -}}
-      {{- $urls = $urls | append (.URL | relLangURL) -}}
+      {{- $urls = $urls | append (partial "menu-url.html" .) -}}
       {{- if .HasChildren -}}
         {{- range .Children -}}
-          {{- $urls = $urls | append (.URL | relLangURL) -}}
+          {{- $urls = $urls | append (partial "menu-url.html" .) -}}
         {{- end -}}
       {{- end -}}
     {{- end -}}
 
-    {{- $urls = $urls | uniq | complement (slice .RelPermalink) -}}
+    {{- $urls = $urls | uniq | complement (slice .Permalink) -}}
 
     {{- if gt (len $urls) 0 -}}
       {{- $rule := dict "source" "list" "urls" $urls "eagerness" $eagerness -}}
@@ -129,7 +131,7 @@
           {{- end -}}
         {{- end -}}
 
-        {{- $folderPath := printf "/%s/*" (trim $folder "/") -}}
+        {{- $folderPath := printf "%s*" $folderPage.RelPermalink -}}
         {{- $docConditions := slice (dict "href_matches" $folderPath) (dict "not" (dict "href_matches" .RelPermalink)) -}}
         {{- range $extBlocks }}{{ $docConditions = $docConditions | append . }}{{ end -}}
         
@@ -168,7 +170,7 @@
     {{- $cleanBase := trim site.BaseURL "/" -}}
     
     {{- $crossConditions := slice (dict "href_matches" "https://*") (dict "not" (dict "href_matches" (printf "%s/*" $cleanBase))) -}}
-    {{- range $extBlocks }}{{ $crossConditions = $crossConditions | append . }}{{ end -}}
+    {{- range $crossExtBlocks }}{{ $crossConditions = $crossConditions | append . }}{{ end -}}
 
     {{- $crossRule := dict "source" "document" "where" (dict "and" $crossConditions) "eagerness" $crossEagerness -}}
     {{- $prefetchRules = $prefetchRules | append $crossRule -}}

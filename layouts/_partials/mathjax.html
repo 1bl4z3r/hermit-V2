@@ -1,4 +1,5 @@
-{{ if or (.Site.Params.global_mathjax) (.Params.mathjax) }}
+{{- /* Client-side MathJax: used when mathjaxLib is set, or when no LaTeX was rendered at build time (e.g. Goldmark passthrough is off). */ -}}
+{{ if and (or .Site.Params.global_mathjax .Params.mathjax) (or .Site.Params.mathjaxLib (not (.Page.Store.Get "hasBuildTimeMath"))) }}
 {{- with $mathjaxLib := $.Site.Params.mathjaxLib | default "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" -}}
 {{- if not (or (findRE `http[s]{0,1}://` $mathjaxLib 1) (findRE `^\/.*` $mathjaxLib 1)) -}}
 {{ $mj := resources.Get $mathjaxLib }}
