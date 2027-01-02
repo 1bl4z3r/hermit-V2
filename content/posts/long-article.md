@@ -4,7 +4,7 @@ slug : 'long-article'
 date: 2023-09-22T22:00:01+05:30
 draft: false
 featuredImg: ""
-description : 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit...'
+description : 'A long text without meaning, to see how the theme handles a post with many headings.'
 tags: 
   - Demo
 author : 1bl4z3r
@@ -20,7 +20,7 @@ Ac tortor vitae purus faucibus. Pretium quam vulputate dignissim suspendisse in 
 Eu volutpat odio facilisis mauris. Erat pellentesque adipiscing commodo elit at imperdiet. Est sit amet facilisis magna etiam tempor. Potenti nullam ac tortor vitae. Turpis egestas integer eget aliquet nibh praesent tristique. Adipiscing elit ut aliquam purus sit amet luctus venenatis lectus. Sit amet nisl purus in mollis. Arcu felis bibendum ut tristique et egestas. Morbi enim nunc faucibus a pellentesque sit amet. Ante metus dictum at tempor commodo ullamcorper a lacus vestibulum.
 
 ### Accumsan tortor posuere ac ut consequat semper viverra nam. 
-emper feugiat nibh sed pulvinar. Vitae suscipit tellus mauris a diam maecenas. Sit amet cursus sit amet dictum sit amet justo. Feugiat sed lectus vestibulum mattis ullamcorper. Vel fringilla est ullamcorper eget nulla. Ut diam quam nulla porttitor massa. Eleifend quam adipiscing vitae proin sagittis nisl. Amet risus nullam eget felis eget nunc. Quam pellentesque nec nam aliquam sem. Amet purus gravida quis blandit turpis cursus in hac habitasse.
+Semper feugiat nibh sed pulvinar. Vitae suscipit tellus mauris a diam maecenas. Sit amet cursus sit amet dictum sit amet justo. Feugiat sed lectus vestibulum mattis ullamcorper. Vel fringilla est ullamcorper eget nulla. Ut diam quam nulla porttitor massa. Eleifend quam adipiscing vitae proin sagittis nisl. Amet risus nullam eget felis eget nunc. Quam pellentesque nec nam aliquam sem. Amet purus gravida quis blandit turpis cursus in hac habitasse.
 
 ### Sed tempus urna et pharetra pharetra. 
 Amet nulla facilisi morbi tempus iaculis. Volutpat odio facilisis mauris sit amet massa vitae tortor. Consequat id porta nibh venenatis. Elit eget gravida cum sociis natoque penatibus et magnis dis. Enim lobortis scelerisque fermentum dui faucibus in. Nibh ipsum consequat nisl vel pretium lectus quam. Adipiscing commodo elit at imperdiet dui accumsan sit amet nulla. Scelerisque fermentum dui faucibus in ornare quam viverra orci sagittis. Nisi vitae suscipit tellus mauris a diam maecenas sed. Urna et pharetra pharetra massa massa ultricies. Arcu ac tortor dignissim convallis aenean. Turpis massa tincidunt dui ut. Volutpat sed cras ornare arcu dui. Aliquet enim tortor at auctor urna nunc id. Nullam ac tortor vitae purus. Sollicitudin nibh sit amet commodo nulla facilisi nullam vehicula ipsum. Senectus et netus et malesuada fames ac turpis. Dolor sit amet consectetur adipiscing elit pellentesque habitant morbi tristique. Nec feugiat nisl pretium fusce id.

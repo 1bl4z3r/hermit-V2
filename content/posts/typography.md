@@ -4,19 +4,22 @@ slug : 'typography'
 date: 2023-07-22T14:36:33+05:30
 draft: false
 featuredImg: ""
-description : 'Integer lobortis vulputate mauris quis maximus. Vestibulum ac eros porttitor, auctor sem sed, tincidunt nulla. In sit amet tincidunt ex.'
+description : 'How to format text in Markdown, and what each element looks like in this theme.'
 tags: 
   - Demo
   - Typography
 pin: true
-ShowLastmod : false
-Lastmod : 2023-08-15T15:36:33+05:30
+ShowLastmod : true
+Lastmod : 2027-01-02
+toc : true
+scrolltotop : true
 mathjax : true
 ---
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+Posts are written in Markdown. This page shows what you can write, and how it looks. To make a new paragraph, leave an empty line.
 
-Footnote:
+## Footnotes
+
 ```markdown
 Text that links to footnote has [^1]
 
@@ -25,7 +28,7 @@ Footnote text (at the bottom of the article):
 ```
 Text that links to footnote has [^1]
 
-Inline styles:
+## Inline styles
 
 |Inline styles                |When rendered                                  |
 |-----------------------------|-----------------------------------------------|
@@ -45,7 +48,7 @@ Inline styles:
 |`\(LaTeX\)`[^4]              |\(LaTeX\)                                      |
 |`[Link](https://example.com)`|[Link](https://example.com)                    |
 
-> To use HTML tags in hugo, add following to `hugo.toml`
+> To use HTML tags, add following to `hugo.toml`
 > ```toml
 > [markup]
 >   [markup.goldmark]
@@ -73,16 +76,17 @@ Inline styles:
 >         [markup.goldmark.extensions.extras.superscript]
 >           enable = true
 > ```
-Headings:
+## Headings
+
+The title of the post is the level 1 heading of the page. Start with level 2 in your text, and don't skip levels. Screen readers and search engines use them to understand the page.
+
 ```markdown
-# Heading 1
 ## Heading 2 
 ### Heading 3
 #### Heading 4 
 ##### Heading 5 
 ###### Heading 6 
 ```
-# Heading 1 
 ## Heading 2 
 ### Heading 3 
 #### Heading 4 
@@ -99,7 +103,8 @@ Table of Contents returns an unordered list of level 2 and level 3 headings by d
     startLevel = 2
 ```
 
-Blockquote:
+## Quotes
+
 ```markdown
 > First line
 > Another line (To keep the quote together, blank lines inside the quote must contain the > character.)
@@ -119,7 +124,9 @@ Blockquote:
 >
 > --- Citation remarks
 
-Table:
+A quote can also be a [note or warning]({{< ref "admonition-shortcode#notes-in-plain-markdown" >}}).
+
+## Tables
 
 ```markdown
 | Left-Aligned  | Center Aligned  | Right Aligned |
@@ -134,7 +141,8 @@ Table:
 | col 2 is      |    centered     |           $12 |
 | zebra stripes |    are neat     |            $1 |
 
-Lists:
+## Lists
+
 ```markdown
 * Unordered list item 1.
 * Unordered list item 2.
@@ -156,13 +164,15 @@ Lists:
      + [x] something is DONE.
      + [ ] something is NOT DONE.
 
-Syntax Highlighting without backticks:
+## Code
+
+Indent a line with four spaces to show it as code:
 
     dt = {5:4, 1:6, 6:3}
     sorted_dt = {key: value for key, value in sorted(dt.items(), key=lambda item: item[1])}
     print(sorted_dt)
 
-Syntax Highlighting with backticks:
+Use three backticks and the name of the language to add colours. [Code Blocks and Tabs]({{< ref "code-blocks" >}}) shows more options.
 
 ```javascript
 var num1, num2, sum
@@ -172,20 +182,19 @@ sum = parseInt(num1) + parseInt(num2) // "+" means "add"
 alert("Sum = " + sum)  // "+" means combine into a string
 ```
 
-Syntax Highlighting with [`highlight` shortcode](https://gohugo.io/content-management/syntax-highlighting/)
+Or use the [`highlight` shortcode](https://gohugo.io/shortcodes/highlight/):
 
-
-```go
-{{/*< highlight css "linenos=table,linenostart=5" >*/}}
+```go-html-template
+{{</* highlight css "linenos=table,linenostart=5" */>}}
 /* LineHighlight */ .chroma .hl { display: block; width: 100%;background-color: #55595ebb }
-{{/*< /highlight >*/}}
+{{</* /highlight */>}}
 ```
 
 {{< highlight css "linenos=table,linenostart=5" >}}
 /* LineHighlight */ .chroma .hl { display: block; width: 100%;background-color: #55595ebb }
 {{< /highlight >}}
 
-Change Highlight color in `_syntax.scss` Line 5
+To change the colour of highlighted lines, edit `LineHighlight` in `assets/scss/_syntax.scss`.
 
 {{< highlight scss "linenos=table,hl_lines=5 23-33,linenostart=1" >}}
 
@@ -258,18 +267,38 @@ blockquote {
 {{< /highlight >}}
 
 
-Images can also be implemented via figure shortcode. It extends in-built hugo shortcode to convert images to webp format.[^5]
+## Images
 
-{{< figure src="images/928-600x400.jpg" alt="Sample landscape photo" loading="lazy" >}}
+Hugo converts images in `assets` to WebP.[^5]
 
-
-```go
-{ {< figure src="images/928-600x400.jpg" alt="A WEBP converted image" caption="A WEBP converted image" class="webp" loading="lazy" >} }
+```markdown
+![A person below a waterfall](images/928-600x400.jpg)
 ```
 
-{{< figure src="images/928-600x400.jpg" alt="A WEBP converted image" caption="A WEBP converted image" class="webp" loading="lazy" >}}
+![A person below a waterfall](images/928-600x400.jpg)
 
-Mermaid
+Use the `figure` shortcode to add a caption:
+
+```go-html-template
+{{</* figure src="images/928-600x400.jpg" alt="A person below a waterfall" caption="Below the waterfall" loading="lazy" */>}}
+```
+
+{{< figure src="images/928-600x400.jpg" alt="A person below a waterfall" caption="Below the waterfall" loading="lazy" >}}
+
+## Diagrams
+
+A code block with the language `mermaid` becomes a diagram. The [Mermaid documentation](https://mermaid.js.org/intro/) explains what you can draw.
+
+````markdown
+```mermaid
+flowchart TD
+  A[Start] --> B{Is it working?}
+  B -- Yes --> C[Great!]
+  B -- No --> D[Try again]
+```
+````
+
+A larger example:
 
 ```mermaid
   flowchart TD
@@ -292,8 +321,8 @@ Mermaid
 ```
 [^1]: From : [Markdown Guide: Footnotes](https://www.markdownguide.org/extended-syntax/#footnotes)
 [^2]: To enable emoji support add `enableEmoji = true` in hugo.toml. [Hugo Docs](https://gohugo.io/quick-reference/emojis/)
-[^3]: Hugo's default renderer (Goldmark) cannot render HTML tags by default. 
+[^3]: Hugo leaves out HTML tags unless `unsafe = true` is set, see below.
 [^4]: LaTeX support is explained [in this article]({{< relref "mathjax-support.md" >}})
-[^5]: [the-figure-shortcode](https://1bl4z3r.github.io/hermit-V2/en/posts/the-figure-shortcode/)
+[^5]: See [The "figure" Shortcode]({{< relref "the-figure-shortcode.md" >}})
 [^6]: Customize Table of Contents. [Hugo Docs](https://gohugo.io/methods/page/tableofcontents/)
-[^7]: To use mentioned features. [Hugo Docs](https://gohugo.io/getting-started/configuration-markup/#extras)
+[^7]: To use mentioned features. [Hugo Docs](https://gohugo.io/configuration/markup/#extras)

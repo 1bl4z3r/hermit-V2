@@ -15,17 +15,20 @@ These settings change the pages that list your posts, such as [Posts]({{< ref "/
 
 ## Pagination
 
-By default, all posts are on one page, grouped by year. To split them into pages:
+Long lists are split into pages of 10 posts, grouped by year. Links to the other pages appear below the list. To change the number of posts:
 
 ```toml {file="hugo.toml"}
 [pagination]
-  pagerSize = 10 # posts on each page
-
-[params]
-  paginate = true
+  pagerSize = 20 # posts on each page
 ```
 
-Links to the other pages appear below the list. This also works for the posts of a tag or category, and for the list of all tags.
+With `paginate` you choose which lists are split:
+
+| `paginate` under `[params]` | Posts, and the posts of a tag | Overview of all tags |
+|---|---|---|
+| Left out | Split | One page |
+| `true` | Split | Split |
+| `false` | One page | One page |
 
 ## Pinned posts
 
@@ -34,7 +37,7 @@ Keep important posts at the top of the list. First choose a title for the sectio
 ```toml {file="hugo.toml"}
 [params]
   pinned = "Pinned Posts"
-  # pinnedSVGname = "pin" # icon from layouts/_partials/svg.html
+  # pinnedSVGname = "pin" # an icon from assets/icons
 ```
 
 Then pin a post in its front matter:

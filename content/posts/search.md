@@ -49,12 +49,12 @@ search: false
 
 ## Large sites
 
-The index holds the text of every post. It is only downloaded when a visitor opens search, so it doesn't slow down your pages. If you have many long posts, you can limit how much of each one is searched:
+The index holds the text of every post. It is only downloaded when a visitor opens search, so it doesn't slow down your pages. To keep it small, only the first 5,000 characters of each post are searched, which is about 800 words. Titles, tags and descriptions are always searched in full. To change the limit:
 
 ```toml {file="hugo.toml"}
 [params.search]
   enable = true
-  contentLength = 5000 # characters of each post; 0, the default, means all
+  contentLength = 0 # characters of each post. 0 means all
 ```
 
 ## Several languages
@@ -63,17 +63,22 @@ Each language has its own index. A language without any content of its own searc
 
 ## Change the look
 
-Copy these variables to `assets/scss/_colors.scss` in your site and edit them:
+Create `assets/scss/_settings.scss` in your site, and keep the lines you want to change:
 
-```scss {file="assets/scss/_colors.scss"}
-$search-background: $arsenic;
-$search-border-color: $css-grey;
-$search-backdrop: rgba(0, 0, 0, 0.6);
-$search-item-hover: rgba(255, 255, 255, 0.08);
-$search-width: 640px;
+```scss {file="assets/scss/_settings.scss"}
+@forward "colors" with (
+  $search-background: #3b3e48,
+  $search-border-color: #7d828a,
+  $search-backdrop: rgba(0, 0, 0, 0.6),
+  $search-item-hover: rgba(255, 255, 255, 0.08)
+);
+@forward "fonts";
+@forward "variables" with (
+  $search-width: 640px
+);
 ```
 
-Your `_colors.scss` replaces the one from the theme, so start from [a copy of the original](https://github.com/1bl4z3r/hermit-V2/blob/staging/assets/scss/_colors.scss).
+[Change colours, fonts and sizes]({{< ref "explaining-configs#change-colours-fonts-and-sizes" >}}) explains this file.
 
 ## Without JavaScript
 

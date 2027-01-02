@@ -8,7 +8,7 @@ Last update: {{ now.Format ($.Site.Params.dateform.LongDate | default "Jan 2, 20
 
 Languages:
 {{- range site.Home.AllTranslations }}
-{{ .Language.Lang }}
+{{ .Language.Locale }}
   - {{ .Site.Title }} {{ .Site.Params.homeSubtitle }}
 {{- end }}
 

@@ -12,13 +12,15 @@ on:
 
 jobs:
   sync-branches:
-    # Only update main after the site has built and deployed successfully
+    # Copies the theme files to main, only after the theme and the demo site were built and deployed.
+    # Never for a pull request, which hasn't been accepted yet.
     needs: build-and-deploy-site
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
-    
+
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
+      - name: Checkout staging
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0  # Fetch all history for all branches
 
@@ -26,121 +28,30 @@ jobs:
         run: |
           git config user.name "1bl4z3r"
           git config user.email "34515568+1bl4z3r@users.noreply.github.com"
-      
-      - name: Fetch all branches
+
+      - name: Replace the contents of main with the theme files
         run: |
-          git fetch origin staging
-          git fetch origin main
-      
-      - name: Capture commit message from staging
-        run: |
-          # Switch to staging branch
-          git checkout staging
-          git pull origin staging
-          
-          # Capture the full commit message using heredoc syntax for multiline support
-          echo 'COMMIT_MESSAGE<<EOF' >> $GITHUB_ENV
-          git log -1 --pretty=%B >> $GITHUB_ENV
-          echo 'EOF' >> $GITHUB_ENV
-      
-      - name: Generate list of files to sync from staging
-        run: |
-          # Find all files in staging, excluding ignored patterns
-          # This list represents what should exist in main after sync
-          git ls-files | grep -v \
-            -e '^resources/' \
-            -e '^\.git/' \
-            -e '^\.github/' \
-            -e '^static/' \
-            -e '^content/' \
-            -e '^public/' \
-            -e '^assets/custom_css/' \
-            -e '^assets/custom_js/' \
-            -e '^assets/images/' \
-            -e '^assets/identity/' \
-            -e '^i18n/' \
-            -e '^hugo\.toml$' \
-            -e '/928-600x400\.jpg$' \
-            -e '/images/favicon\.svg$' \
-            -e '^hugo_build\.lock$' \
-            -e '/hermit\.webp$' \
-            -e '^\.gitignore$' \
-            > /tmp/files_to_sync.txt || true
-          
-          # Ensure hugo.toml.example is included if it exists
-          if git ls-files | grep -q '^hugo\.toml\.example$'; then
-            echo "hugo.toml.example" >> /tmp/files_to_sync.txt
-          fi
-          
-          echo "Files to sync from staging to main:"
-          cat /tmp/files_to_sync.txt
-      
-      - name: Sync main branch with staging (selective)
-        run: |
-          # Switch to main branch
+          # Keep the list and the message outside the repository, because the files change when switching branches
+          bash .github/scripts/theme-files.sh > "$RUNNER_TEMP/theme-files.txt"
+          git log -1 --pretty=%B > "$RUNNER_TEMP/message.txt"
+          test -s "$RUNNER_TEMP/theme-files.txt"
+          cat "$RUNNER_TEMP/theme-files.txt"
+
           git checkout main
-          git pull origin main
-          
-          # Step 1: Remove all non-ignored files from main
-          # This handles deletions and moves (old locations get cleaned up)
-          echo "Removing existing non-ignored files from main..."
-          git ls-files | grep -v \
-            -e '^resources/' \
-            -e '^\.git/' \
-            -e '^\.github/' \
-            -e '^static/' \
-            -e '^content/' \
-            -e '^public/' \
-            -e '^assets/custom_css/' \
-            -e '^assets/custom_js/' \
-            -e '^assets/images/' \
-            -e '^assets/identity/' \
-            -e '^i18n/' \
-            -e '^hugo\.toml$' \
-            -e '/928-600x400\.jpg$' \
-            -e '/images/favicon\.svg$' \
-            -e '^hugo_build\.lock$' \
-            -e '/hermit\.webp$' \
-            -e '^\.gitignore$' \
-            | xargs -r git rm -f --quiet || true
-          
-          # Step 2: Copy all files from staging that should be synced
-          echo "Copying files from staging..."
-          while IFS= read -r file; do
-            if [ -n "$file" ]; then
-              # Create directory if it doesn't exist
-              mkdir -p "$(dirname "$file")"
-              
-              # Copy the file from staging branch
-              git checkout staging -- "$file" 2>/dev/null || echo "Warning: Could not checkout $file"
-            fi
-          done < /tmp/files_to_sync.txt
-          
-          # Stage all changes
-          git add -A
-          
-          echo "Sync complete. Summary of changes:"
+          # Workflows can't be changed with the token of a workflow, so leave .github of main alone
+          git ls-files -z -- . ':!.github' ':!.gitignore' | xargs -0 -r git rm -f --quiet --
+          git checkout "$GITHUB_SHA" --pathspec-from-file="$RUNNER_TEMP/theme-files.txt"
           git status --short
-      
+
       - name: Commit and push changes
         run: |
-          # Check if there are any changes to commit
           if git diff --cached --quiet; then
             echo "No changes to sync - main already matches staging"
           else
-            # Commit with the original message from staging
-            git commit -m "$COMMIT_MESSAGE" || git commit -m "Sync changes from staging to main"
-            
-            # Push the changes
+            git commit -F "$RUNNER_TEMP/message.txt"
             git push origin main
-            echo "Changes successfully synced from staging to main"
           fi
-      
-      - name: Clean up
-        if: always()
-        run: |
-          rm -f /tmp/files_to_sync.txt
-  
+
   analyze:
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
@@ -173,7 +84,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Update these together, after checking that the site builds locally with the same versions
-      HUGO_VERSION: 0.172.1
+      HUGO_VERSION: 0.174.0
+      # The oldest version the theme supports, as in theme.toml
+      HUGO_MIN_VERSION: 0.170.0
       DART_SASS_VERSION: 2.3.0
     steps:
       - name: Checkout repo
@@ -189,13 +102,19 @@ jobs:
           echo "${HOME}/.local/dart-sass" >> "${GITHUB_PATH}"
       - name: Install Hugo
         run: |
-          mkdir -p "${HOME}/.local/hugo"
-          curl -sSfL --retry 3 -o "${RUNNER_TEMP}/hugo.tar.gz" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
-          tar -C "${HOME}/.local/hugo" -xf "${RUNNER_TEMP}/hugo.tar.gz"
-          echo "${HOME}/.local/hugo" >> "${GITHUB_PATH}"
+          for version in "${HUGO_VERSION}" "${HUGO_MIN_VERSION}"; do
+            mkdir -p "${HOME}/.local/hugo-${version}"
+            curl -sSfL --retry 3 -o "${RUNNER_TEMP}/hugo.tar.gz" "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_linux-amd64.tar.gz"
+            tar -C "${HOME}/.local/hugo-${version}" -xf "${RUNNER_TEMP}/hugo.tar.gz"
+          done
+          echo "${HOME}/.local/hugo-${HUGO_VERSION}" >> "${GITHUB_PATH}"
       - name: Show versions
         run: hugo env
-      - name: Build site with Hugo
+      - name: Build the theme as it will be on main
+        run: |
+          bash .github/scripts/test-theme.sh "${HOME}/.local/hugo-${HUGO_MIN_VERSION}/hugo"
+          bash .github/scripts/test-theme.sh "${HOME}/.local/hugo-${HUGO_VERSION}/hugo"
+      - name: Build demo site with Hugo
         run: |
           hugo build --minify --noBuildLock --ignoreCache --gc
           cp public/en/404.html public/404.html

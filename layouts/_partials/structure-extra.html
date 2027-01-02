@@ -1,5 +1,8 @@
-{{/* We use some Hugo built-in templates, you can find their source here: */}}
-{{/* https://github.com/gohugoio/hugo/tree/master/tpl/tplimpl/embedded/templates */}}
-{{- partial "schema.html" . -}}
-{{- partial "opengraph.html" . -}}
+{{- /* Previews for social media. These two partials are built into Hugo: https://gohugo.io/templates/embedded/
+       They read `images` from the front matter. A post with only featuredImg gets its image from the line below.
+       Structured data for search engines is in webschema.html. */ -}}
+{{- if and .Params.featuredImg (not .Params.images) }}{{ with partial "featured-image-url.html" . }}
+<meta property="og:image" content="{{ . }}">
+{{- end }}{{ end }}
+{{ partial "opengraph.html" . -}}
 {{- partial "twitter_cards.html" . -}}

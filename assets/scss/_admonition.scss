@@ -1,6 +1,7 @@
 // Admonition styling
 @use "sass:color";
 @use "sass:map";
+@use "settings" as *;
 
 .admonition {
   position: relative;

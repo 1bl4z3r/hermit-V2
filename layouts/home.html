@@ -1,16 +1,8 @@
-{{ define "head" }}
-	{{ if .Site.Params.bgImg -}}
-	<style>.bg-img {background-image: url('{{.Site.Params.bgImg}}');}</style>
-	{{- else if .Site.Params.images -}}
-		{{- range first 1 .Site.Params.images -}}
-		<style>.bg-img {background-image: url('{{. | absURL}}');}</style>
-		{{- end -}}
-	{{- end -}}
-{{ end }}
-
 {{ define "main" }}
-	{{- if (or .Site.Params.images .Site.Params.bgImg) }}
-	<div class="bg-img"></div>
+	{{- $background := .Site.Params.bgImg -}}
+	{{- if not $background }}{{ with .Site.Params.images }}{{ $background = index . 0 }}{{ end }}{{ end -}}
+	{{- with $background }}
+	<div class="bg-img">{{ partial "bg-image.html" (dict "page" $ "src" .) }}</div>
 	{{- end }}
 	<main id="spotlight" {{- if ne false .Site.Params.usesAnimation }} class="animated fadeIn" {{- end -}}>
 		<div id="home-center">
@@ -31,7 +23,7 @@
 				{{ partialCached "social-icons.html" . }}
 			</div>
 			{{- end }}
-			<nav id="home-nav" class="site-nav">
+			<nav id="home-nav" class="site-nav" aria-label="{{ i18n "mainMenu" | default "Main menu" }}">
 				{{ partialCached "menu.html" . }}
 				{{- with site.Params.search }}{{ if .enable }}{{ partialCached "search-button.html" $ }}{{ end }}{{ end }}
 			</nav>

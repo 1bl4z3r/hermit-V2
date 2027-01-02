@@ -20,7 +20,7 @@ A feature that is not in your `hugo.toml` uses the default shown here, so you on
 | Feature | How to enable it | Default |
 |---|---|---|
 | [Search]({{< ref "search" >}}) | `enable = true` under `[params.search]` | Off |
-| [Pagination]({{< ref "post-lists#pagination" >}}) | `paginate = true` under `[params]` | Off |
+| [Pagination]({{< ref "post-lists#pagination" >}}) | `paginate = false` under `[params]` turns it off | On |
 | [Pinned posts]({{< ref "post-lists#pinned-posts" >}}) | `pinned = "Pinned Posts"` under `[params]`, and `pin: true` in the front matter | Off |
 | [Descriptions and tags in lists]({{< ref "post-lists#what-each-post-shows" >}}) | `listLayout = ["description", "tags"]` under `[params]` | Titles and dates only |
 | [Post series]({{< ref "post-series" >}}) | `series: "Name"` in the front matter | Off |
@@ -44,6 +44,7 @@ A feature that is not in your `hugo.toml` uses the default shown here, so you on
 | [Tabs]({{< ref "code-blocks#tabs" >}}) | `tabs` and `tab` shortcodes | Always available |
 | [Copy button on code]({{< ref "code-blocks#copy-button" >}}) | `code_copy_button` under `[params]` | On |
 | [Notes and warnings]({{< ref "admonition-shortcode" >}}) | `admonition` shortcode | Always available |
+| [Notes in plain Markdown]({{< ref "admonition-shortcode#notes-in-plain-markdown" >}}) | Start a quote with `> [!NOTE]` | Always available |
 | [LaTeX formulas]({{< ref "mathjax-support" >}}) | Goldmark passthrough, and `mathjax: true` in the front matter | Off |
 | [Mermaid diagrams]({{< ref "typography" >}}) | A code block with the language `mermaid` | Always available |
 
@@ -51,6 +52,7 @@ A feature that is not in your `hugo.toml` uses the default shown here, so you on
 
 | Feature | How to enable it | Default |
 |---|---|---|
+| [Markdown images]({{< ref "the-figure-shortcode#markdown-images" >}}) | `![description](images/photo.jpg)` | Always available |
 | [Figures]({{< ref "the-figure-shortcode" >}}) | `figure` shortcode | Always available |
 | [Galleries]({{< ref "image-gallery-shortcode" >}}) | `enable = true` under `[params.gallery]` | Off |
 | [Click to zoom]({{< ref "the-figure-shortcode#zoomable-figure" >}}) | `zoom="true"` on a figure. Needs galleries to be enabled | Off |
@@ -63,10 +65,14 @@ A feature that is not in your `hugo.toml` uses the default shown here, so you on
 | [Animations and page transitions]({{< ref "page-transitions" >}}) | `usesAnimation` under `[params]` | On |
 | [Typewriter on the homepage]({{< ref "page-transitions#homepage-typewriter" >}}) | `homeSubtitlePrinter = true` under `[params]` | Off |
 | [Loading pages in advance]({{< ref "speculation-rules-api" >}}) | `enableSpeculation = true` under `[params.speculation]` | Off |
+| [Search engines and social media]({{< ref "explaining-configs#search-engines-and-sharing" >}}) | Write a `description`, and add `images`, in the front matter | On |
 | Share menu | `shareSocial = true` under `[params]` | Off |
+| [Accessibility]({{< ref "reading-features#accessibility" >}}) | Nothing to set | On |
+| [Colours, fonts and sizes]({{< ref "explaining-configs#change-colours-fonts-and-sizes" >}}) | `assets/scss/_settings.scss` in your site | Colours of the theme |
+| [Your own icons]({{< ref "explaining-configs#changing-how-the-theme-works" >}}) | An SVG file in `assets/icons` of your site | Icons of the theme |
 | Accent colour | `accentColor = "#018472"` under `[params]` | Green |
 
-Every setting is described in [Explaining Configs]({{< ref "explaining-configs" >}}).
+Every setting is described in [Explaining Configs]({{< ref "explaining-configs" >}}), which also shows how to [set up your first site]({{< ref "explaining-configs#your-first-site" >}}).
 
 ## A starting point
 
@@ -82,7 +88,6 @@ This turns on the most popular features. Copy it into your `hugo.toml` and remov
   readingProgress  = true
   scrollToTop      = true
   shareSocial      = true
-  paginate         = true
   pinned           = "Pinned Posts"
   listLayout       = ["description", "tags"]
 

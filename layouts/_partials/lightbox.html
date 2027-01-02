@@ -4,13 +4,13 @@
   <div class="lightbox-bar">
     <span class="lightbox-counter" aria-live="polite"></span>
     {{- if ne false $cfg.download }}
-    <button type="button" class="lightbox-btn lightbox-download" title="{{ i18n "download" | default "Download image" }}" aria-label="{{ i18n "download" | default "Download image" }}"><svg class="feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></button>
+    <button type="button" class="lightbox-btn lightbox-download" title="{{ i18n "download" | default "Download image" }}" aria-label="{{ i18n "download" | default "Download image" }}">{{ partial "svg.html" (dict "name" "download") }}</button>
     {{- end }}
     {{- if ne false $cfg.share }}
-    <button type="button" class="lightbox-btn lightbox-share" title="{{ i18n "copyLink" | default "Copy link" }}" aria-label="{{ i18n "copyLink" | default "Copy link" }}"><svg class="feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+    <button type="button" class="lightbox-btn lightbox-share" title="{{ i18n "copyLink" | default "Copy link" }}" aria-label="{{ i18n "copyLink" | default "Copy link" }}">{{ partial "svg.html" (dict "name" "copy-link") }}</button>
     <span class="lightbox-status" role="status" data-copied="{{ i18n "linkCopied" | default "Link copied" }}"></span>
     {{- end }}
-    <button type="button" class="lightbox-btn lightbox-close" autofocus title="{{ i18n "close" | default "Close" }}" aria-label="{{ i18n "close" | default "Close" }}"><svg class="feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <button type="button" class="lightbox-btn lightbox-close" autofocus title="{{ i18n "close" | default "Close" }}" aria-label="{{ i18n "close" | default "Close" }}">{{ partial "svg.html" (dict "name" "close") }}</button>
   </div>
   <div class="lightbox-content">
     <img class="lightbox-image" alt="">
@@ -19,6 +19,6 @@
       <div class="lightbox-caption"></div>
     </div>
   </div>
-  <button type="button" class="lightbox-btn lightbox-nav prev" aria-label="{{ i18n "previousImage" | default "Previous image" }}"><svg class="feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-  <button type="button" class="lightbox-btn lightbox-nav next" aria-label="{{ i18n "nextImage" | default "Next image" }}"><svg class="feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+  <button type="button" class="lightbox-btn lightbox-nav prev" aria-label="{{ i18n "previousImage" | default "Previous image" }}">{{ partial "svg.html" (dict "name" "chevron-left") }}</button>
+  <button type="button" class="lightbox-btn lightbox-nav next" aria-label="{{ i18n "nextImage" | default "Next image" }}">{{ partial "svg.html" (dict "name" "chevron-right") }}</button>
 </dialog>

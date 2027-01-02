@@ -87,3 +87,33 @@ Hugo decides which posts are similar, mainly by their tags. You can adjust this 
 ## Scroll to top
 
 A button that brings the reader back to the top. See [The New Scroll]({{< ref "the-new-scroll" >}}).
+
+## Accessibility
+
+Some visitors use a keyboard instead of a mouse, or a screen reader that reads the page aloud. The theme helps them without any setting:
+
+- **Skip to content.** Press Tab on any post. A small link appears in the corner, which jumps over the menu to the text. It is invisible until then.
+- **Focus ring.** A line shows which link or button is selected with the keyboard.
+- **Names.** Menus, icons and buttons have a name that screen readers can say.
+- **Less movement.** Animations are skipped for visitors who asked for this in the settings of their device.
+
+You can help them too:
+
+- Describe each picture: `![A red bridge in the fog](images/bridge.jpg)`.
+- Start the headings in a post with `##`, and don't skip a level.
+- Write links that say where they go, such as "the opening hours" instead of "click here".
+
+To change the colours, create `assets/scss/_settings.scss` in your site. These are the normal values:
+
+```scss {file="assets/scss/_settings.scss"}
+@forward "colors" with (
+  $focus-ring: #eeeeee,
+  $skip-link-text: #eeeeee,
+  $skip-link-background: #3b3e48,
+  $skip-link-border: #018472
+);
+@forward "fonts";
+@forward "variables";
+```
+
+[Change colours, fonts and sizes]({{< ref "explaining-configs#change-colours-fonts-and-sizes" >}}) explains this file. The texts are `skipToContent`, `scrollToTop` and `mainMenu` in the [`i18n` files]({{< ref "explaining-configs#several-languages" >}}).

@@ -1,16 +1,9 @@
-{{- /* Returns the posts of the series this page belongs to, in reading order: by seriesPart, then by date */ -}}
-{{- $list := slice -}}
+{{- /* Returns the posts of the series this page belongs to, in reading order */ -}}
 {{- $name := .Params.series -}}
 {{- if reflect.IsSlice $name }}{{ $name = index $name 0 }}{{ end -}}
+{{- $list := slice -}}
 {{- if $name -}}
-  {{- range where site.RegularPages "Params.series" "ne" nil -}}
-    {{- $other := .Params.series -}}
-    {{- if reflect.IsSlice $other }}{{ $other = index $other 0 }}{{ end -}}
-    {{- if eq (lower (string $other)) (lower (string $name)) -}}
-      {{- $key := printf "%06d %s" (int (.Params.seriesPart | default 999999)) (.Date.UTC.Format "2006-01-02T15:04:05") -}}
-      {{- $list = $list | append (dict "key" $key "page" . "name" $name) -}}
-    {{- end -}}
-  {{- end -}}
-  {{- $list = sort $list "key" -}}
+  {{- $series := partialCached "series-map.html" site.Home site.Language.Name -}}
+  {{- $list = index $series (lower (string $name)) | default slice -}}
 {{- end -}}
 {{- return $list -}}

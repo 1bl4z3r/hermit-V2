@@ -1,23 +1,30 @@
-<meta http-equiv="X-UA-Compatible" content="ie=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{{- if (or (in .Page.RelPermalink "404") (or .Site.Params.siteNoIndex .Params.noIndex) (in .Site.Params.noIndexPages .Title)) -}}
+{{- $noIndex := partial "is-noindex.html" . -}}
+{{- if $noIndex -}}
 <meta name="robots" content="{{ .Site.Params.denyRobots | default "noindex, nofollow, noarchive" }}">
 {{- else -}}
-<meta name="robots" content="{{ .Site.Params.allowRobots | default "index, follow" }}">
+<meta name="robots" content="{{ .Site.Params.allowRobots | default "index, follow, max-image-preview:large" }}">
 {{- end -}}
 <meta name="author" content="{{ .Params.author | default .Site.Params.author.name }}">
 <meta name="apple-mobile-web-app-title" content="{{ .Page.Title | default .Site.Title }}">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-{{- $summary := cond .IsPage (.Summary | plainify | htmlUnescape | truncate 160) "" }}
-{{- with .Description | default $summary | default site.Params.description -}}<meta name="description" content="{{ . }}">{{- end }}
+{{- with partial "description.html" . }}
+<meta name="description" content="{{ . }}">{{- end }}
 
 {{- $themeColor := site.Params.themeColor | default "#494f5c" }}
 <meta name="theme-color" content="{{ $themeColor }}">
 {{- /* Pages 2 and up of a list are pages of their own, not copies of the first */ -}}
 {{- $canonical := .Permalink -}}
-{{- with partial "pager.html" . }}{{ if gt .PageNumber 1 }}{{ $canonical = absURL .URL }}{{ end }}{{ end }}
+{{- $isFirstPage := true -}}
+{{- with partial "pager.html" . }}{{ if gt .PageNumber 1 }}{{ $canonical = absURL .URL }}{{ $isFirstPage = false }}{{ end }}{{ end }}
 <link rel="canonical" href="{{ $canonical }}">
+{{- /* The same page in other languages, so search engines show visitors the right one */ -}}
+{{- if and .IsTranslated $isFirstPage (not $noIndex) }}{{ range .AllTranslations }}{{ if not (partial "is-noindex.html" .) }}
+<link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}">
+{{- if .Language.IsDefault }}
+<link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">
+{{- end }}{{ end }}{{ end }}{{ end }}
 {{- range .AlternativeOutputFormats }}
 {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Title | safeHTML }}
 {{ end -}}
@@ -43,6 +50,7 @@
   (dict "name" "favicon.svg" "action" "minify" "format" `<link rel="icon" href="%s" type="image/svg+xml" sizes="any">`)
 -}}
 
+{{- $hasIcon := false -}}
 {{- range $identityFiles -}}
   {{- $file := .name -}}
   {{- $action := .action -}}
@@ -57,8 +65,7 @@
       {{- $targetPath := $file -}}
       {{- /* Fix: Switched from .Site.IsMultiLingual to global hugo.IsMultilingual */ -}}
       {{- if hugo.IsMultilingual -}}
-        {{- /* Fix: Switched to $ctx.Language.Lang to avoid .Site interface issues */ -}}
-        {{- $targetPath = printf "%s/%s" $ctx.Language.Lang $file -}}
+        {{- $targetPath = printf "%s/%s" $ctx.Language.Name $file -}}
       {{- end -}}
       {{- $href = (. | resources.ExecuteAsTemplate $targetPath $ctx).RelPermalink -}}
     {{- else if eq $action "minify" -}}
@@ -69,12 +76,16 @@
   {{- else -}}
     {{- if fileExists $staticPath -}}
       {{- $href = $file | relURL -}}
-    {{- else -}}
-      {{- warnf "Meta Warning: %s was not found in /assets/identity/ or /static/" $file -}}
+    {{- else if eq $file "humans.txt" -}}
+      {{- warnf "humansTxt is on, but assets/identity/humans.txt does not exist" -}}
     {{- end -}}
   {{- end -}}
 
   {{- if ne $href "" -}}
+    {{- if strings.HasPrefix $file "favicon" }}{{ $hasIcon = true }}{{ end -}}
     {{- printf "%s\n" (printf $format $href) | safeHTML -}}
   {{- end -}}
+{{- end -}}
+{{- if not $hasIcon -}}
+  {{- warnidf "hermit-no-icon" "This site has no icon yet. Add favicon.svg to assets/identity: https://github.com/1bl4z3r/hermit-V2#site-identity--favicons" -}}
 {{- end -}}

@@ -126,3 +126,31 @@ other = "{{ .Count }} minutes"
 [readSeconds]
 one = "{{ .Count }} seconde"
 other = "{{ .Count }} secondes"
+
+# Titles of notes: admonition shortcode and > [!NOTE]
+#
+[note]
+other = "Note"
+
+[tip]
+other = "Astuce"
+
+[important]
+other = "Important"
+
+[warning]
+other = "Avertissement"
+
+[caution]
+other = "Attention"
+
+# For screen readers and keyboards
+#
+[skipToContent]
+other = "Aller au contenu"
+
+[scrollToTop]
+other = "Retour en haut"
+
+[mainMenu]
+other = "Menu principal"

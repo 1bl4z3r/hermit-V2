@@ -4,7 +4,7 @@ slug : "explaining-configs"
 date: 2023-10-22
 draft: false
 featuredImg: ""
-description : "The Hitchhiker's Guide to Hermit - V2 Configuration"
+description : "Set up your site step by step, without programming knowledge. Every Hermit - V2 setting, what it does, and where to read more."
 tags: 
   - Demo
 pin: true
@@ -12,195 +12,671 @@ scrolltotop : true
 toc : true
 readTime : true
 ShowLastmod : true
-Lastmod : 2026-12-27
+Lastmod : 2027-01-02
 ---
-> Looking for one feature? [Features and How to Enable Them]({{< ref "features" >}}) lists them all, with links to examples.
 
-## Configuration in `hugo.toml`
+This guide explains every setting of Hermit - V2. You don't need to know how to program: you edit a text file, save it, and look at the result.
 
-`hugo.toml` represents Global configuration for Hermit - V2. It is indicative on the changes to make the theme tailored to your personal preferences.
+- **New here?** Follow [Your first site](#your-first-site) from top to bottom.
+- **Looking for one feature?** [Features and How to Enable Them]({{< ref "features" >}}) lists them all.
+- **Looking for one setting?** Press `Ctrl+F` (`Cmd+F` on a Mac) and type its name.
 
-`baseURL` : The absolute URL (protocol, host, path, and trailing slash) of your published site.
-- `locale` : A language tag as defined by RFC 5646. This value is used to populate:
-	- The `<language>` element in the internal RSS template
-	- The lang attribute of the `<html>` element in the internal alias template
-- `title` - Title of the Site
-- `theme` - Sets all layouts to be from the instaled theme (Use "hermit-v2" to adapt hermit-v2's theme)
-- `enableRobotsTXT` - Enables robots.txt generation using [template](https://github.com/1bl4z3r/hermit-V2/blob/main/layouts/robots.txt). By default, set to `false`.
-- `enableGitInfo` : Enable .GitInfo object for each page (if the Hugo site is versioned by Git). This will then update the Lastmod parameter for each page using the last git commit date for that content file.
-  > Side-effect : Affects `.Lastmod` parameter in Pages
+## Words used in this guide
 
-- `hasCJKLanguage` : If Chinese/Japanese/Korean is your main content language, enable this to make wordCount works right.
-- `markup.highlight.codeFences` : Set to true to enable syntax highlighting in code fences with a language tag in markdown.
-- `markup.highlight.noClasses` : Set to `false` to use CSS classes to format your highlighted code.
-- `services.rss.limit` : Maximum number of items in the RSS feed.
-- `pagination.pagerSize` : Number of posts or tags on each page of a list, when `paginate` is on. Hugo's default is 10.
-- `copyright` : This message is only used by the RSS template.
-- `enableEmoji` : Enables shorthand emojis in content files. [Info](https://gohugo.io/functions/emojify/)
-- `[services]`
-	- `[services.disqus] shortname` : To enable Disqus.
-	- `[services.googleAnalytics] id` : Enter Google Analytics UA code to invoke inbuilt Google Analytics.
-- `[params.author]`
-	- `name` : Name of Site-wide or default author.
-	- `about` : Name of the about page of the Site-wide or default author.
-- `[taxonomies]`
-	- `tag = "tags"` : Allows to specify taxonomy to be shown as tags
-	- `category = "categories"` : Allows to specify taxonomy to be shown as categories. This is disabled by default
-- `[params]`
-	- `description` : Put in default description for meta description.
-	- `images` : Used to display image for site, when sharing the page as link to social media (like Twitter)
-	- `themeColor`: Populates theme color meta and various elements of the site. If not present, `#494f5c` will be used.
-	- `accentColor`: Populates accent color for various elements of the site. If not present, it will use declarations in **/themes/hermit-V2/assets/scss/_colors.scss**.
-	- `homeSubtitle` : Displays subtitle in Homepage.
-	- `footerCopyright` : Custom copyright for footer.
-	- `bgImg` : Homepage background-image URL.
-	- `gitUrl` : Prefix of link to the git commit detail page. GitInfo must be enabled.
-	- `justifyContent` : Set "text-align: justify" to `.content`. Toggling this option needs to rebuild SCSS, requires Dart Sass.
-	- `code_copy_button` : Turn on/off the code-copy-button for code-fields.
-	- `homeSubtitlePrinter` : Allows homeSubtitle to be shown with printer animation effect.
-	- `scrollToTop` : Enables Scroll to Top button Site wide.
-	- `global_mathjax` : Enable global_mathjax to true, if you want LaTeX support sitewide (if you have technical page)
-	- `legacyLayout` : Enables legacy layout (where post info is below content)
-	- `shareSocial` : Enables Social sharing links to share pages to social media.
-	- `googleTagManager` : Enables scripts for [Google Tag Manager](https://tagmanager.google.com/)
-	- `tagSymbol` : Specify a symbol for Tags. Default is `#`
-	- `categorySymbol` : Specify a symbol for Categories. Default is `⊲`
-	- `pinned` : Display the name of 'Pinned Posts'. If none provided, there is no separate section, and pinned posts are listed with the others. See [Post Lists]({{< ref "post-lists" >}})
-	- `pinnedSVGname` : Specify what icon should be displayed before a pinned post. The icon must be present in `svg.html`
-	- `listLayout` : Control what rendering to be shown in various list view
-		- `legacy` - Display legacy view, where Tags and Categories are grouped by date. Else Tags and Categories are sorted by number of posts/articles with each tag/category is descending order.
-		- `description` - To show/hide posts' description in list view
-		- `tags` - To show/hide posts' tags in list view
-		- `categories` - To show/hide posts' categories in list view
-	- `brainMade` : Shows a badge 'BrainMade' on Posts and/or Single pages. Configurable by specifying where badge is to be shown. Read more: [brainmade.org](https://brainmade.org/)
-	- `humansTxt` : Configure if humans.txt is enabled for the site or not
-	- `denyRobots` : Specify what directives to follow when denying crawlers. Default is **noindex, nofollow, noarchive**
-	- `allowRobots` : Specify what directives to follow when allowing crawlers. Default is **index, follow**
-	- `siteNoIndex` : When set to true, whole site will have ___noindex, nofollow, noarchive___ (unless specified by `denyRobots`) added to robots meta tag. Else, robots tag will have ___index, follow___ (unless specified by `allowRobots`) applied to whole site
-	- `noIndexPages` : Specify on which pages crawlers will be denied. Pages specified will have ___noindex, nofollow, noarchive___ (unless specified by `denyRobots` added to robots meta tag. Use **Page title** to select pages. Useful for the pages generated by Hugo. (Eg. for [List of Tags]({{<ref "/tags">}}), use ___Tags___)
-	- `footerHideThemeName` : When set to true, links to Hugo and Hermit-V2 would be removed from footer section
-	- `usesAnimation` : When set to false, animations are disabled site-wide, including the transitions between pages. See [Animations and Page Transitions]({{< ref "page-transitions" >}})
-	- `paginate` : When set to true, long post and tag lists are split into pages. See [Post Lists]({{< ref "post-lists#pagination" >}})
-	- `readingProgress` : When set to true, posts show a thin bar at the top that fills while scrolling. It is CSS only, and hidden in browsers without support. See [Reading Features]({{< ref "reading-features" >}})
-	- `codeLanguage` : When set to true, the language is shown above code blocks. See [Code Blocks and Tabs]({{< ref "code-blocks" >}})
-	- `mathjaxLib` : LaTeX is rendered at build time by default. Set this to a MathJax library, such as `https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js`, to render it in the browser instead
-		- If library is in `/assets` folder, use `<FOLDER (if any)/<Library_Name.js>`
-		- If library is in `/static` folder, use `/<FOLDER (if any)/<Library_Name.js>`. Notice leading "/"
-		- If you have different CDN or site, use the absolute URL
-	- `mermaidLib` : Provides Mermaid library to the theme. If not provided, `https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs` will be used
-		- If library is in `/assets` folder, use `<FOLDER (if any)/<Library_Name.js>`
-		- If library is in `/static` folder, use `/<FOLDER (if any)/<Library_Name.js>`. Notice leading "/"
-		- If you have different CDN or site, use the absolute URL
-	- `params.pages` : Holds configuration items for pages.
-		- `readTimeSeparator` : Specifies Separator between wordCount and readTime.
-		- `LastmodOpen` : Specify the symbol for opening of **Last Modified** section. Defaults to **"["**
-		- `LastmodClose` : Specify the symbol for closing of **Last Modified** section. Defaults to **"]"**
-		- `lastUpdatedOn` : Show what should be shown in section of Last Modified. Defaults to **"Last updated on: "**
-		- `relatedPosts` : Add a related content section to all single posts page.
-	- `[params.search]` Refer to [Site Search]({{< ref "search" >}})
-		- `enable` : Set to `true` to add a search button to the header and homepage. `/` and `Ctrl+K` open it too.
-		- `contentLength` : Number of characters of each post to search. Defaults to `0`, which searches everything.
-	- `[params.gallery]` Refer to [Image Gallery Shortcode]({{< ref "image-gallery-shortcode" >}})
-  		- `enable` : Set to `true` to activate the image gallery shortcode functionality site-wide.
-  		- `thumbnail` : Size (in pixels) of the thumbnails, or their height in justified and carousel galleries. Defaults to "300".
-		- `layout` : Defines what would be default gallery layout sitewide. Defaults to "grid". Layout can be "grid", "justified", "carousel" or "masonry"; and can be changed on per gallery-shortcode basis.
-		- `captions` : When captions are shown on thumbnails: "hover", "always" or "none". Defaults to "hover".
-		- `lightboxSize` : Longest side (in pixels) of the image shown in the lightbox. Defaults to 2048.
-		- `download` / `share` : Set to `false` to remove the download or copy link button from the lightbox.
-	- `[params.figure]` Refer to [The "figure" Shortcode]({{< ref "the-figure-shortcode" >}})
-		- `placeholder` : Shown while an image loads: "blur", "color" or "none". Defaults to "blur".
-		- `zoom` : Set to `true` to open every figure in the lightbox when clicked. Needs `[params.gallery]` to be enabled.
-		- `widths` : Widths (in pixels) generated for images in `assets`.
-	- `[params.schema]`
-		- `publisherType` : Who publishes the site, for search engines: "Organization" (default) or "Person".
-	- `[params.dateform]` These parameters accept Go's time formatting strings. Refer to Hugo's `dateFormat` function documentation for more examples on how to format these strings.
-		- `LongDate`: Used for displaying a full, human-readable date, typically including the month name, day, and year (e.g., "Jan 2, 2006"). Primarily used on single post pages in the header for the publication date. Defaults to `"Jan 2, 2006"`.
-		- `ShortDate`: Used for a concise date representation, typically month and day (e.g., "Jan 2"). Used in list views (blog index, tag/category lists). Defaults to `"Jan 2"`.
-		- `NumDateShort`: Used for a short, numerical date format (e.g., "2006-01-02"). Used for Git commit author dates in post metadata. Defaults to `"2006-01-02"`.
-		- `NumDateLong`: Used for a numerical date and time format, including timezone (e.g., "2006-01-02 15:04 -0700"). Used for the main post date/time and last modified date/time in post metadata. Defaults to `"2006-01-02 15:04 -0700"`.
-		- `CopyrightDate` : Used for configuring the date format for Copyright in footer. Defaults to format `2006`, shows year.
-	- `[params.speculation]`	: [Explanation]({{< relref "speculation-rules-api.md" >}}) 
-		- `enableSpeculation`	: Enables the Speculation script for the site. If disabled below variables are not to be considered
-		- `headerLinks`			: Enables the Speculation script for the header links with the provided type of Speculation (Options are prefetch, prerender, false). These are specified in `Menus` section in hugo.toml
-		- `headerEagerness`		: Specify the eagerness of `Menu` links. If headerLinks = false, this variable is not to be considered. (Options are immediate, eager, moderate, conservative). Default : eager
-		- `taxonomies`			: Enables the Speculation script for the site taxonomies (/tags /categories) with the provided type of Speculation (Options are prefetch, prerender, false)
-		- `taxonomyCount`		: Number of articles in each Tag or categories to be prefetched or prerendered. If taxonomies = false, this variable is not to be considered
-		- `taxonomyEagerness`	: Specify the eagerness of articles in each Tag or categories. If taxonomies = false, this variable is not to be considered. (Options are immediate, eager, moderate, conservative). Default : eager
-		- `taxonomyCAEagerness`	: Specify the catch all eagerness of articles in each Tag or categories which are beyond the taxonomyCount. If taxonomies = false, this variable is not to be considered. (Options are immediate, eager, moderate, conservative). Default : conservative
-		- `articles`			: Enables the Speculation script for the article pages with the provided type of Speculation (Options are prefetch, prerender, false)	
-		- `articleFolder`		: Specify the custom folder for article pages (default : posts). If articles = false, this variable is not to be considered
-		- `articleCount`		: Number of article pages to be prefetched or prerendered. If articles = false, this variable is not to be considered
-		- `articleEagerness`	: Specify the eagerness of article pages. If articles = false, this variable is not to be considered. (Options are immediate, eager, moderate, conservative). Default : eager
-		- `articleCAEagerness`	: Specify the catch all eagerness of articles which are beyond the articleCount. If articles = false, this variable is not to be considered. (Options are immediate, eager, moderate, conservative). Default : conservative
-		- `pinnedArticle`		: Enables the Speculation script for the pinned articles.
-		- `pinnedArticleEagerness` : Specify the eagerness of pinned articles. If pinnedArticle = false, this variable is not to be considered.
-		- `crossOrigin`			: Enables the Speculation script for the offsite links. Use Prefetch only. (Options are true, false). Default is false
-		- `crossOriginEagerness`: Specify the eagerness of Cross Origin links. If crossOrigin = false, this variable is not to be considered. (Options are immediate, eager, moderate, conservative). Default : conservative
-		- `sameOriginEagerness` : Specify the eagerness of Same Origin links. Speculation is hardcoded to prerender.
-	-  `[params.socialLinks]` Refer [README](https://github.com/1bl4z3r/hermit-V2#social-icons)
-		- `name` : Name of the social page.
-		- `url` : URL of your account.
-	- `[menu]` : Display menu items in Homepage as well as in menubar. To make more menu items, use [[menu.main]]
+| Word | Meaning |
+|---|---|
+| **Hugo** | The program that turns your text files into a website |
+| **Theme** | The design of the site. Hermit - V2 is a theme |
+| **`hugo.toml`** | The settings file of your whole site. It is in the main folder of your site |
+| **Front matter** | The settings of one page, between two `---` lines at the top of its file |
+| **Markdown** | A simple way to format text, for example `**bold**`. See [Typography]({{< ref "typography" >}}) |
+| **Shortcode** | A short command in your text that inserts something special, such as a gallery |
+| **Partial** | A small piece of the theme's design, such as the footer. You only need these to change how the theme itself works |
+| **Build** | What Hugo does when it creates the finished website |
 
-## Configuration in page Frontmatter
-  
-  As described in Hugo docs
+## Your first site
 
-  > Front matter allows you to keep metadata attached to an instance of a content type—i.e., embedded inside a content file—and is one of the many features that gives Hugo its strength.
+### Step 1: Install the programs
 
-- `title` : Page's title
-- `slug` : A slug is the part of a URL that identifies a particular page on a website in an easy-to-read form.
-- `date` : Date of creation of the page.
-- `draft` : If you want to un-publish the page.
-- `featuredImg` : To have a unique image for the page. Shown as background image. Can be toggled to fullscreen with special button in menu.
-- `ImgCopyright` : Optional. Use this to provide copyright text or attribution for the image specified in `featuredImg`. If provided, this text will be displayed with the featured image, typically at the bottom, allowing you to credit the image source or creator.
-- `description` : Description for the Page.
-- `tags` : Allows to define tags.
-- `categories` : Allows to define categories.
-- `author` : Allows to specify page author.
-- `authorLink` : Allows to supply separate author bio.
-- `scrolltotop` : Toggles scroll to top button for that particular page.
-- `mathjax` : Enable Per-Page LaTeX support.
-- `toc` : Enables Table of Contents, in windows at least 1300 pixels wide.
-- `custom_css` : Allows to supply custom CSS by placing the css files in `/assets/custom_css/`, eg. `custom_css: ["custom_css/contact.css"]`. CSS will be invoked for that page only.
-- `custom_js` : Allows to supply custom JS by placing the js files in `/assets/custom_js/`, eg. `custom_js: ["custom_js/contact.js"]`. JS will be invoked for that page only.
-- `ShowLastmod` : This enables Last modification date of the given Page.
-- `Lastmod` : REQUIRED (If `ShowLastmod=true`). Enter Last modified date of the Page.
-- `comments` : Set to **true** to show comments on a page outside `posts`. Posts always show them, if Disqus is configured.
-- `series` : Name of the series the post belongs to. Posts with the same name link to each other. See [Post Series]({{< ref "post-series" >}})
-- `seriesPart` : Position of the post in its series. Posts without it come last, ordered by date.
-- `search` : Set to **false** to leave the page out of the search results. Pages with `noIndex` are left out too.
-- `readingProgress` : Set to **false** to hide the reading progress bar on that page.
-- `pin` : Specify if the post should be shown as pinned
-- `print` : Pages which has `print: true` will have additional css from print styling. The CSS file should be created by user in `/assets/custom_css/print.scss`. [Guide to printer-friendly pages](https://www.sitepoint.com/css-printer-friendly-pages)
-- `robots` : Set to **false** to add page Disallow entry in robots.txt. Check [robots.txt](https://1bl4z3r.github.io/hermit-V2/robots.txt)
-- `noIndex` : When set to true, the page has ___noindex, nofollow, noarchive___ (unless specified by `denyRobots` added to robots meta tag. Else, robots tag will have ___index, follow___ (unless specified by `allowRobots`)
-- `keywords` : Specify keywords for your article. It will be used to populate[ Structured Data Site names schema](https://developers.google.com/search/docs/appearance/site-names)
-- `readTime` : Toggle Reading time for articles. *Note: This setting was moved from `hugo.toml` to page frontmatter to allow you to individually configure if the read time is shown on a page-by-page basis.*
+You need **Hugo** 0.170.0 or later, **Dart Sass** and **Git**. The [requirements in the README](https://github.com/1bl4z3r/hermit-V2#requirements) explain how to get them.
 
-### Last Modified Date
+You may read elsewhere that you need "Hugo Extended". That version no longer exists. Download the normal one.
 
-If `ShowLastmod:true` :
-- If `enableGitInfo = true`, then Git Hash will be shown in `[...]` after Date.
-- If `enableGitInfo = false`, then:
-	- If `Lastmod` is not provided or `Lastmod` has same value as `Date`, error will be thrown.
-	- If `Lastmod` is provided or `Lastmod` is different from `Date`, value of `Lastmod` will be displayed in `[...]` after Date.
+To check that they work, open a terminal (on Windows: PowerShell) and run:
 
-If `ShowLastmod` is not provided. User response defaults to false. It is equivalent to providing `ShowLastmod:false`.
+```sh
+hugo env
+```
 
-### Enable ScrolltoTop button
+The answer should show the version of Hugo, and a line with `dart-sass`.
 
-To enable scroll to top, **you must enable `scrollToTop` in hugo.toml and `scrolltotop` in Page Frontmatter**. This is to prevent scroll to top button from showing if the page has very less content. If you feel that for the content, you need scroll to top button, follow below steps:
-  1. Open hugo.toml and set `scrollToTop = true`
-  2. Open the Markdown content file and set `scrolltotop : true` in Page Frontmatter
+### Step 2: Create the site
 
-### Support for Guest Authors
+Run these commands one at a time. Replace `myblog` with the name of your folder.
 
-If blog has more than one author or if you want to invite Guest Authors, here's how to do.
+```sh
+hugo new site myblog
+cd myblog
+git init
+git submodule add -b main https://github.com/1bl4z3r/hermit-V2 themes/hermit-v2
+```
 
-- If author is not Site Author:
-  1. Update `author` to the Author's name in Page Frontmatter.
-  2. Create a markdown file in `/content` directory. (eg. `author-1.md`)
-  3. Add the markdown file to Page Frontmatter as `authorLink` (eg. `authorLink = author-1`)
-- If `authorLink` is not provided, but `author` is provided. Link will be referenced to Site author's page as defined in `author.about` in hugo.toml
-- If Neither `author` nor `authorLink` is provided. Author will be referenced to Site author (as defined in `author.name`) and the link will referenced to Site author's page as defined in `author.about` in hugo.toml
+You now have a folder with these parts:
+
+| Folder or file | What goes in it |
+|---|---|
+| `hugo.toml` | The settings of your site |
+| `content/` | Your pages. Blog posts go in `content/posts/` |
+| `assets/images/` | Your pictures. Create this folder yourself |
+| `static/` | Files that should be published without changes, such as a PDF |
+| `themes/hermit-v2/` | The theme. Don't change files here, or updates become difficult |
+
+### Step 3: Fill in your settings
+
+Open `hugo.toml` in a text editor, replace everything in it with this, and change the texts between quotes:
+
+```toml {file="hugo.toml"}
+baseURL = "https://example.com/"
+title = "My Blog"
+locale = "en-US"
+theme = "hermit-v2"
+enableRobotsTXT = true
+
+[params]
+  description = "Stories about cooking and travel"
+  homeSubtitle = "Hello, I'm Alex."
+  scrollToTop = true
+
+[params.author]
+  name = "Alex"
+
+[[menu.main]]
+  name = "Posts"
+  url = "posts/"
+  weight = 10
+```
+
+### Step 4: Write a post
+
+```sh
+hugo new posts/my-first-post.md
+```
+
+Open `content/posts/my-first-post.md`. The front matter is at the top. Write your text below the second `---`.
+
+New posts are **drafts**, which are not published. When the post is ready, change `draft: true` to `draft: false`.
+
+### Step 5: Look at the result
+
+```sh
+hugo server -D
+```
+
+Open `http://localhost:1313` in your browser. The page updates each time you save a file. `-D` also shows your drafts. Press `Ctrl+C` in the terminal to stop.
+
+### Step 6: Publish
+
+```sh
+hugo --minify
+```
+
+The finished website is now in the `public` folder. Upload the contents of that folder to your web host, or let a service do it for you: Hugo has [guides for GitHub Pages, Netlify and others](https://gohugo.io/host-and-deploy/).
+
+## How to write settings
+
+`hugo.toml` uses a format called TOML. Four rules are enough:
+
+1. Text goes between quotes: `title = "My Blog"`.
+2. On and off are `true` and `false`, without quotes: `scrollToTop = true`.
+3. A list goes between square brackets: `listLayout = ["description", "tags"]`.
+4. A line such as `[params]` starts a group. Every setting below it belongs to that group, until the next group starts.
+
+> [!WARNING] Use each group only once
+> If your file already has `[params]`, add new settings to it instead of writing `[params]` again. Settings without a group, such as `title`, must be at the very top, above the first group.
+
+A line that starts with `#` is a note to yourself. Hugo ignores it.
+
+In this guide, `[params.search] enable` means: the setting `enable` in the group `[params.search]`.
+
+```toml {file="hugo.toml"}
+[params.search]
+  enable = true
+```
+
+## Site settings
+
+These go at the very top of `hugo.toml`, above the first group.
+
+| Setting | What it does | Example |
+|---|---|---|
+| `baseURL` | The address of your site, ending with `/`. If it is wrong, links and styles break after publishing | `"https://example.com/"` |
+| `title` | The name of your site | `"My Blog"` |
+| `theme` | The folder name of the theme in `themes` | `"hermit-v2"` |
+| `locale` | The language and region you write in. Browsers, search engines and the RSS feed use it | `"en-US"` |
+| `copyright` | The copyright notice in your RSS feed. For the text at the bottom of the page, use `footerCopyright` | `"© Alex"` |
+| `enableRobotsTXT` | Creates a `robots.txt` file, which tells search engines what they may visit. Off by default | `true` |
+| `enableEmoji` | Turns codes such as `:joy:` into emoji | `true` |
+| `hasCJKLanguage` | Turn on if you write in Chinese, Japanese or Korean, so words are counted correctly | `true` |
+| `enableGitInfo` | Takes the "last updated" date of each page from Git. Only works if your site is in a Git repository | `true` |
+
+## Home page and menu
+
+| Setting in `[params]` | What it does |
+|---|---|
+| `homeSubtitle` | The text below the title. Use `\n` for a new line |
+| `homeSubtitlePrinter` | `true` shows that text letter by letter. See [Homepage typewriter]({{< ref "page-transitions#homepage-typewriter" >}}) |
+| `bgImg` | A background picture for the home page, such as `"images/photo.jpg"` for `assets/images/photo.jpg`. Hugo makes smaller versions for phones. A full address also works |
+
+**Menu.** Each item is a block of its own. Items with a lower `weight` come first. The `url` is the folder or file name in `content`, without `.md`.
+
+```toml {file="hugo.toml"}
+[[menu.main]]
+  name = "Posts"
+  url = "posts/"
+  weight = 10
+
+[[menu.main]]
+  name = "About"
+  url = "about/"
+  weight = 20
+```
+
+To put an item in a submenu, give the main item an `identifier`, and use that name as the `parent` of the other:
+
+```toml {file="hugo.toml"}
+[[menu.main]]
+  identifier = "featured"
+  name = "Featured"
+  url = "posts/"
+  weight = 30
+
+[[menu.main]]
+  parent = "featured"
+  name = "My best post"
+  url = "posts/my-best-post/"
+```
+
+**Links to your profiles.** Add one block for each. The [list of names](https://github.com/1bl4z3r/hermit-V2#social-icons) shows which icons there are.
+
+```toml {file="hugo.toml"}
+[[params.socialLinks]]
+  name = "github"
+  url = "https://github.com/yourname"
+```
+
+*Made by: [`home.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/home.html), [`menu.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/menu.html), [`social-icons.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/social-icons.html)*
+
+## Author
+
+| Setting in `[params.author]` | What it does |
+|---|---|
+| `name` | Your name, shown on every post |
+| `about` | The page about you. For `content/about.md`, write `"about"`. The page must exist, otherwise the build fails |
+| `email` | Optional. Added to the RSS feed, where anyone can read it |
+
+If other people write on your site too, see [Guest authors](#guest-authors).
+
+## Colours and look
+
+| Setting in `[params]` | What it does | If you leave it out |
+|---|---|---|
+| `accentColor` | The colour of links and highlights | Green |
+| `themeColor` | The colour of the browser's own bar on phones | `"#494f5c"` |
+| `justifyContent` | `true` makes both edges of the text straight, like in a newspaper | Off |
+| `usesAnimation` | `false` turns off animations. See [Animations and Page Transitions]({{< ref "page-transitions" >}}) | On |
+| `footerCopyright` | Text at the bottom of each page. May contain HTML | Nothing |
+| `footerHideThemeName` | `true` removes "Made with Hugo & Hermit-V2" from the bottom | Off |
+| `brainMade` | Shows the [BrainMade](https://brainmade.org/) badge on `"posts"`, other pages (`"single"`) or both: `["single", "posts"]` | No badge |
+| `legacyLayout` | `true` moves the post details below the text | Off |
+
+Write colours as a code such as `"#018472"`. Search the web for "colour picker" to find the code of a colour.
+
+**Site icon.** The small picture in the browser tab. Put a square picture called `favicon.svg` in `assets/identity`. [Site Identity & Favicons](https://github.com/1bl4z3r/hermit-V2#site-identity--favicons) lists the other sizes, for phones and older browsers.
+
+**More colours, fonts and sizes.** See [Change colours, fonts and sizes](#change-colours-fonts-and-sizes).
+
+## Lists of posts
+
+See [Post Lists]({{< ref "post-lists" >}}) for examples of all of these.
+
+| Setting | What it does |
+|---|---|
+| `[params] listLayout` | What each post shows in lists: `"description"`, `"tags"` and `"categories"`. Add `"legacy"` to group the list of tags by year |
+| `[params] paginate` | Long lists of posts are split into pages. `false` turns this off, `true` also splits the overview of all tags. See [Pagination]({{< ref "post-lists#pagination" >}}) |
+| `[pagination] pagerSize` | The number of posts on each page. Hugo uses 10 if you leave it out |
+| `[params] pinned` | The title above pinned posts, such as `"Pinned Posts"`. See [Pinned posts]({{< ref "post-lists#pinned-posts" >}}) |
+| `[params] pinnedSVGname` | The icon in front of pinned posts: the name of a file in `assets/icons` |
+| `[params] tagSymbol` | The symbol in front of tags. Normally `#` |
+| `[params] categorySymbol` | The symbol in front of categories. Normally `⊲` |
+| `[taxonomies]` | Turns on tags and categories. See [Enable categories]({{< ref "post-lists#enable-categories" >}}) |
+
+*Made by: [`list.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/list.html), [`taxonomy.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/taxonomy.html), [`pagination.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/pagination.html)*
+
+## Reading a post
+
+| Setting | What it does | Read more |
+|---|---|---|
+| `[params] readingProgress` | A bar at the top that fills while you scroll | [Progress bar]({{< ref "reading-features#progress-bar" >}}) |
+| `[params] scrollToTop` | A button back to the top. Also needs `scrolltotop: true` in the post | [The New Scroll]({{< ref "the-new-scroll" >}}) |
+| `[params] shareSocial` | A menu to share the page | |
+| `[params.pages] relatedPosts` | Links to similar posts below the text | [Related posts]({{< ref "reading-features#related-posts" >}}) |
+| `[params.pages] readTimeSeparator` | The text between the word count and the reading time | [Reading time]({{< ref "reading-features#reading-time" >}}) |
+| `[params.pages] lastUpdatedOn` | The text in front of the "last updated" date | [Last modified date](#last-modified-date) |
+| `[params.pages] LastmodOpen`, `LastmodClose` | The symbols around that date. Normally `[` and `]` | |
+| `[params] gitUrl` | The start of the address of a change in your repository, such as `"https://github.com/you/site/commit/"`. Needs `enableGitInfo` | |
+
+## Search
+
+| Setting in `[params.search]` | What it does |
+|---|---|
+| `enable` | `true` adds a search button. Readers can also press `/` or `Ctrl+K` |
+| `contentLength` | How many characters of each post can be searched. `5000` if you leave it out, which is about 800 words. `0` means all |
+
+Read more in [Site Search]({{< ref "search" >}}).
+
+*Made by: [`search.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/search.html), [`search-index.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/search-index.html)*
+
+## Pictures
+
+Put your pictures in `assets/images`. Hugo then makes smaller copies of them in the WebP format, so phones download less. You can also keep a picture next to its post: make a folder for the post, name the text `index.md`, and put the picture beside it.
+
+There are three ways to show a picture:
+
+| You want | Write | Read more |
+|---|---|---|
+| Just a picture | `![A red bicycle](images/bicycle.jpg)` | [Markdown images]({{< ref "the-figure-shortcode#markdown-images" >}}) |
+| A caption, a size, or text beside it | The `figure` shortcode | [The "figure" Shortcode]({{< ref "the-figure-shortcode" >}}) |
+| Several pictures together | The `gallery` shortcode | [Image Gallery Shortcode]({{< ref "image-gallery-shortcode" >}}) |
+
+The text between `[` and `]` describes the picture. Screen readers read it aloud and search engines use it, so always fill it in.
+
+| Setting in `[params.figure]` | What it does |
+|---|---|
+| `placeholder` | What is shown while a picture loads: `"blur"` (default), `"color"` or `"none"` |
+| `zoom` | `true` opens every figure in full size when selected. Needs galleries to be on |
+| `widths` | The sizes Hugo makes of each picture, in pixels. Normally `[480, 768, 1200, 1600]` |
+
+| Setting in `[params.gallery]` | What it does |
+|---|---|
+| `enable` | `true` turns galleries on |
+| `layout` | `"grid"` (default), `"justified"`, `"carousel"` or `"masonry"` |
+| `thumbnail` | The size of the small pictures. Normally `"300"` |
+| `captions` | When captions show: `"hover"` (default), `"always"` or `"none"` |
+| `lightboxSize` | The longest side of the full-size picture. Normally `2048` |
+| `download`, `share` | `false` removes that button from the full-size view |
+
+Two settings of Hugo itself control the quality of all pictures:
+
+| Setting | What it does |
+|---|---|
+| `[imaging] resampleFilter` | `"lanczos"` gives sharper pictures than Hugo's default, `"box"`, but takes longer to build |
+| `[imaging.webp] method` | A number from `0` to `6`. Higher compresses better and takes longer. Normally `2` |
+
+*Made by: [`figure.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/figure.html), [`gallery.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_shortcodes/gallery.html), [`render-image.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_markup/render-image.html)*
+
+## Notes, code and formulas
+
+| You want | How | Read more |
+|---|---|---|
+| A note or warning | `> [!NOTE]`, or the `admonition` shortcode | [Notes in plain Markdown]({{< ref "admonition-shortcode#notes-in-plain-markdown" >}}) |
+| Code with a file name, or in tabs | `{file="name"}`, or the `tabs` shortcode | [Code Blocks and Tabs]({{< ref "code-blocks" >}}) |
+| A formula | LaTeX between `$$` signs | [MathJax Support Demo]({{< ref "mathjax-support" >}}) |
+| A diagram | A code block with the language `mermaid` | [Typography]({{< ref "typography" >}}) |
+
+| Setting | What it does |
+|---|---|
+| `[params] code_copy_button` | `false` removes the copy button from code. On by default |
+| `[params] codeLanguage` | `true` shows the language above code |
+| `[params] global_mathjax` | `true` allows formulas on every page, instead of only pages with `mathjax: true` |
+| `[params] mathjaxLib` | The theme uses a fixed version of MathJax. Only needed to draw formulas in the browser with MathJax, instead of while building |
+| `[params] mermaidLib` | The theme uses a fixed version of Mermaid. Only needed for another version or place |
+| `[markup.highlight] codeFences` | `true` colours code |
+| `[markup.highlight] noClasses` | Keep this `false`, so that code uses the colours of the theme |
+| `[markup.goldmark.renderer] unsafe` | `true` allows HTML in your Markdown. Only turn it on if you trust everyone who writes on your site |
+
+`mathjaxLib` and `mermaidLib` accept a full address, a file in `static` (`"/js/library.js"`, starting with `/`) or a file in `assets` (`"js/library.js"`).
+
+*Made by: [`admonition.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_shortcodes/admonition.html), [`render-blockquote.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_markup/render-blockquote.html), [`render-codeblock.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_markup/render-codeblock.html), [`render-passthrough.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_markup/render-passthrough.html)*
+
+## Search engines and sharing
+
+Most of this works without any setting. For every page, the theme creates a title with the name of your site (`My post | My site`), a description, a preview for social media, a sitemap entry, links to translations, and structured data that explains to search engines what the page is.
+
+What you can do to help:
+
+1. Write a `description` for every post. One or two sentences are enough.
+2. Add a picture to `images`. It is shown when someone shares the post. See [Image for social media]({{< ref "post-with-featured-image#image-for-social-media" >}}).
+3. Describe your pictures, as explained in [Pictures](#pictures).
+4. After publishing, add your site to [Google Search Console](https://search.google.com/search-console). Your sitemap is at `sitemap.xml`.
+
+| Setting in `[params]` | What it does |
+|---|---|
+| `description` | Describes your site. Used for pages without a description of their own |
+| `images` | The picture for shared pages that have none: `["images/share.jpg"]`. It is also the background of the home page if there is no `bgImg` |
+| `siteNoIndex` | `true` asks search engines to ignore the **whole** site. Useful while you are still building it |
+| `noIndexPages` | The **titles** of pages to keep out of search engines. Useful for pages that Hugo creates, such as `["Tags"]` |
+| `allowRobots` | For experts: the instruction for normal pages. Normally `"index, follow, max-image-preview:large"` |
+| `denyRobots` | For experts: the instruction for hidden pages. Normally `"noindex, nofollow, noarchive"` |
+| `humansTxt` | `true` creates a [humans.txt](https://humanstxt.org/) file about who made the site |
+| `[params.schema] publisherType` | Who publishes the site: `"Organization"` (default) or `"Person"` |
+| `[params.social] twitter` | Your name on X, added to previews there |
+
+To hide a single page, set `noIndex: true` in its front matter. The page also disappears from the sitemap and from the search of your site. Check the result with `hugo --minify`: a hidden page contains the word `noindex`.
+
+> [!NOTE]
+> Hiding a page does not protect it. Anyone with the address can still open it.
+
+*Made by: [`site-meta.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/site-meta.html) (description, translations), [`webschema.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/webschema.html) (structured data), [`structure-extra.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/structure-extra.html) (social media), [`sitemap.xml`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/sitemap.xml), [`robots.txt`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/robots.txt)*
+
+## Comments, statistics and RSS
+
+| Setting | What it does |
+|---|---|
+| `[services.disqus] shortname` | Shows [Disqus](https://disqus.com/) comments below posts |
+| `[services.googleAnalytics] id` | Counts visitors with Google Analytics. The code starts with `G-` |
+| `[services.rss] limit` | How many posts the RSS feed contains |
+| `[params] googleTagManager` | Your [Google Tag Manager](https://tagmanager.google.com/) code, such as `"GTM-XXXXXXXX"` |
+
+Disqus and Google load files from other companies, which slows pages down. In many countries you must also ask visitors for permission first.
+
+*Made by: [`comments.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/comments.html), [`analytics.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/analytics.html), [`rss.xml`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/rss.xml)*
+
+## Dates
+
+To change how dates look, write the date **January 2, 2006** and the time **15:04** the way you want to see them. Hugo copies the pattern. It must be exactly that date.
+
+| You write | You get |
+|---|---|
+| `"Jan 2, 2006"` | Oct 22, 2023 |
+| `"2 January 2006"` | 22 October 2023 |
+| `"02/01/2006"` | 22/10/2023 |
+
+| Setting in `[params.dateform]` | Where it is used | If you leave it out |
+|---|---|---|
+| `LongDate` | Above the title of a post | `"Jan 2, 2006"` |
+| `ShortDate` | Lists of posts | `"Jan 2"` |
+| `NumDateLong` | The details of a post | `"2006-01-02 15:04 -0700"` |
+| `NumDateShort` | The date of a Git change | `"2006-01-02"` |
+| `CopyrightDate` | The bottom of the page | `"2006"` |
+
+## Several languages
+
+Skip this if your site has one language. Otherwise, add a block for each language:
+
+```toml {file="hugo.toml"}
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = true
+
+[languages]
+  [languages.en]
+    title = "My Blog"
+    locale = "en-US"
+    label = "English"
+    weight = 1
+  [languages.fr]
+    title = "Mon blog"
+    locale = "fr"
+    label = "Français"
+    weight = 2
+    [languages.fr.params]
+      homeSubtitle = "Bonjour !"
+```
+
+| Setting | What it does |
+|---|---|
+| `defaultContentLanguage` | The main language |
+| `defaultContentLanguageInSubdir` | `true` puts the main language in a folder too, such as `/en/` |
+| `locale` | The language and region for browsers and search engines |
+| `label` | The name of the language |
+| `direction` | `"rtl"` for languages written from right to left |
+| `weight` | The order of the languages |
+
+To translate a post, add the language to the file name: `my-post.md` and `my-post.fr.md`. Search engines are told that the two belong together.
+
+Words such as "Older" and "Newer" come from the [`i18n` files](https://github.com/1bl4z3r/hermit-V2/tree/staging/i18n). They are not part of the theme you install, so copy the ones you need to the `i18n` folder of your site. Without them, these words are in English.
+
+## Loading pages in advance
+
+The browser can load a page before the visitor opens it, so that it appears at once. To turn it on:
+
+```toml {file="hugo.toml"}
+[params.speculation]
+  enableSpeculation = true
+```
+
+That is enough. Pages are then only downloaded, and only when the visitor points at their link, which uses little data. To change this for a part of the site, use the settings below.
+
+[Speculation Rules API]({{< ref "speculation-rules-api" >}}) explains each part. There are two kinds of values:
+
+- **What to load:** `"prefetch"`, the default, only downloads the page, `"prerender"` also prepares it in the background, and `"false"` turns it off.
+- **When to load it** (the names with `Eagerness`): `"immediate"`, `"eager"`, `"moderate"` (when pointing at the link, the default) or `"conservative"` (when pressing it).
+
+| Setting in `[params.speculation]` | Applies to |
+|---|---|
+| `headerLinks`, `headerEagerness` | The menu |
+| `articles`, `articleEagerness` | The newest posts |
+| `articleCount` | How many of the newest posts |
+| `articleCAEagerness` | All other posts |
+| `articleFolder` | The folder with your posts. Normally `"posts"` |
+| `pinnedArticle`, `pinnedArticleEagerness` | Pinned posts |
+| `taxonomies`, `taxonomyEagerness` | The newest items on tag and category pages |
+| `taxonomyCount` | How many of those |
+| `taxonomyCAEagerness` | All other links on those pages |
+| `sameOrigin`, `sameOriginEagerness` | Links to your own pages inside a post |
+| `crossOrigin`, `crossOriginEagerness` | Links to other websites. `crossOrigin` is `true` or `false`, and off by default |
+
+Loading more in advance makes your site feel faster, but uses more of your visitors' data.
+
+*Made by: [`speculation-rules.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/speculation-rules.html)*
+
+## Settings of one page
+
+These go in the front matter, at the top of the page's file. Front matter uses a colon instead of an equals sign:
+
+```yaml {file="content/posts/my-first-post.md"}
+---
+title: "My first post"
+date: 2027-01-02
+draft: false
+description: "Why I started this blog."
+tags:
+  - personal
+images:
+  - images/desk.jpg
+toc: true
+---
+
+Your text starts here.
+```
+
+Only `title` and `date` are really needed.
+
+### Basics
+
+| Setting | What it does |
+|---|---|
+| `title` | The title of the page |
+| `date` | The date of the page. Hugo does not publish pages with a date in the future |
+| `draft` | `true` keeps the page out of the published site |
+| `description` | A short summary for lists, search engines and shared links |
+| `slug` | The last part of the address. `slug: "hello"` gives `/posts/hello/` |
+| `tags`, `categories` | Groups the page belongs to |
+| `author`, `authorLink` | Who wrote it. See [Guest authors](#guest-authors) |
+| `ShowLastmod`, `Lastmod` | Shows when the page was updated. See [Last modified date](#last-modified-date) |
+
+### Pictures of the page
+
+| Setting | What it does |
+|---|---|
+| `featuredImg` | A picture behind the text. See [Post With Featured Image]({{< ref "post-with-featured-image" >}}) |
+| `ImgCopyright` | The credit for that picture |
+| `images` | The pictures for shared links |
+
+### Features
+
+| Setting | What it does |
+|---|---|
+| `toc` | `true` adds a [table of contents]({{< ref "reading-features#table-of-contents" >}}), in windows at least 1300 pixels wide |
+| `readTime` | `true` shows the [reading time]({{< ref "reading-features#reading-time" >}}) |
+| `readingProgress` | `false` hides the progress bar on this page |
+| `scrolltotop` | `true` shows the [scroll to top button]({{< ref "the-new-scroll" >}}). Also needs `scrollToTop` in `hugo.toml` |
+| `pin` | `true` keeps the post at the top of the list. See [Pinned posts]({{< ref "post-lists#pinned-posts" >}}) |
+| `series`, `seriesPart` | Connects posts that belong together. See [Post Series]({{< ref "post-series" >}}) |
+| `mathjax` | `true` allows [formulas]({{< ref "mathjax-support" >}}) on this page |
+| `comments` | `true` shows comments on a page outside `posts`. Posts always show them if Disqus is on |
+
+### Being found
+
+| Setting | What it does |
+|---|---|
+| `noIndex` | `true` keeps the page out of search engines, the sitemap and your own search |
+| `search` | `false` only keeps it out of your own [search]({{< ref "search" >}}) |
+| `robots` | `false` tells search engines not to visit the page, in `robots.txt`, and removes it from the sitemap. To remove a page from their results, use `noIndex` instead and leave this out: they have to visit the page to see it |
+| `keywords` | Words for the structured data. Your tags are used if you leave it out |
+
+### For people who know CSS or JavaScript
+
+| Setting | What it does |
+|---|---|
+| `custom_css` | Styles for this page only, from `assets/custom_css`: `["custom_css/contact.css"]` |
+| `custom_js` | Scripts for this page only, from `assets/custom_js`: `["custom_js/contact.js"]` |
+| `print` | `true` adds `assets/custom_css/print.scss` when the page is printed. You create that file yourself |
+
+## Last modified date
+
+To show when a post was updated, add both of these to its front matter:
+
+```yaml
+---
+date: 2026-05-01
+ShowLastmod: true
+Lastmod: 2027-01-02
+---
+```
+
+`Lastmod` must be different from `date`, otherwise the build stops with an error.
+
+If your site is in a Git repository, you can set `enableGitInfo = true` and `gitUrl` in `hugo.toml` instead. The theme then shows a link to the last change.
+
+## Guest authors
+
+1. Create a page about the author, such as `content/maria.md`.
+2. Add the author to the front matter of the post:
+
+```yaml
+---
+author: "Maria"
+authorLink: "maria"
+---
+```
+
+Without `authorLink`, the name links to the page in `[params.author] about`. Without `author`, the post shows your own name.
+
+## When something goes wrong
+
+| Problem | Solution |
+|---|---|
+| `hugo env` shows `extended` | Your Hugo is too old. [Install the newest version](https://gohugo.io/installation/) |
+| `Dart Sass not found` | Install Dart Sass, see [step 1](#step-1-install-the-programs). Then close the terminal and open a new one |
+| The post doesn't show | Check that `draft` is `false` and the `date` is not in the future |
+| The site has no colours or layout after publishing | `baseURL` must be the exact address of your site, including `https://` and the last `/` |
+| `This site has no icon yet` | This is only a reminder. Add a [site icon](#colours-and-look) |
+| `Undefined variable` | You have an old copy of a theme file in `assets/scss`. See [If you have a copy of a theme file](#if-you-have-a-copy-of-a-theme-file) |
+| `This variable was not declared with !default` | A name in `_settings.scss` is spelled wrong, or belongs in another of the three groups |
+| `Icon ... was left out` | An SVG file in `assets/icons` has a mistake in it. Export it again from the program it was made with |
+| A setting does nothing | Check that it is in the right group, and that upper and lower case are the same as in this guide |
+| `REF_NOT_FOUND`, or a page that could not be found | A link or `authorLink` points to a page that doesn't exist |
+| An image `could not be found` | The path starts inside `assets`. For `assets/images/a.jpg`, write `images/a.jpg` |
+
+Still stuck? [Open an issue](https://github.com/1bl4z3r/hermit-V2/issues) and include the message you see and the answer of `hugo version`.
+
+## Change colours, fonts and sizes
+
+For one accent colour, `accentColor` in `hugo.toml` is enough. To change more, create one file in your site. You don't copy or edit anything of the theme.
+
+1. In the folder of your site, create the folders `assets` and `scss`, if they don't exist.
+2. In `assets/scss`, create a file called `_settings.scss`. The name must be exact, with the `_`.
+3. Put this in it:
+
+```scss {file="assets/scss/_settings.scss"}
+@forward "colors" with (
+  $text: #ffffff,
+  $html-background: #1b1d23
+);
+@forward "fonts";
+@forward "variables";
+```
+
+This example makes the text white and the background almost black. Save the file, and the site changes at once if `hugo server` is running.
+
+### How to write it
+
+- The three lines with `@forward` must all be there, in this order.
+- The changes for a file go between `with (` and `);`. Each is a name, a colon and a value.
+- Put a comma after each change, except the last one.
+- Without changes, a line is only `@forward "fonts";`.
+
+Changes to all three look like this:
+
+```scss {file="assets/scss/_settings.scss"}
+@forward "colors" with (
+  $text: #ffffff
+);
+@forward "fonts" with (
+  $fonts: (Georgia, serif)
+);
+@forward "variables" with (
+  $html-line-height: 1.8,
+  $search-width: 800px
+);
+```
+
+A font name list contains commas, so it needs its own brackets.
+
+### Which names you can use
+
+| File | Contains | Examples |
+|---|---|---|
+| [`colors`](https://github.com/1bl4z3r/hermit-V2/blob/staging/assets/scss/_colors.scss) | All colours | `$text`, `$html-background`, `$site-header-background`, `$code-background` |
+| [`fonts`](https://github.com/1bl4z3r/hermit-V2/blob/staging/assets/scss/_fonts.scss) | The fonts of text and code | `$fonts`, `$code-fonts` |
+| [`variables`](https://github.com/1bl4z3r/hermit-V2/blob/staging/assets/scss/_variables.scss) | Sizes, spacing and speed | `$html-line-height`, `$page-transition-distance` |
+
+Open a file to see all names and their normal values. Many colours are based on others: a new `$arsenic` changes the menu bar, the mobile menu and the search window together. You only list what you change, so you keep getting improvements when you update the theme.
+
+### Your own styles
+
+If you know CSS, put your own rules in `assets/scss/_userstyles.scss`. They win over the rules of the theme. To use the colours of the theme in them, start the file with `@use "settings" as *;`:
+
+```scss {file="assets/scss/_userstyles.scss"}
+@use "settings" as *;
+
+.content h2 {
+  border-bottom: 1px solid $accent;
+}
+```
+
+### If you have a copy of a theme file
+
+Before Hermit - V2 used Sass modules, you copied `_colors.scss` or `_variables.scss` and edited the copy. Old copies stop the build with `Undefined variable`. Move the lines you changed to `_settings.scss`, as above, and delete the copies.
+
+## Changing how the theme works
+
+You can replace any part of the theme without editing the theme itself. Copy a file from `themes/hermit-v2/layouts` to the same place in the `layouts` folder of your site, and edit the copy. Hugo uses your copy, and your changes survive updates.
+
+| To change | Copy |
+|---|---|
+| The comment system | [`_partials/comments.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/comments.html) |
+| The sharing menu | [`_partials/social-share.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/social-share.html) |
+| The bottom of the page | [`_partials/footer.html`](https://github.com/1bl4z3r/hermit-V2/blob/staging/layouts/_partials/footer.html) |
+
+**Icons.** Each icon is a file in [`assets/icons`](https://github.com/1bl4z3r/hermit-V2/blob/staging/assets/icons). To add one, put an SVG file in `assets/icons` of your site. The name of the file is the name of the icon, so `assets/icons/signal.svg` is used by a social link with `name = "signal"`. A file with the name of an existing icon replaces it. Use `currentColor` as the colour in the file, so that the icon gets the colour of the text.
+
+To add something to every page, create `layouts/_partials/extra-head.html` (for the `<head>`) or `layouts/_partials/extra-foot.html` (just before the end of the page).
+
+These articles also explain how a feature is made:
+
+- [The New Scroll]({{< ref "the-new-scroll" >}}): the icon, HTML and CSS of a button
+- [Animations and Page Transitions]({{< ref "page-transitions" >}}): the movement between pages
+- [Image Gallery Shortcode]({{< ref "image-gallery-shortcode" >}}): galleries and their colours
+- [Speculation Rules API]({{< ref "speculation-rules-api" >}}): loading pages in advance
+- [MathJax Support Demo]({{< ref "mathjax-support" >}}): formulas

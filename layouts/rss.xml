@@ -11,12 +11,12 @@
 {{- $pages = $pages | first $limit -}}
 {{- end -}}
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
 	<channel>
 		<title>{{ if eq  .Title  .Site.Title }}{{ .Site.Title }}{{ else }}{{ with .Title }}{{.}} on {{ end }}{{ .Site.Title }}{{ end }}</title>
 		<link>{{ .Permalink }}</link>
 		<description>Recent content {{ if ne  .Title  .Site.Title }}{{ with .Title }}in {{.}} {{ end }}{{ end }}on {{ .Site.Title }}</description>
-		<generator>Hugo -- {{ hugo.Version }}</generator>{{ with .Site.Language.Lang }}
+		<generator>Hugo -- {{ hugo.Version }}</generator>{{ with .Site.Language.Locale }}
 		<language>{{.}}</language>{{end}}{{ with .Site.Params.author.email }}
 		<managingEditor>{{.}}{{ with $.Site.Params.author.name }} ({{.}}){{end}}</managingEditor>{{end}}{{ with .Site.Params.author.email }}
 		<webMaster>{{.}}{{ with $.Site.Params.author.name }} ({{.}}){{end}}</webMaster>{{end}}{{ with .Site.Copyright }}
@@ -28,8 +28,8 @@
 		{{- with $.Site.Params.images }}
     	<image>
 			<title>{{ site.Title }}</title>
-    	  	<url>{{ index . 0 | absURL }}</url>
-    	  	<link>{{ index . 0 | absURL }}</link>
+    	  	<url>{{ $url := index . 0 }}{{ with resources.Get $url }}{{ .Permalink }}{{ else }}{{ $url | absURL }}{{ end }}</url>
+    	  	<link>{{ site.Home.Permalink }}</link>
     	</image>
     	{{- end }}
 		{{ range $pages }}
@@ -37,15 +37,17 @@
 			<title>{{ .Title }}</title>
 			<link>{{ .Permalink }}</link>
 			<pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
-			{{- with .Page.Params.author | default .Site.Params.author.name -}}<author>{{ . }}</author>{{- end -}}
+			{{- with .Page.Params.author | default .Site.Params.author.name -}}<dc:creator>{{ . }}</dc:creator>{{- end -}}
 			<guid>{{ .Permalink }}</guid>
-			<description>{{ .Description | default (.Summary | plainify | htmlUnescape) | transform.XMLEscape | safeHTML }}</description>
+			<description>{{ partial "description.html" . | transform.XMLEscape | safeHTML }}</description>
 			{{- $title := .Title -}}
 			{{- $images := slice -}}
 			{{- with .Params.featuredImg }}{{ $images = $images | append . }}{{ end -}}
 			{{- range .Params.images }}{{ $images = $images | append . }}{{ end -}}
 			{{- range $images | uniq }}{{ partial "rss-image.xml" (dict "path" . "title" $title) }}{{ end }}
-			<content:encoded>{{ printf "<![CDATA[%s]]>" (replace .Content "]]>" "]]]]><![CDATA[>") | safeHTML }}</content:encoded>
+			{{- /* Feed readers can't show the icons of the page */ -}}
+			{{- $content := .Content | replaceRE `<a [^>]*class="?anchor"?[^>]*>.*?</a>` "" | replaceRE `<svg[^>]*><use [^>]*></svg>` "" }}
+			<content:encoded>{{ printf "<![CDATA[%s]]>" (replace ($content) "]]>" "]]]]><![CDATA[>") | safeHTML }}</content:encoded>
 		</item>
 		{{ end }}
 	</channel>

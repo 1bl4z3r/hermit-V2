@@ -1,10 +1,14 @@
-{{- /* Returns the paginator of a list page, or false if params.paginate is off. The number of items per
+{{- /* Returns the paginator of a list page, or false if it has none.
+       params.paginate: true for all lists, false for none. Without it, lists of posts are split and the overview
+       of all tags is not. The number of items per
        page is Hugo's own pagination.pagerSize setting. Hugo keeps the first result for each page, so this
        can be called from the head as well as from the list itself. */ -}}
 {{- $pager := false -}}
-{{- if and site.Params.paginate (not .IsPage) (not .IsHome) (ne .Kind "404") -}}
+{{- $on := site.Params.paginate -}}
+{{- if eq $on nil }}{{ $on = ne .Kind "taxonomy" }}{{ end -}}
+{{- if and $on (not .IsPage) (not .IsHome) (ne .Kind "404") -}}
   {{- if ne .Kind "taxonomy" -}}
-    {{- $pager = .Paginate (partial "list-pages.html" .) -}}
+    {{- $pager = .Paginate (partialCached "list-pages.html" . .RelPermalink) -}}
   {{- else if in site.Params.listLayout "legacy" -}}
     {{- $pager = .Paginate (.Data.Pages.GroupByDate "2006") -}}
   {{- else -}}

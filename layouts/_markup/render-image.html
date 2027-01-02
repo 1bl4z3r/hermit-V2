@@ -1,0 +1,56 @@
+{{- /* Markdown images: ![description](image "title")
+       Same image sources as the figure shortcode, plus files next to the post:
+         photo.jpg         page bundle  resized, converted to WebP
+         images/photo.jpg  /assets      resized, converted to WebP
+         /images/photo.jpg /static      served as is, dimensions read at build time
+         https://…         remote       served as is
+       Every image except the first on a page waits until it is almost in view. */ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $src := .Destination -}}
+{{- $srcset := "" -}}
+{{- $sizes := "" -}}
+{{- $width := 0 -}}
+{{- $height := 0 -}}
+{{- if and $u.Path (not $u.IsAbs) (not $u.Host) -}}
+  {{- $path := strings.TrimPrefix "./" $u.Path -}}
+  {{- $static := path.Join "static" $path -}}
+  {{- with or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
+    {{- $image := . -}}
+    {{- $src = .RelPermalink -}}
+    {{- $type := .MediaType.SubType -}}
+    {{- if in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") $type -}}
+      {{- $width = .Width -}}
+      {{- $height = .Height -}}
+    {{- end -}}
+    {{- /* GIF may be animated, so it is not converted */ -}}
+    {{- if in (slice "jpeg" "png" "webp" "tiff" "bmp") $type -}}
+      {{- $max := int (math.Min $width 1920) -}}
+      {{- $widths := slice $max -}}
+      {{- range (site.Params.figure | default dict).widths | default (slice 480 768 1200 1600) -}}
+        {{- if lt (int .) $max }}{{ $widths = $widths | append (int .) }}{{ end -}}
+      {{- end -}}
+      {{- $set := slice -}}
+      {{- range sort (uniq $widths) -}}
+        {{- $set = $set | append (printf "%s %dw" ($image.Resize (printf "%dx webp" .)).RelPermalink .) -}}
+      {{- end -}}
+      {{- $srcset = delimit $set ", " -}}
+      {{- $src = ($image.Resize (printf "%dx webp" (int (math.Min $max 1200)))).RelPermalink -}}
+      {{- $sizes = cond (lt $width 720) (printf "min(%dpx, 93vw)" $width) "(min-width: 1800px) 960px, (min-width: 775px) 720px, 93vw" -}}
+    {{- end -}}
+  {{- else -}}
+    {{- if and (strings.HasPrefix $path "/") (fileExists $static) -}}
+      {{- $src = strings.TrimLeft "/" $path | relURL -}}
+      {{- if ne (lower (path.Ext $path)) ".svg" -}}
+        {{- with try (imageConfig $static) -}}
+          {{- if not .Err }}{{ $width = .Value.Width }}{{ $height = .Value.Height }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ $src | safeURL }}"
+  {{- with $srcset }} srcset="{{ . }}" sizes="{{ $sizes }}"{{ end }} alt="{{ .PlainText }}"
+  {{- with .Title }} title="{{ . }}"{{ end -}}
+  {{- if and $width $height }} width="{{ $width }}" height="{{ $height }}"{{ end -}}
+  {{- if gt .Ordinal 0 }} loading="lazy"{{ end }} decoding="async">
+{{- /* No line break after the image */ -}}

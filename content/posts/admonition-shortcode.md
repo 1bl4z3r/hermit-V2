@@ -3,7 +3,7 @@ title: "Admonition Shortcode"
 slug : "admonition-shortcode"
 date: 2023-10-20T20:06:06+05:30
 ShowLastmod : true
-Lastmod : 2026-12-27
+Lastmod : 2027-01-02
 draft: false
 featuredImg: ""
 description : 'Highlight a note, tip or warning, or hide details until the reader opens them.'
@@ -82,6 +82,34 @@ The rendered output looks like this:
 {{< admonition tip "This is a tip" >}}
 A **tip** banner
 {{< /admonition >}}
+
+## Notes in plain Markdown
+
+You can also write a note without a shortcode. Start a quote with its type in square brackets. GitHub understands this too, so the text looks right in both places.
+
+```markdown
+> [!NOTE]
+> Something worth knowing.
+
+> [!WARNING] Before you start
+> A note with its own title.
+
+> [!TIP]- Select to open
+> This one starts closed. Use `+` instead of `-` to start open.
+```
+
+> [!NOTE]
+> Something worth knowing.
+
+> [!WARNING] Before you start
+> A note with its own title.
+
+> [!TIP]- Select to open
+> This one starts closed. Use `+` instead of `-` to start open.
+
+The types are `NOTE`, `TIP`, `IMPORTANT`, `WARNING` and `CAUTION`. `IMPORTANT` looks like `info`, and `CAUTION` like `danger`. Titles, `+` and `-` don't work on GitHub.
+
+This is made in `layouts/_markup/render-blockquote.html`. The shortcode is in `layouts/_shortcodes/admonition.html`.
 
 ## Summary
 Summary is implemented in the admonition shortcode using type as `summary`.

@@ -5,7 +5,8 @@
 {{- if gt $total 1 -}}
   {{- $part := 1 -}}
   {{- range $i, $item := $list }}{{ if eq $item.page $current }}{{ $part = add $i 1 }}{{ end }}{{ end -}}
-  {{- $name := (index $list 0).name -}}
+  {{- $name := .Params.series -}}
+  {{- if reflect.IsSlice $name }}{{ $name = index $name 0 }}{{ end -}}
 <nav class="series" aria-label="{{ $name }}">
   <details{{ if le $total 8 }} open{{ end }}>
     <summary><span class="series-name">{{ $name }}</span> <span class="series-part">{{ i18n "seriesPart" (dict "part" $part "total" $total) | default (printf "Part %d of %d" $part $total) }}</span></summary>

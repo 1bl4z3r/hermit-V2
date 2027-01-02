@@ -3,6 +3,8 @@ title: "Image Gallery Shortcode"
 slug: "image-gallery-shortcode"
 date: 2026-05-11T10:00:00+05:30
 draft: false
+ShowLastmod: true
+Lastmod: 2027-01-02
 featuredImg: ""
 description: "Learn how to use the image gallery shortcode to create responsive galleries with thumbnails, captions, and a JavaScript-powered lightbox."
 tags:
@@ -105,8 +107,7 @@ Images keep their natural height, creating a staggered, Pinterest-style layout. 
 {{</* /gallery */>}}
 ```
 {{< admonition warning "Important note on Masonry" >}}
-Masonry layout doesnot have a baseline browser support. This layout was created as an experimental solution and should not be used in production.
-Using grid layout is recommended, and is set as a default when using this shortcode. 
+Browsers don't fully support masonry layouts yet, so this layout is experimental. For a site that many people visit, use grid, which is the default, or justified.
 
 Browser support can be checked from [Masonry layout - MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Grid_lanes)
 {{< /admonition >}}
@@ -157,6 +158,9 @@ Hugo's image pipeline processes these at build time:
 - A square thumbnail is generated and used in the gallery grid
 - A WebP version is created (with JPEG fallback via `<picture>`)
 - A larger WebP, up to 2048px, is loaded only when the lightbox opens. The original is used for the download button
+
+An image in the same folder as the post works too. Write only its name, such as `src="photo.jpg"`.
+
 ### 2. Static files
  
 Images stored in your `/static` directory. Prefix the path with `/`:
@@ -239,24 +243,29 @@ The gallery is built with search engines and assistive technology in mind. Here 
  
 ### SCSS Variables
  
-All colours and shadows are controlled by SCSS variables. Copy these into your theme's `assets/scss/_colors.scss` (or equivalent) and edit to match your design:
- 
-```scss
-// Gallery thumbnail cells
-$gallery-item-box-shadow:       0 2px 4px rgba(0, 0, 0, 0.1)  !default;
-$gallery-item-hover-box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !default;
-$gallery-item-caption-background: rgba(0, 0, 0, 0.7)          !default; // hover caption overlay
-$gallery-item-caption-color:    #fff                           !default;
- 
-// Lightbox
-$lightbox-overlay-background:           rgba(0, 0, 0, 0.85)   !default; // backdrop
-$lightbox-image-box-shadow:             0 5px 15px rgba(0, 0, 0, 0.3) !default;
-$lightbox-caption-color:                #fff                   !default;
-$lightbox-close-nav-color:              #fff                   !default; // close & arrow buttons
-$lightbox-close-color-hover:            #ccc                   !default;
-$lightbox-nav-background-color:         rgba(0, 0, 0, 0.3)    !default;
-$lightbox-nav-background-color-hover:   rgba(0, 0, 0, 0.6)    !default;
+All colours and shadows are controlled by SCSS variables. Create `assets/scss/_settings.scss` in your site, and keep the lines you want to change. These are the normal values:
+
+```scss {file="assets/scss/_settings.scss"}
+@forward "colors" with (
+  // Pictures in the gallery
+  $gallery-item-box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1),
+  $gallery-item-hover-box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15),
+  $gallery-item-caption-background: rgba(0, 0, 0, 0.7),
+  $gallery-item-caption-color: #fff,
+  // Lightbox
+  $lightbox-overlay-background: rgba(0, 0, 0, 0.85), // behind the image
+  $lightbox-image-box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3),
+  $lightbox-caption-color: #fff,
+  $lightbox-close-nav-color: #fff, // close and arrow buttons
+  $lightbox-close-color-hover: #ccc,
+  $lightbox-nav-background-color: rgba(0, 0, 0, 0.3),
+  $lightbox-nav-background-color-hover: rgba(0, 0, 0, 0.6)
+);
+@forward "fonts";
+@forward "variables";
 ```
+
+[Change colours, fonts and sizes]({{< ref "explaining-configs#change-colours-fonts-and-sizes" >}}) explains this file.
 
 ## Full Examples
  
@@ -270,6 +279,7 @@ $lightbox-nav-background-color-hover:   rgba(0, 0, 0, 0.6)    !default;
 {{</* /gallery */>}}
 ```
 #### 2 images
+
 {{< gallery mode="grid" id="grid-2-demo" >}}
 {{< figure src="images/10-2500x1667.jpg" title="Grid Image 1" caption="Caption for Image 1" >}}
 {{< figure src="images/11-2500x1667.jpg" title="Grid Image 2" caption="Caption for Image 2" >}}
@@ -431,10 +441,10 @@ Additionally, any `.svg` image will automatically have its box-shadow removed fo
 If your `hugo.toml` sets `layout = "grid"` but one particular gallery should be masonry, just set `mode` on that shortcode:
 
 ```toml
-# hugo.toml — site-wide default
+# hugo.toml, the default for the whole site
 [params.gallery]
   enable = true
-  thumbnail = "300"
+  layout = "grid"
 ```
 
 ```go
@@ -451,7 +461,7 @@ If your `hugo.toml` sets `layout = "grid"` but one particular gallery should be 
 
 ## Important Notes
 
-- **Path conventions matter.** A path without a leading `/` (e.g. `images/photo.jpg`) is looked up in `/assets`. A path with a leading `/` (e.g. `/images/photo.jpg`) is looked up in `/static`. Getting this wrong will cause a build warning and the image will be skipped.
+- **Path conventions matter.** A path without a leading `/` (e.g. `images/photo.jpg`) is looked up in `/assets`. A path with a leading `/` (e.g. `/images/photo.jpg`) is looked up in `/static`. If an image is not in `/assets`, the build stops with an error that names the page. If an image is not in `/static`, the page is built, but shows a broken image.
 - **Write good captions.** Alt text falls back to the caption if no explicit `alt` is set, so a descriptive caption improves both accessibility and SEO.
 - **`loading="lazy"` is the default inside a gallery.** If your first gallery image is visible immediately on page load (above the fold), add `loading="eager"` to that one figure so it does not delay rendering.
 - **JavaScript is required for the lightbox.** Without it, clicking a thumbnail opens the large image directly.

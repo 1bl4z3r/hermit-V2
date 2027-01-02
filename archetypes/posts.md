@@ -1,5 +1,5 @@
 ---
-title: "{{ .File.ContentBaseName }}"
+title: "{{ replace .File.ContentBaseName "-" " " | title }}"
 slug: "{{ .File.ContentBaseName | urlize }}"
 date: {{ .Date }}
 draft: true
@@ -8,10 +8,8 @@ featuredImg: ""
 ImgCopyright: ""
 images: []
 description: ""
-tags:
-  - untagged
-categories:
-  - uncategorized
+tags: []
+categories: []
 author: ""
 authorLink: ""
 scrolltotop: true

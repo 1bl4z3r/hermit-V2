@@ -23,7 +23,7 @@
   {{- $dateFormat   := .Site.Params.dateform.ShortDate | default "Jan 2" -}}
   {{- $usesAnim     := ne false .Site.Params.usesAnimation -}}
 
-  <main class="site-main section-inner thin{{- if $usesAnim }} animated fadeIn faster{{- end -}}">
+  <main id="main-content" tabindex="-1" class="site-main section-inner thin{{- if $usesAnim }} animated fadeIn faster{{- end -}}">
 
     {{- /* ── Page heading (taxonomy-aware) ────────────────────────────────── */ -}}
     {{- if $isTag -}}
@@ -35,7 +35,7 @@
     {{- end -}}
 
     {{- /* ── Posts of this page: all of them, or one part when pagination is on ── */ -}}
-    {{- $pages := partial "list-pages.html" . -}}
+    {{- $pages := partialCached "list-pages.html" . .RelPermalink -}}
     {{- $pager := partial "pager.html" . -}}
     {{- $isFirst := true -}}
     {{- with $pager -}}

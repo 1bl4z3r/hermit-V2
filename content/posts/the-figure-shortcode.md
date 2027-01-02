@@ -1,78 +1,76 @@
 ---
 title: 'The "figure" Shortcode'
 date: 2023-12-24T12:29:41+08:00
+Lastmod: 2027-01-02
+ShowLastmod: true
 draft: false
 featuredImg: ""
+description: "Show an image with a caption, a credit, a link or zoom, in the right size for every screen."
 tags: 
   - demo
   - image
 toc : true
+scrolltotop: true
 ---
 
-Hugo has `figure` shortcode built in, so you can easily add captions or hyperlink rel attributes to images. See the [Hugo figure shortcode documentation](https://gohugo.io/content-management/shortcodes/#figure).
+The `figure` shortcode shows an image with a caption. It accepts everything that [Hugo's own figure shortcode](https://gohugo.io/shortcodes/figure/) does, and adds more:
 
-This theme extends upon [default figure shortcode](https://github.com/gohugoio/hugo/blob/master/tpl/tplimpl/embedded/templates/_shortcodes/figure.html) to implement following features :
+- Images are resized and converted to WebP, so visitors download less.
+- A blurred preview is shown while the image loads.
+- The image can open in full size.
 
-* Follow latest standard to display WEBP image and fallback to JPG if browser cannot render WEBP.
-  * If provided with an image resource, it can convert to WEBP and JPG image
-  * Both WEBP and JPG are placed in [picture tag](https://www.w3schools.com/tags/tag_picture.asp)
-  * To use this feature, place your image in `assets` folder in root of your site
-* If `src` contains a link (starting with http/https), it will be parsed accordingly.
-* 1-to-1 feature set compatiblity if you are using figure shortcode or `![]()`.
-* If you want to add image from `static` folder, you can, __but be informed that these images cannot be converted or optimized__.
+It works without any setting in `hugo.toml`:
 
-## Supported attributes to figure shortcode (Create an Issue if you want to add more)
+```go-html-template
+{{</* figure src="images/photo.jpg" alt="A lake between mountains" caption="Our view in the morning" */>}}
+```
 
-- `src` : Source of the resource. It can be one of three
-  - Image in `assets` folder in your site root. Supported Formats : **WEBP**, **JPG** and **PNG**. **SVG** and **GIF** are shown without conversion
-  - Image in `static` folder in your site root.
-  - Image fetched from another place on the internet. Must start with **http://** or **https://**
-- `link` : Specifies the URL of the page the figure goes to. The value is added to `href`
-- `target` : Specifies where to open the linked document. To be used with `link`. The value is added to `target`. Possible values:
-| Value   | Description                                                                     |
-|---------|---------------------------------------------------------------------------------|
-| _blank  | Opens the linked document in a new window or tab                                |
-| _self   | Opens the linked document in the same frame as it was clicked (this is default) |
-| _parent | Opens the linked document in the parent frame                                   |
-| _top    | Opens the linked document in the full body of the window                        |
-- `rel` : Specifies the relationship between the current document and the linked document. The value is added to `rel`. Possible values :
-| Value      | Description                                                                                                                                             |
-|------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| alternate  | Provides a link to an alternate representation of the document (i.e. print page, translated or mirror)                                                  |
-| author     | Provides a link to the author of the document                                                                                                           |
-| bookmark   | Permanent URL used for bookmarking                                                                                                                      |
-| external   | Indicates that the referenced document is not part of the same site as the current document                                                             |
-| help       | Provides a link to a help document                                                                                                                      |
-| license    | Provides a link to licensing information for the document                                                                                               |
-| next       | Provides a link to the next document in the series                                                                                                      |
-| nofollow   | Links to an unendorsed document, like a paid link. ("nofollow" is used by Google, to specify that the Google search spider should not follow that link) |
-| noopener   | Requires that any browsing context created by following the hyperlink must not have an opener browsing context                                          |
-| noreferrer | Makes the referrer unknown. No referer header will be included when the user clicks the hyperlink                                                       |
-| prev       | The previous document in a selection                                                                                                                    |
-| search     | Links to a search tool for the document                                                                                                                 |
-| tag        | A tag (keyword) for the current document                                                                                                                |
+Leave an empty line before and after the shortcode, also between two figures. Otherwise Hugo treats them as part of a paragraph, and the HTML of the page is not valid.
 
-- `class` : This theme has 3 CSS classes made for figure elements. If a figure has no class set, the image will behave just like a normal markdown image: `![]()`.
-  * `big`: images will break the width limit of main content area.
-  * `left`: images will float to the left.
-  * `right`: images will float to the right.
-- `alt` : Provides an alternate text for an image, if the user for some reason cannot view it (because of slow connection, an error in the src attribute, or if the user uses a screen reader).
-- Attribution
-  - `attr` : Attribution text
-  - `attrlink` : Attribution link
-- `title` : Generate title for image in `figcaption`. It will be shown in bold
-- `width` : Specify width of the image
-- `height` : Specify height of the image
-- `caption` : Specify caption of the image
-- `loading` : Specifies whether a browser should load an image immediately or to defer loading of off-screen images until for example the user scrolls near them. Possible values:
-| Value | Description                                           |
-|-------|-------------------------------------------------------|
-| eager | Default. Loads an image immediately                   |
-| lazy  | Defer loading of images until some conditions are met |
+## Where to put images
 
-- `zoom` : Set to `true` to open the image in the lightbox when clicked. Needs `params.gallery.enable` in `hugo.toml`
-- `placeholder` : Shown while an image from `assets` loads. `blur` (default) is a tiny blurred preview, `color` is the main colour of the image, `none` turns it off
-- `sizes` : Overrides the `sizes` attribute. Images from `assets` are generated in several widths, so that small screens download smaller files
+| Where the image is | What to write in `src` | Resized |
+|---|---|---|
+| `assets/images/photo.jpg` | `images/photo.jpg` | Yes |
+| In the same folder as the post | `photo.jpg` | Yes |
+| `static/images/photo.jpg` | `/images/photo.jpg`, starting with `/` | No |
+| Another website | `https://example.com/photo.jpg` | No |
+
+JPEG, PNG and WebP images are resized and converted. SVG and GIF images are shown as they are.
+
+## Parameters
+
+Only `src` is required.
+
+| Parameter | What it does |
+|---|---|
+| `src` | The image, see above |
+| `alt` | Describes the image for people who can't see it. Without it, the title, the caption or the file name is used |
+| `title` | A title below the image, in bold |
+| `caption` | Text below the image. May contain Markdown |
+| `attr` | The name of the photographer or source |
+| `attrlink` | A link for that name |
+| `link` | The address to open when the image is selected |
+| `target` | `_blank` opens that link in a new tab |
+| `rel` | The relation with the linked page, such as `nofollow`. See [all values](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel) |
+| `class` | The position: `big`, `left` or `right`. See [Position](#position) |
+| `width`, `height` | The largest width and height in pixels. The proportions stay the same for images that Hugo resizes |
+| `zoom` | `true` opens the image in full size when selected. See [Zoomable figure](#zoomable-figure) |
+| `loading` | `lazy` waits until the image is almost in view. Use it for images far down the page |
+| `placeholder` | Shown while loading: `blur`, `color` or `none`. Only for JPEG and WebP images that Hugo resizes |
+| `sizes` | For experts: replaces the `sizes` attribute |
+
+## Markdown images
+
+If you don't need a caption or a special position, plain Markdown is enough:
+
+```markdown
+![A snowy mountain](images/866-1024x768.jpg)
+```
+
+![A snowy mountain](images/866-1024x768.jpg)
+
+Images in `assets`, or in the same folder as the post, are resized and converted to WebP, just like a figure. Images after the first one only load when the reader gets near them. This is made in `layouts/_markup/render-image.html`.
 
 ## Settings for all figures
 
@@ -96,68 +94,83 @@ The `placeholder` and `zoom` attributes of a single figure override these settin
 
 ## Zoomable figure
 
-```go
+Select the image to see it in full size.
+
+```go-html-template
 {{</* figure src="images/866-1024x768.jpg" caption="Click to enlarge" attr="Samuel Zeller" zoom="true" */>}}
 ```
 
 {{< figure src="images/866-1024x768.jpg" caption="Click to enlarge" attr="Samuel Zeller" zoom="true" >}}
 
-Here's some examples, please be aware that these styles only take effect when the page width is over 1300px.
+## More examples
 
-## Image located in `static folder` in site root. Prepend `/` in src attribute to inform that image is in `static` folder
-```go
-{{</* figure src="/android-chrome-192x192.png" alt="android-chrome-192x192.png" caption="Static folder image (notice slash '/' in src attribute)" */>}}
+### Image from `assets`
+
+```go-html-template
+{{</* figure src="images/928-600x400.jpg" alt="A person below a waterfall" caption="From assets/images" */>}}
 ```
 
-{{< figure src="/android-chrome-192x192.png" alt="android-chrome-192x192.png" caption="Static folder image (notice slash '/' in src attribute)" >}}
+{{< figure src="images/928-600x400.jpg" alt="A person below a waterfall" caption="From assets/images" >}}
 
-## Image located in a folder named `images` in `static folder` in site root. Prepend `/` in src attribute to inform that image is in `static` folder
-```go
-{{</* figure src="/images/397-600x400.jpg" alt="apple-touch-icon.png" title="Picsum image" attr="Picsum" attrlink="https://picsum.com" caption="This image is located in /static/images" */>}}
+### Image from `static`
+
+```go-html-template
+{{</* figure src="/images/397-600x400.jpg" alt="Example photo" title="Example photo" caption="From static/images" attr="Lorem Picsum" attrlink="https://picsum.photos/" */>}}
 ```
-{{< figure src="/images/397-600x400.jpg" alt="apple-touch-icon.png" title="Picsum image" attr="Picsum" attrlink="https://picsum.com" caption="This image is located in /static/images" >}}
 
-## Figure loaded from another site with no class specification.
-```go
-{{</* figure src="https://placehold.co/1600x800" alt="image" caption="figure-normal (without any classes)" */>}}
+{{< figure src="/images/397-600x400.jpg" alt="Example photo" title="Example photo" caption="From static/images" attr="Lorem Picsum" attrlink="https://picsum.photos/" >}}
+
+### Image from another website
+
+```go-html-template
+{{</* figure src="https://placehold.co/1600x800" alt="Grey rectangle of 1600 by 800 pixels" width="1600" height="800" caption="From placehold.co" */>}}
 ```
-{{< figure src="https://placehold.co/1600x800" alt="image" caption="figure-normal (without any classes)" >}}
 
-## Figure loaded from `assets` folder in site root.
-```go
-{{</* figure src="images/928-600x400.jpg" alt="image" caption="relative file path in assets folder" */>}}
+{{< figure src="https://placehold.co/1600x800" alt="Grey rectangle of 1600 by 800 pixels" width="1600" height="800" caption="From placehold.co" >}}
+
+> Hugo doesn't know the size of images from other websites. Add `width` and `height`, so that the text doesn't move when the image appears.
+
+## Position
+
+These classes only have an effect in windows wider than 1300 pixels. On smaller screens the image is placed between the text.
+
+### `big`: wider than the text
+
+```go-html-template
+{{</* figure src="https://placehold.co/1600x800" alt="Grey rectangle of 1600 by 800 pixels" width="1600" height="800" caption="class = big" class="big" */>}}
 ```
-{{< figure src="images/928-600x400.jpg" alt="image" caption="relative file path in assets folder" >}}
 
-## Figure using class `big`
-```go
-{{</* figure src="https://placehold.co/1600x800" alt="image" caption="using class = big" class="big" */>}}
+{{< figure src="https://placehold.co/1600x800" alt="Grey rectangle of 1600 by 800 pixels" width="1600" height="800" caption="class = big" class="big" >}}
+
+### `left`: text on the right
+
+```go-html-template
+{{</* figure src="https://placehold.co/400x280" alt="Grey rectangle of 400 by 280 pixels" width="400" height="280" caption="class = left" class="left" */>}}
 ```
-{{< figure src="https://placehold.co/1600x800" alt="image" caption="using class = big" class="big" >}}
 
-## Figure using class `left`
-```go
-{{</* figure src="https://placehold.co/400x280" alt="image" caption="using class = left" class="left" */>}}
+{{< figure src="https://placehold.co/400x280" alt="Grey rectangle of 400 by 280 pixels" width="400" height="280" caption="class = left" class="left" >}}
+
+In a libero varius, luctus ligula et, bibendum tortor. Sed sit amet dui malesuada, mattis justo id, ultricies enim. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Aliquam sollicitudin cursus feugiat. Vivamus suscipit ipsum eget lobortis sollicitudin. Fusce vehicula neque tellus. Integer eu posuere quam, id laoreet tortor. Mauris sit amet turpis urna. Donec venenatis tempor dolor, nec laoreet orci aliquet et. Sed condimentum elit eu tristique aliquam.
+
+Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nunc luctus ipsum sit amet nisl maximus pellentesque. Aliquam sollicitudin cursus feugiat. Mauris a arcu placerat dolor iaculis feugiat nec non mi.
+
+### `right`: text on the left
+
+```go-html-template
+{{</* figure src="https://placehold.co/400x280" alt="Grey rectangle of 400 by 280 pixels" width="400" height="280" caption="class = right" class="right" */>}}
 ```
-{{< figure src="https://placehold.co/400x280" alt="image" caption="using class = left" class="left" >}}
 
-In a libero varius, luctus ligula et, bibendum tortor. Sed sit amet dui malesuada, mattis justo id, ultricies enim. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Aliquam sollicitudin cursus feugiat. Vivamus suscipit ipsum eget lobortis sollicitudin. Fusce vehicula neque tellus. Integer eu posuere quam, id laoreet tortor. Mauris sit amet turpis urna. Donec venenatis tempor dolor, nec laoreet orci aliquet et. Sed condimentum elit eu tristique aliquam. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nunc luctus ipsum sit amet nisl maximus pellentesque.
-In a libero varius, luctus ligula et, bibendum tortor. Sed sit amet dui malesuada, mattis justo id, ultricies enim. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Aliquam sollicitudin cursus feugiat. Vivamus suscipit ipsum eget lobortis sollicitudin.
+{{< figure src="https://placehold.co/400x280" alt="Grey rectangle of 400 by 280 pixels" width="400" height="280" caption="class = right" class="right" >}}
 
-## Figure using class `right`
-```go
-{{</* figure src="https://placehold.co/400x280" alt="image" caption="using class = right" class="right" */>}}
-```
-{{< figure src="https://placehold.co/400x280" alt="image" caption="using class = right" class="right" >}}
+In a libero varius, luctus ligula et, bibendum tortor. Sed sit amet dui malesuada, mattis justo id, ultricies enim. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Aliquam sollicitudin cursus feugiat. Vivamus suscipit ipsum eget lobortis sollicitudin. Fusce vehicula neque tellus. Integer eu posuere quam, id laoreet tortor. Mauris sit amet turpis urna. Donec venenatis tempor dolor, nec laoreet orci aliquet et. Sed condimentum elit eu tristique aliquam.
 
-Pellentesque eu consequat nunc. Vivamus eu eros ut nulla dapibus molestie in id tortor. Cras viverra ligula erat, tincidunt hendrerit diam blandit nec. Cras id urna vel dolor dictum mattis. Vestibulum congue erat ac eros molestie accumsan. Maecenas lorem nibh, maximus vel justo eget, facilisis egestas lectus. Mauris eu est ut odio blandit consequat id feugiat eros. Fusce id suscipit mi, et lacinia lectus. Mauris a arcu placerat dolor iaculis feugiat nec non mi. Ut porttitor elit tortor, eget tempus velit mollis eu. Aliquam sem nulla, dictum cursus mauris ac, semper ullamcorper leo.
-Donec nec tincidunt est. Sed id metus in erat fringilla mattis at id turpis. Aliquam tempor vehicula faucibus. Phasellus consequat aliquam odio. Morbi a ex vitae sapien porta auctor. Orci varius natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec sit amet nulla arcu. Praesent ut tortor purus. Praesent id eros diam. Pellentesque vitae dolor at nibh ultrices accumsan eu id urna. Aliquam finibus interdum orci in varius. Pellentesque a enim condimentum, condimentum felis id, vehicula augue. Vivamus cursus commodo eros nec lacinia.
+Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nunc luctus ipsum sit amet nisl maximus pellentesque. Aliquam sollicitudin cursus feugiat. Mauris a arcu placerat dolor iaculis feugiat nec non mi.
 
-## Use static directory as assets directory
+## Resize images in `static`
 
-This configuration allows you would want to use static directory or a subdirectory as assets. To utilize this feature, add following lines to `hugo.toml`. Assuming you put your images in `/static/images`, you can mount this folder as assets. [Hugo forum - Why does a path that works for a markdown image not work for the figure shortcode?](https://discourse.gohugo.io/t/why-does-a-path-that-works-for-a-markdown-image-not-work-for-the-figure-shortcode/52631)
+Hugo only resizes images in `assets` and next to the post. If your images are in `static/images` and you don't want to move them, you can let Hugo treat that folder as part of `assets`:
 
-```toml
+```toml {file="hugo.toml"}
 [[module.mounts]]
 source = 'assets'
 target = 'assets'
@@ -166,3 +179,9 @@ target = 'assets'
 source = 'static/images'
 target = 'assets'
 ```
+
+An image in `static/images/photo.jpg` is then `src="photo.jpg"`, without a folder or `/`.
+
+## How it works
+
+The shortcode is in `layouts/_shortcodes/figure.html`, and uses the partial `layouts/_partials/figure.html`. For plain Markdown images it is `layouts/_markup/render-image.html`.

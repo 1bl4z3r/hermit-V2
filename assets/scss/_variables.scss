@@ -1,362 +1,361 @@
-/*
-* This file only deals with user provided variables
-* This does not have any dependency on `_colors.scss` that only handles site colors
-* This is optional for an user to edit. 
-*/
+// Sizes, spacing and timing. Don't copy this file to change them: see _settings.scss.
+@use "colors" as *;
 
 /*
 * Variables related to base html and body styling
 */
-$html-line-height: 1.6;
-$html-letter-spacing: .06em;
-$html-scroll-behavior: smooth;
+$html-line-height: 1.6 !default;
+$html-letter-spacing: .06em !default;
+$html-scroll-behavior: smooth !default;
 
 
 /*
 * Variables related to page scrollbar
 */
-$page-scrollbar-width: 8px;
-$page-scrollbar-height: 8px;
+$page-scrollbar-width: 8px !default;
+$page-scrollbar-height: 8px !default;
 
 /*
 * Variables related to preformatted code blocks
 */
-$pre-block-padding: .7em 1.1em;
-$pre-block-font-size: .9em;
-$pre-block-line-height: 1.5;
-$pre-block-letter-spacing: normal;
-$pre-block-white-space: pre;
+$pre-block-padding: .7em 1.1em !default;
+$pre-block-font-size: .9em !default;
+$pre-block-line-height: 1.5 !default;
+$pre-block-letter-spacing: normal !default;
+$pre-block-white-space: pre !default;
 
 /*
 * Variables related to inline code elements
 */
-$code-border-radius: 3px;
-$code-padding: 0 3px;
-$code-margin: 0;
-$code-word-wrap: break-word;
-$code-letter-spacing: normal;
+$code-border-radius: 3px !default;
+$code-padding: 0 3px !default;
+$code-margin: 0 !default;
+$code-word-wrap: break-word !default;
+$code-letter-spacing: normal !default;
 
 /*
 * Variables related to blockquotes
 */
-$blockquote-border-left: .25em solid;
-$blockquote-margin: 1em;
-$blockquote-padding: 0 1em;
-$blockquote-font-style: italic;
-$blockquote-cite-font-weight: bold;
-$blockquote-cite-font-style: normal;
-$blockquote-cite-before: "—— ";
+$blockquote-border-left: .25em solid !default;
+$blockquote-margin: 1em !default;
+$blockquote-padding: 0 1em !default;
+$blockquote-font-style: italic !default;
+$blockquote-cite-font-weight: bold !default;
+$blockquote-cite-font-style: normal !default;
+$blockquote-cite-before: "—— " !default;
 
 /*
 * Variables related to link elements
 */
-$link-text-decoration: none;
-$link-border: none;
-$link-transition: color .4s ease-out;
-$link-hover-text-shadow: 0 0 1px $a-hover;
+$link-text-decoration: none !default;
+$link-border: none !default;
+$link-transition: color .4s ease-out !default;
+$link-hover-text-shadow: 0 0 1px $a-hover !default;
 
 /*
 * Variables related to horizontal rule element
 */
-$hr-opacity: .2;
-$hr-border-width: 0 0 5px 0;
-$hr-border-style: dashed;
-$hr-background: transparent;
-$hr-width: 50%;
-$hr-margin: 1.8em auto;
+$hr-opacity: .2 !default;
+$hr-border-width: 0 0 5px 0 !default;
+$hr-border-style: dashed !default;
+$hr-background: transparent !default;
+$hr-width: 50% !default;
+$hr-margin: 1.8em auto !default;
 
 /*
 * Variables related to table element
 */
-$table-border-collapse: collapse;
-$table-border-spacing: 0;
-$table-empty-cells: show;
-$table-width: 100%;
-$table-max-width: 100%;
-$table-th-td-padding: .5em .7em; // not in %, which browsers ignore when sizing columns
-$table-th-td-border: 1px solid;
-$table-th-font-weight: 700;
-$table-th-vertical-align: bottom;
+$table-border-collapse: collapse !default;
+$table-border-spacing: 0 !default;
+$table-empty-cells: show !default;
+$table-width: 100% !default;
+$table-max-width: 100% !default;
+$table-th-td-padding: .5em .7em !default; // not in %, which browsers ignore when sizing columns
+$table-th-td-border: 1px solid !default;
+$table-th-font-weight: 700 !default;
+$table-th-vertical-align: bottom !default;
 
 /*
 * Variables related to code copy button
 */
-$highlight-copy-btn-text: "Copy!!!";
-$highlight-copy-btn-text-complete: "Copied!";
-$highlight-copy-btn-text-failed: "Failed!";
-$highlight-copy-btn-position: absolute;
-$highlight-copy-btn-bottom: 7px;
-$highlight-copy-btn-right: 7px;
-$highlight-copy-btn-border: 0;
-$highlight-copy-btn-border-radius: 4px;
-$highlight-copy-btn-padding: 1px;
-$highlight-copy-btn-font-size: 0.7em;
-$highlight-copy-btn-line-height: 1.8;
-$highlight-copy-btn-opacity: 0.9;
-$highlight-copy-btn-min-width: 55px;
-$highlight-copy-btn-text-align: center;
+$highlight-copy-btn-text: "Copy!!!" !default;
+$highlight-copy-btn-text-complete: "Copied!" !default;
+$highlight-copy-btn-text-failed: "Failed!" !default;
+$highlight-copy-btn-position: absolute !default;
+$highlight-copy-btn-bottom: 7px !default;
+$highlight-copy-btn-right: 7px !default;
+$highlight-copy-btn-border: 0 !default;
+$highlight-copy-btn-border-radius: 4px !default;
+$highlight-copy-btn-padding: 1px !default;
+$highlight-copy-btn-font-size: 0.7em !default;
+$highlight-copy-btn-line-height: 1.8 !default;
+$highlight-copy-btn-opacity: 0.9 !default;
+$highlight-copy-btn-min-width: 55px !default;
+$highlight-copy-btn-text-align: center !default;
 
 /*
 * Variables related to site header
 */
-$site-header-position: fixed;
-$site-header-z-index: 1;
-$site-header-bottom: 0;
-$site-header-width: 100%;
-$site-header-box-sizing: border-box;
-$site-header-box-shadow: -1px -2px 3px rgba(0, 0, 0, 0.45);
-$site-header-animation-duration: .3s;
-$site-header-animation-fill-mode: forwards;
+$site-header-position: fixed !default;
+$site-header-z-index: 1 !default;
+$site-header-bottom: 0 !default;
+$site-header-width: 100% !default;
+$site-header-box-sizing: border-box !default;
+$site-header-box-shadow: -1px -2px 3px rgba(0, 0, 0, 0.45) !default;
+$site-header-animation-duration: .3s !default;
+$site-header-animation-fill-mode: forwards !default;
 
 /*
 * Variables related to transitions between pages
 */
-$page-transition-out-duration: .15s;  // Old page fades out
-$page-transition-in-duration: .35s;   // New page fades in and rises
-$page-transition-distance: 24px;      // How far the new page rises
+$page-transition-out-duration: .15s !default;  // Old page fades out
+$page-transition-in-duration: .35s !default;   // New page fades in and rises
+$page-transition-distance: 24px !default;      // How far the new page rises
 
 // Header Wrapper
-$hdr-wrapper-display: flex;
-$hdr-wrapper-justify-content: space-between;
-$hdr-wrapper-align-items: center;
-$hdr-wrapper-padding: .5em 0;
-$hdr-wrapper-font-size: 1.2rem;
+$hdr-wrapper-display: flex !default;
+$hdr-wrapper-justify-content: space-between !default;
+$hdr-wrapper-align-items: center !default;
+$hdr-wrapper-padding: .5em 0 !default;
+$hdr-wrapper-font-size: 1.2rem !default;
 
 // Homepage Title
-$site-branding-display: inline-block;
-$site-branding-margin-right: .8em;
-$site-branding-font-size: 1.2em;
+$site-branding-display: inline-block !default;
+$site-branding-margin-right: .8em !default;
+$site-branding-font-size: 1.2em !default;
 
 // Main Navigation Menu
-$site-nav-display: inline-block;
-$site-nav-font-size: 1.1em;
-$site-nav-opacity: .8;
+$site-nav-display: inline-block !default;
+$site-nav-font-size: 1.1em !default;
+$site-nav-opacity: .8 !default;
 
 // Childrem of Site Navigation
-$site-nav-children-border-right: 2px solid $site-nav-children-border-right;
-$site-nav-children-padding-right: .5em;
+$site-nav-children-border-right: 2px solid $site-nav-children-border-color !default;
+$site-nav-children-padding-right: .5em !default;
 
 // Links within main navigation
-$site-nav-sub-menu-a-margin-left: .3em;
-$site-nav-a-margin-left: .8em;
+$site-nav-sub-menu-a-margin-left: .3em !default;
+$site-nav-a-margin-left: .8em !default;
 
 /*
 * Variables related to header icons, links and buttons
 */
-$hdr-icons-font-size: 1.2em;
-$hdr-links-display: inline-block;
-$hdr-links-margin-left: .6em;
-$hdr-links-a-margin-left: .4em;
-$hdr-btn-border: none;
-$hdr-btn-background: none;
-$hdr-btn-padding: 0;
-$hdr-btn-margin-left: .4em;
-$hdr-btn-cursor: pointer;
+$hdr-icons-font-size: 1.2em !default;
+$hdr-links-display: inline-block !default;
+$hdr-links-margin-left: .6em !default;
+$hdr-links-a-margin-left: .4em !default;
+$hdr-btn-border: none !default;
+$hdr-btn-background: none !default;
+$hdr-btn-padding: 0 !default;
+$hdr-btn-margin-left: .4em !default;
+$hdr-btn-cursor: pointer !default;
 
 
 /*
 * Variables related to mobile hamburger menu button
 */
-$menu-btn-display: none;
-$menu-btn-margin-left: .6em;
-$menu-btn-cursor: pointer;
+$menu-btn-display: none !default;
+$menu-btn-margin-left: .6em !default;
+$menu-btn-cursor: pointer !default;
 
 /*
 * Variables related to mobile menu overlay
 */
-$mobile-menu-position: fixed;
-$mobile-menu-bottom: 4.8em;
-$mobile-menu-right: 4.5em;
-$mobile-menu-padding: .6em 1.8em;
-$mobile-menu-z-index: 1;
-$mobile-menu-box-sizing: border-box;
-$mobile-menu-box-shadow: 2px 2px 2px rgba(0, 0, 0, .45);
-$mobile-menu-border: 2px solid;
-$mobile-menu-border-style: outset;
-$mobile-menu-border-radius: 10px;
-$mobile-menu-ul-list-style: none;
-$mobile-menu-ul-margin: 0;
-$mobile-menu-ul-padding: 0;
-$mobile-menu-ul-line-height: 2;
-$mobile-menu-ul-font-size: 1.2em;
+$mobile-menu-position: fixed !default;
+$mobile-menu-bottom: 4.8em !default;
+$mobile-menu-right: 4.5em !default;
+$mobile-menu-padding: .6em 1.8em !default;
+$mobile-menu-z-index: 1 !default;
+$mobile-menu-box-sizing: border-box !default;
+$mobile-menu-box-shadow: 2px 2px 2px rgba(0, 0, 0, .45) !default;
+$mobile-menu-border: 2px solid !default;
+$mobile-menu-border-style: outset !default;
+$mobile-menu-border-radius: 10px !default;
+$mobile-menu-ul-list-style: none !default;
+$mobile-menu-ul-margin: 0 !default;
+$mobile-menu-ul-padding: 0 !default;
+$mobile-menu-ul-line-height: 2 !default;
+$mobile-menu-ul-font-size: 1.2em !default;
 
 /*
 * Variables related to site footer (not hoem footer)
 */
-$site-footer-text-align: center;
-$site-footer-font-size: .8em;
-$site-footer-margin-bottom: 96px;
-$site-footer-margin-top: 64px;
+$site-footer-text-align: center !default;
+$site-footer-font-size: .8em !default;
+$site-footer-margin-bottom: 96px !default;
+$site-footer-margin-top: 64px !default;
 
 
 // Typography configuration for typewriter text display
-$font-size-desktop: 1.2rem;          // Base font size for desktop viewports
-$font-size-mobile: 1rem;             // Reduced font size for mobile devices
-$line-height: 1.6;                   // Line height multiplier for optimal readability
+$font-size-desktop: 1.2rem !default;          // Base font size for desktop viewports
+$font-size-mobile: 1rem !default;             // Reduced font size for mobile devices
+$line-height: 1.6 !default;                   // Line height multiplier for optimal readability
 
 // Responsive container width settings across device breakpoints
-$width-desktop: 60vw;                // Container width for desktop screens (60% viewport width)
-$width-tablet: 70vw;                 // Container width for tablet screens (70% viewport width)
-$width-mobile: 80vw;                 // Container width for mobile screens (80% viewport width)
+$width-desktop: 60vw !default;                // Container width for desktop screens (60% viewport width)
+$width-tablet: 70vw !default;                 // Container width for tablet screens (70% viewport width)
+$width-mobile: 80vw !default;                 // Container width for mobile screens (80% viewport width)
 
 // Cursor appearance and positioning properties
-$cursor-width: 0.4em;                // Width of the typewriter cursor element
-$cursor-height: 1.1em;               // Height of the typewriter cursor element
-$cursor-margin: 1px;                 // Left margin spacing for cursor positioning
+$cursor-width: 0.4em !default;                // Width of the typewriter cursor element
+$cursor-height: 1.1em !default;               // Height of the typewriter cursor element
+$cursor-margin: 1px !default;                 // Left margin spacing for cursor positioning
 
 // Animation timing and delay configuration
-$blink-duration: 1s;                 // Duration of cursor blink animation cycle
-$typing-speed: 100;                  // Interval between character appearances (in milliseconds)
-$pre-blink-duration: 2000;           // Duration of cursor blinking before typing starts (in milliseconds)
+$blink-duration: 1s !default;                 // Duration of cursor blink animation cycle
+$typing-speed: 100 !default;                  // Interval between character appearances (in milliseconds)
+$pre-blink-duration: 2000 !default;           // Duration of cursor blinking before typing starts (in milliseconds)
 
 // Layout calculation constants for minimum height requirements
-$max-lines-desktop: 3;               // Maximum expected lines of text on desktop displays
-$max-lines-mobile: 4;                // Maximum expected lines of text on mobile displays
+$max-lines-desktop: 3 !default;               // Maximum expected lines of text on desktop displays
+$max-lines-mobile: 4 !default;                // Maximum expected lines of text on mobile displays
 
 
-:root {
-    --ts: #{$typing-speed}ms;         // Typing speed used by the typewriter animation
-    --pbd: #{$pre-blink-duration}ms;  // Pre-blink duration used by the typewriter animation
-}
 
 /*
 * Variables related to code block container border radius
 */
-$highlight-pre-border-radius: 4px;
+$highlight-pre-border-radius: 4px !default;
 
 /*
 * Variables related to sub-menu text
 */
-$sub-menu-font-size: .7em;
+$sub-menu-font-size: .7em !default;
 
 /*
 * Variables related to spotlight / homepage hero layout
 */
-$spotlight-font-size: 1.5rem;
+$spotlight-font-size: 1.5rem !default;
 
 /*
 * Variables related to 404 error page
 */
-$img-404-svg-width: 180px;
-$banner-404-h1-font-size: 3em;
-$banner-404-h1-margin: .5rem 0;
-$banner-404-btn-font-size: .8em;
-$banner-404-btn-border-radius: 5px;
-$banner-404-btn-padding: 5px;
+$img-404-svg-width: 180px !default;
+$banner-404-h1-font-size: 3em !default;
+$banner-404-h1-margin: .5rem 0 !default;
+$banner-404-btn-font-size: .8em !default;
+$banner-404-btn-border-radius: 5px !default;
+$banner-404-btn-padding: 5px !default;
 
 /*
 * Variables related to homepage sections (links, nav, footer)
 */
-$home-links-font-size: 1.4em;
-$home-links-opacity: .8;
-$home-nav-opacity: .8;
-$home-footer-font-size: clamp(0.4em, calc(0.3em + 0.5vw), 0.6em);
+$home-links-font-size: 1.4em !default;
+$home-links-opacity: .8 !default;
+$home-nav-opacity: .8 !default;
+$home-footer-font-size: clamp(0.4em, calc(0.3em + 0.5vw), 0.6em) !default;
 
 /*
 * Variables related to home subtitle display
 */
-$home-subtitle-line-height: 1.4;
-$home-subtitle-font-size: .7em;
-$home-subtitle-opacity: .9;
-$home-subtitle-max-width: 85ch;
+$home-subtitle-line-height: 1.4 !default;
+$home-subtitle-font-size: .7em !default;
+$home-subtitle-opacity: .9 !default;
+$home-subtitle-max-width: 85ch !default;
 
 /*
 * Variables related to post listing page
 */
-$posts-group-margin-bottom: 1.9em;
-$post-year-padding-top: 6px;
-$post-year-margin-right: 1.8em;
-$post-year-font-size: 1.6em;
-$post-item-border-width: 1px;
-$post-item-border-style: dashed;
-$post-day-margin-left: 1em;
-$post-tag-margin-right: 0.5em;
-$post-tags-padding-right: 12px;
+$posts-group-margin-bottom: 1.9em !default;
+$post-year-padding-top: 6px !default;
+$post-year-margin-right: 1.8em !default;
+$post-year-font-size: 1.6em !default;
+$post-item-border-width: 1px !default;
+$post-item-border-style: dashed !default;
+$post-day-margin-left: 1em !default;
+$post-tag-margin-right: 0.5em !default;
+$post-tags-padding-right: 12px !default;
 
 /*
 * Variables related to pinned posts listing
 */
-$pinned-post-item-padding: 12px 0;
-$pinned-post-item-a-padding-left: 12px;
+$pinned-post-item-padding: 12px 0 !default;
+$pinned-post-item-a-padding-left: 12px !default;
 
 /*
 * Variables related to featured/background image copyright notice
 */
-$bg-img-copyright-bottom: 20px;
-$bg-img-copyright-padding: 8px 15px;
-$bg-img-copyright-font-size: 0.75em;
+$bg-img-copyright-bottom: 20px !default;
+$bg-img-copyright-padding: 8px 15px !default;
+$bg-img-copyright-font-size: 0.75em !default;
 
 /*
 * Variables related to single post header
 */
-$post-header-margin-top: 1.2em;
-$post-header-date-font-size: .9em;
-$post-header-h1-margin-top: .1em;
+$post-header-margin-top: 1.2em !default;
+$post-header-date-font-size: .9em !default;
+$post-header-h1-margin-top: .1em !default;
 
 /*
 * Variables related to post end horizontal rule
 */
-$post-end-hr-width: 50%;
-$post-end-hr-margin-top: 1.6em;
-$post-end-hr-margin-bottom: .8em;
-$post-end-hr-border-style: solid;
-$post-end-hr-border-bottom-width: 4px;
+$post-end-hr-width: 50% !default;
+$post-end-hr-margin-top: 1.6em !default;
+$post-end-hr-margin-bottom: .8em !default;
+$post-end-hr-border-style: solid !default;
+$post-end-hr-border-bottom-width: 4px !default;
 
 /*
 * Variables related to post content area
 */
-$content-figure-caption-font-size: .8em;
-$content-img-border-radius: 4px;
-$content-list-margin-left: 1.8em;
-$content-anchor-margin-left: -20px;
-$content-anchor-padding-right: 6px;
-$content-anchor-opacity: .8;
+$content-figure-caption-font-size: .8em !default;
+$content-img-border-radius: 4px !default;
+$content-list-margin-left: 1.8em !default;
+$content-anchor-margin-left: -20px !default;
+$content-anchor-padding-right: 6px !default;
+$content-anchor-opacity: .8 !default;
 
 /*
 * Variables related to footnotes section
 */
-$footnotes-font-size: .85em;
-$footnotes-ol-line-height: 1.8;
-$footnote-ref-padding: 2px;
-$footnote-ref-border-radius: 2px;
+$footnotes-font-size: .85em !default;
+$footnotes-ol-line-height: 1.8 !default;
+$footnote-ref-padding: 2px !default;
+$footnote-ref-border-radius: 2px !default;
 
 /*
 * Variables related to post description / metadata block
 */
-$post-description-font-size: .8rem;
-$post-description-p-margin: .8em 0;
-$post-description-svg-margin-right: .8em;
-$post-description-tag-margin-right: .5em;
+$post-description-font-size: .8rem !default;
+$post-description-p-margin: .8em 0 !default;
+$post-description-svg-margin-right: .8em !default;
+$post-description-tag-margin-right: .5em !default;
 
 /*
 * Variables related to table of contents
 */
-$toc-title-margin-left: 1em;
-$toc-title-margin-bottom: .5em;
-$toc-title-font-size: .8em;
-$toc-content-font-size: .8em;
-$toc-content-nested-font-size: .9em;
+$toc-title-margin-left: 1em !default;
+$toc-title-margin-bottom: .5em !default;
+$toc-title-font-size: .8em !default;
+$toc-content-font-size: .8em !default;
+$toc-content-nested-font-size: .9em !default;
 
 /*
 * Variables related to post navigation (previous / next links)
 */
-$post-nav-margin-top: 1.5em;
-$post-nav-margin-bottom: 2.5em;
-$post-nav-font-size: 1.2em;
-$post-nav-label-font-size: .8em;
-$post-nav-label-opacity: .8;
+$post-nav-margin-top: 1.5em !default;
+$post-nav-margin-bottom: 2.5em !default;
+$post-nav-font-size: 1.2em !default;
+$post-nav-label-font-size: .8em !default;
+$post-nav-label-opacity: .8 !default;
 
 /*
 * Variables related to related posts section
 */
-$related-posts-padding: .8em;
-$related-posts-margin-top: 1.5em;
-$related-posts-font-size: .8rem;
-$related-posts-border: 3px dashed rgba(255, 255, 255, .2);
-$related-posts-border-radius: 5px;
-$related-posts-ul-margin-top: .5em;
+$related-posts-padding: .8em !default;
+$related-posts-margin-top: 1.5em !default;
+$related-posts-font-size: .8rem !default;
+$related-posts-border: 3px dashed rgba(255, 255, 255, .2) !default;
+$related-posts-border-radius: 5px !default;
+$related-posts-ul-margin-top: .5em !default;
 
 /*
 * Variables related to brainmade / human label
 */
-$human-margin-top: 1em;
+$human-margin-top: 1em !default;
+
+/*
+* Variables related to search and the reading progress bar
+*/
+$search-width: 640px !default;
+$reading-progress-height: 3px !default;

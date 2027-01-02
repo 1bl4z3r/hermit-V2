@@ -1,10 +1,27 @@
-{{- /* Featured (background) image: featuredImg, else the first entry of images. Accepts a file in /assets, a site path or a remote URL. */ -}}
-{{- $src := .Params.featuredImg -}}
-{{- if not $src -}}{{- with .Params.images -}}{{- $src = index . 0 -}}{{- end -}}{{- end -}}
-{{- with $src -}}
-  {{- $url := . | absURL -}}
-  {{- if not (findRE `^(https?:)?/` . 1) -}}
-    {{- with resources.Get . -}}{{- $url = .Permalink -}}{{- end -}}
+{{- /* Picture behind a page, in several sizes so that phones don't download the large one.
+       Expects "page", and "src": a file next to the post (page bundle) or in /assets, "/file" in /static, or a remote URL.
+       Only files in the page bundle and /assets are resized and converted to WebP. */ -}}
+{{- $page := .page -}}
+{{- $path := .src -}}
+{{- $src := $path -}}
+{{- $set := slice -}}
+{{- if not (findRE `^(https?:)?//` $path 1) -}}
+  {{- $src = strings.TrimLeft "/" $path | relURL -}}
+  {{- if not (strings.HasPrefix $path "/") -}}
+    {{- with or ($page.Resources.Get $path) (resources.Get $path) -}}
+      {{- $image := . -}}
+      {{- if in (slice "jpeg" "png" "webp" "tiff" "bmp") .MediaType.SubType -}}
+        {{- $max := int (math.Min .Width 2560) -}}
+        {{- $widths := slice $max -}}
+        {{- range slice 640 1024 1600 }}{{ if lt . $max }}{{ $widths = $widths | append . }}{{ end }}{{ end -}}
+        {{- range sort $widths -}}
+          {{- $src = ($image.Resize (printf "%dx webp" .)).RelPermalink -}}
+          {{- $set = $set | append (printf "%s %dw" $src .) -}}
+        {{- end -}}
+      {{- else -}}
+        {{- $src = .RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
-<style>.bg-img {background-image: url('{{ $url }}');}</style>
 {{- end -}}
+<img src="{{ $src | safeURL }}"{{ with $set }} srcset="{{ delimit . ", " }}" sizes="100vw"{{ end }} alt="" decoding="async" fetchpriority="low">

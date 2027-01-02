@@ -1,0 +1,6 @@
+{{- /* Returns the description of a page as one line of plain text: `description` from the front matter, else the start
+       of the text, else the description of the site. Used for search engines. */ -}}
+{{- $text := .Description -}}
+{{- if and (not $text) .IsPage }}{{ $text = .Summary | plainify | htmlUnescape | truncate 160 }}{{ end -}}
+{{- $text = $text | default site.Params.description | default "" -}}
+{{- return ($text | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace) -}}

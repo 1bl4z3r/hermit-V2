@@ -1,77 +1,66 @@
+{{- /* Structured data (JSON-LD) for search engines. Test a page at https://search.google.com/test/rich-results
+         homepage           WebSite
+         page in a section  BlogPosting, plus breadcrumbs
+         any other page     WebPage
+       Settings: [params.schema] publisherType, "Organization" (default) or "Person" */ -}}
 {{- $favicon := site.Params.assets.favicon | default "favicon.ico" -}}
-{{- $logoUrl := "" -}}
-{{- $assetPath := printf "identity/%s" $favicon -}}
-
-{{- /* Check if file is in /assets/identity/ */ -}}
-{{- with resources.Get $assetPath -}}
-  {{- $logoUrl = .Permalink -}}
+{{- $logo := "" -}}
+{{- with resources.Get (printf "identity/%s" $favicon) -}}
+  {{- $logo = .Permalink -}}
 {{- else -}}
-  {{- /* Fallback to /static/ handling */ -}}
-  {{- $logoUrl = $favicon | absURL -}}
+  {{- if fileExists (printf "static/%s" $favicon) }}{{ $logo = $favicon | absURL }}{{ end -}}
 {{- end -}}
+{{- $s := newScratch -}}
+{{- $items := slice -}}
 
 {{- if .IsHome -}}
-<script type="application/ld+json">
-{
-    "@context" : "https://schema.org",
-    "@type" : "WebSite",
-    "name" : {{ site.Title | plainify }},
-    "description": {{ site.Params.description | plainify | truncate 180 | plainify | safeHTML }},
-    "logo": {{ $logoUrl }},
-    "url" : {{ site.Home.Permalink }}
-}
-</script>
-{{- else if .IsPage }}
-<script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    "headline": {{ .Title | plainify}},
-    "name": "{{ .Title | plainify }}",
-    "description": {{ with .Description | plainify }}{{ . }}{{ else }}{{ .Summary | plainify  }}{{ end -}},
-    "keywords": [
-        {{- if .Params.keywords -}}
-            {{ range $i, $e := .Params.keywords }}{{ if $i }}, {{ end }}{{ $e }}{{ end }}
-        {{- else -}}
-            {{ range $i, $e := .Params.tags }}{{ if $i }}, {{ end }}{{ $e }}{{ end }}
-        {{- end -}}
-    ],
-    "articleBody": {{ .Content | safeJS | htmlUnescape | plainify }},
-    "wordCount" : "{{ .WordCount }}",
-    "inLanguage": {{ .Language.Lang | default "en-us" }},
-    {{ if .Params.featuredImg -}}
-        "image":{{ .Params.featuredImg | absURL }},
-    {{- else if .Params.images -}}
-        {{- with .Params.images -}}
-            {{- range first 1 . -}}
-                "image":{{. | absURL}},
-            {{- end -}}
-        {{- end }}
-    {{ end -}}
-    "datePublished": {{ .PublishDate }},
-    "dateModified": {{ .Lastmod }},
-    "author":{
-        "@type": "Person",
-        {{- if .Params.authorLink }}
-        "url": {{ ref . .Params.authorLink }},
-        {{- else if .Site.Params.author.about }}
-        "url": {{ ref . .Site.Params.author.about }},
-        {{- end }}
-        "name": {{ .Params.author | default .Site.Params.author.name | default .Site.Title }}
-    },
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": {{ .Permalink | safeHTML }}
-    },
-    "publisher": {
-      "@type": "{{- ( site.Params.schema.publisherType | default "Organization") | title -}}",
-      "name": {{ site.Title }},
-      "description": {{ site.Params.description | plainify | truncate 180 | safeHTML }},
-      "logo": {
-        "@type": "ImageObject",
-        "url": {{ $logoUrl }}
-      }
-    }
-}
-</script>
+  {{- $s.SetInMap "main" "@type" "WebSite" -}}
+  {{- $s.SetInMap "main" "name" site.Title -}}
+  {{- $s.SetInMap "main" "url" .Permalink -}}
+  {{- $s.SetInMap "main" "inLanguage" site.Language.Locale -}}
+  {{- with site.Params.description }}{{ $s.SetInMap "main" "description" (. | plainify | htmlUnescape) }}{{ end -}}
+  {{- $items = $items | append ($s.Get "main") -}}
+{{- else if .IsPage -}}
+  {{- $isPost := ne .Section "" -}}
+  {{- $s.SetInMap "main" "@type" (cond $isPost "BlogPosting" "WebPage") -}}
+  {{- $s.SetInMap "main" "name" (.Title | plainify | htmlUnescape) -}}
+  {{- $s.SetInMap "main" "url" .Permalink -}}
+  {{- $s.SetInMap "main" "inLanguage" .Language.Locale -}}
+  {{- with partial "description.html" . }}{{ $s.SetInMap "main" "description" . }}{{ end -}}
+  {{- with partial "featured-image-url.html" . }}{{ $s.SetInMap "main" "image" . }}{{ end -}}
+  {{- $iso := "2006-01-02T15:04:05Z07:00" -}}
+  {{- if not .PublishDate.IsZero }}{{ $s.SetInMap "main" "datePublished" (.PublishDate.Format $iso) }}{{ end -}}
+  {{- if not .Lastmod.IsZero }}{{ $s.SetInMap "main" "dateModified" (.Lastmod.Format $iso) }}{{ end -}}
+
+  {{- if $isPost -}}
+    {{- $s.SetInMap "main" "headline" (.Title | plainify | htmlUnescape) -}}
+    {{- $s.SetInMap "main" "mainEntityOfPage" .Permalink -}}
+    {{- $s.SetInMap "main" "wordCount" .WordCount -}}
+    {{- with .Keywords | default .Params.tags }}{{ $s.SetInMap "main" "keywords" . }}{{ end -}}
+
+    {{- $s.SetInMap "author" "@type" "Person" -}}
+    {{- $s.SetInMap "author" "name" (.Params.author | default site.Params.author.name | default site.Title) -}}
+    {{- with .Params.authorLink | default site.Params.author.about }}{{ $s.SetInMap "author" "url" (ref $ .) }}{{ end -}}
+    {{- $s.SetInMap "main" "author" ($s.Get "author") -}}
+
+    {{- $type := site.Params.schema.publisherType | default "Organization" | title -}}
+    {{- $s.SetInMap "publisher" "@type" $type -}}
+    {{- $s.SetInMap "publisher" "name" site.Title -}}
+    {{- with $logo }}{{ $s.SetInMap "publisher" (cond (eq $type "Person") "image" "logo") (dict "@type" "ImageObject" "url" .) }}{{ end -}}
+    {{- $s.SetInMap "main" "publisher" ($s.Get "publisher") -}}
+  {{- end -}}
+  {{- $items = $items | append ($s.Get "main") -}}
+
+  {{- if $isPost -}}
+    {{- $crumbs := slice -}}
+    {{- range $i, $p := .Ancestors.Reverse -}}
+      {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" (add $i 1) "name" (cond $p.IsHome site.Title $p.LinkTitle | plainify | htmlUnescape) "item" $p.Permalink) -}}
+    {{- end -}}
+    {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" (add (len $crumbs) 1) "name" (.LinkTitle | plainify | htmlUnescape) "item" .Permalink) -}}
+    {{- $items = $items | append (dict "@type" "BreadcrumbList" "itemListElement" $crumbs) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- with $items }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" . }}</script>
 {{- end -}}

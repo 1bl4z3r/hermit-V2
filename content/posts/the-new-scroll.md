@@ -4,7 +4,7 @@ slug : 'the-new-scroll'
 date: 2023-08-06T16:07:33+05:30
 draft: false
 featuredImg: ""
-description : 'A button to return to the top of the page allows the user to quickly return to the top of the page without making too much effort'
+description : 'A button that takes the reader back to the top of a long page, made with CSS only.'
 tags: 
   - Demo
   - Typography
@@ -14,7 +14,7 @@ toc : true
 
 ## How to enable it
 
-A button to return to the top of the page allows the user to quickly return to the top of the page without making too much effort. This can be very useful when the page has a lot of content or which happens, for example, on one page websites, when infinite scrolling is used, or on mobile devices where different screen sizes can cause the content to scroll extend.
+This button takes the reader back to the top of the page. It is useful for long posts, especially on phones. There are two steps, so that short posts don't get a button they don't need.
 
 ### Step 1
 
@@ -35,35 +35,41 @@ scrolltotop: true
 ---
 ```
 
-> Some pages/articles do not require scroll up button (if there is less content)
-
-## Anti-JS crowd
+## Without JavaScript
 
 The button is made with CSS only, so it works the same with JS disabled. It appears about halfway down the page using a [scroll-driven animation](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations). In browsers that do not support those yet, the button is always visible.
 
-## Icon
-Icon is located in `layouts/_partials/svg.html` under scrollup.
-Icon svg code is as follows:
+## How it works
+
+### Icon
+
+The icon is in `assets/icons/scrollup.svg`. To use another one, put a file with the same name in `assets/icons` of your site:
 
 {{< highlight html "linenos=table,linenostart=1" >}}
-<svg fill="#3B3E48" width="64px" height="64px" viewBox="-2.4 -2.4 28.80 28.80" id="up-circle" data-name="Flat Color" xmlns="http://www.w3.org/2000/svg" class="icon flat-color" stroke="#3B3E48" stroke-width="0.00024000000000000003"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#CCCCCC" stroke-width="0.9600000000000002"><circle id="primary" cx="12" cy="12" r="10" style="fill: #3B3E48;"></circle><path id="secondary" d="M15,14a1,1,0,0,1-.71-.29L12,11.41l-2.29,2.3a1,1,0,0,1-1.42-1.42l3-3a1,1,0,0,1,1.42,0l3,3a1,1,0,0,1,0,1.42A1,1,0,0,1,15,14Z" style="fill: #018574;"></path></g><g id="SVGRepo_iconCarrier"><circle id="primary" cx="12" cy="12" r="10" style="fill: #3B3E48;"></circle><path id="secondary" d="M15,14a1,1,0,0,1-.71-.29L12,11.41l-2.29,2.3a1,1,0,0,1-1.42-1.42l3-3a1,1,0,0,1,1.42,0l3,3a1,1,0,0,1,0,1.42A1,1,0,0,1,15,14Z" style="fill: #018574;"></path></g></svg>
+<svg class="scroll" width="45" height="45" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
+<path id="st-ring" d="M15 0a15 15 0 1 0 15 15A15.007 15.007 0 0 0 15 0m0 2A13 13 0 1 1 2 15 13.006 13.006 0 0 1 15 2"/>
+<path id="st-arrow" d="M9.707 18.707 15 13.414l5.293 5.293a1 1 0 1 0 1.414-1.414l-6-6a1 1 0 0 0-1.414 0l-6 6a1 1 0 0 0 1.414 1.414"/>
+</svg>
 {{< /highlight >}}
 
-## HTML
+Keep `id="st-ring"` and `id="st-arrow"` in your own icon if you want to set its colours with `$scrolltotop-ring` and `$scrolltotop-arrow`. [Change colours, fonts and sizes]({{< ref "explaining-configs#change-colours-fonts-and-sizes" >}}) explains how.
 
-This is implemented as a partial located in `layouts/_partials/scroll-to-top.html`.
-Partial is injected in `layouts/baseof.html`
+### HTML
 
-{{< highlight go "linenos=table,linenostart=1" >}}
+The button is a partial, `layouts/_partials/scroll-to-top.html`. `layouts/baseof.html` adds it to every page:
+
+{{< highlight go-html-template "linenos=table,linenostart=1" >}}
 {{ if and (.Site.Params.scrollToTop) (.Params.scrolltotop) }}
-<a href="#" class="scroll-up">{{ partial "svg.html" (dict "context" . "name" "scrollup") }}</a>
+{{- $label := i18n "scrollToTop" | default "Back to top" }}
+<a href="#" class="scroll-up" title="{{ $label }}" aria-label="{{ $label }}">{{ partial "svg.html" (dict "context" . "name" "scrollup") }}</a>
 {{ end }}
 {{< /highlight >}}
 
+The label is for screen readers, and appears when the mouse is on the button.
 
-## CSS
+### CSS
 
-Located in `assets/scss/_scrolltotop.scss`.
+The part of `assets/scss/_scrolltotop.scss` that shows and hides the button:
 
 {{< highlight scss "linenos=table,linenostart=1" >}}
 @supports (animation-timeline: scroll()) {

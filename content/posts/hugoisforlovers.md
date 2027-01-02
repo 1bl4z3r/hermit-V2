@@ -1,86 +1,103 @@
 +++
 title = "Getting Started with Hugo"
+description = "Create a website with Hugo in a few minutes: install it, make a site, write a page and publish it."
 series = "Learning Hugo"
 seriesPart = 1
-tags = [
-    "golang",
-    "hugo",
-    "development",
-]
-date = "2014-04-02"
+tags = ["hugo", "development"]
+date = 2014-04-02
+Lastmod = 2027-01-02
+ShowLastmod = true
 toc = true
-robots = false
+scrolltotop = true
 +++
+
+Hugo turns text files into a website. You write in Markdown, and Hugo creates the HTML pages. This first part shows how to make a small site. To set up a site with this theme, follow [Your first site]({{< ref "explaining-configs#your-first-site" >}}) instead.
 
 ## Step 1. Install Hugo
 
-Go to [Hugo releases](https://github.com/spf13/hugo/releases) and download the
-appropriate version for your OS and architecture.
+Hugo is one program. Choose your system on the [installation page](https://gohugo.io/installation/), and install the **standard** edition. There used to be an "extended" edition too, but it was removed in Hugo 0.170.0, because the standard edition can now do the same. Some themes, such as this one, also need [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) for their styles.
 
-Save it somewhere specific as we will be using it in the next step.
+Then check that Hugo works:
 
-More complete instructions are available at [Install Hugo](https://gohugo.io/getting-started/installing/)
+```sh
+hugo version
+```
 
-## Step 2. Build the Docs
+## Step 2. Create a site
 
-Hugo has its own example site which happens to also be the documentation site
-you are reading right now.
+```sh
+hugo new site quickstart
+cd quickstart
+```
 
-Follow the following steps:
+Hugo creates these folders:
 
- 1. Clone the [Hugo repository](http://github.com/spf13/hugo)
- 2. Go into the repo
- 3. Run hugo in server mode and build the docs
- 4. Open your browser to http://localhost:1313
+| Folder | Contents |
+|---|---|
+| `content` | Your pages, in Markdown |
+| `layouts` | Templates, which decide how pages look |
+| `assets` | Images, styles and scripts that Hugo processes |
+| `static` | Files that are copied without changes |
+| `themes` | Themes made by others |
+| `archetypes` | The starting text of new pages |
 
-Corresponding pseudo commands:
+The settings are in `hugo.toml`.
 
-    git clone https://github.com/spf13/hugo
-    cd hugo
-    /path/to/where/you/installed/hugo server --source=./docs
-    > 29 pages created
-    > 0 tags index created
-    > in 27 ms
-    > Web Server is available at http://localhost:1313
-    > Press ctrl+c to stop
+## Step 3. Add a theme
 
-Once you've gotten here, follow along the rest of this page on your local build.
+A new site has no design, so Hugo can't show anything yet. Hugo can create a simple theme to start with:
 
-## Step 3. Change the docs site
+```sh
+hugo new theme mytheme
+```
 
-Stop the Hugo process by hitting Ctrl+C.
+Tell Hugo to use it:
 
-Now we are going to run hugo again, but this time with hugo in watch mode.
+```toml {file="hugo.toml"}
+baseURL = "https://example.org/"
+locale = "en-us"
+title = "My New Hugo Site"
+theme = "mytheme"
+```
 
-    /path/to/hugo/from/step/1/hugo server --source=./docs --watch
-    > 29 pages created
-    > 0 tags index created
-    > in 27 ms
-    > Web Server is available at http://localhost:1313
-    > Watching for changes in /Users/spf13/Code/hugo/docs/content
-    > Press ctrl+c to stop
+## Step 4. Write a page
 
+```sh
+hugo new content posts/hello.md
+```
 
-Open your [favorite editor](http://vim.spf13.com) and change one of the source
-content pages. How about changing this very file to *fix the typo*. How about changing this very file to *fix the typo*.
+Open `content/posts/hello.md` in a text editor. The part between the `+++` lines is the front matter, which holds the settings of the page. Write your text below it:
 
-Content files are found in `docs/content/`. Unless otherwise specified, files
-are located at the same relative location as the url, in our case
-`docs/content/overview/quickstart.md`.
+```markdown {file="content/posts/hello.md"}
++++
+title = "Hello"
+date = 2026-01-01
+draft = true
++++
 
-Change and save this file.. Notice what happened in your terminal.
+This is my **first** page.
+```
 
-    > Change detected, rebuilding site
+## Step 5. See the result
 
-    > 29 pages created
-    > 0 tags index created
-    > in 26 ms
+```sh
+hugo server --buildDrafts
+```
 
-Refresh the browser and observe that the typo is now fixed.
+Open `http://localhost:1313` in your browser. Change the text and save the file: the browser shows the new version at once. Press `Ctrl+C` to stop.
 
-Notice how quick that was. Try to refresh the site before it's finished building. I double dare you.
-Having nearly instant feedback enables you to have your creativity flow without waiting for long builds.
+`--buildDrafts` is needed because the page is a draft. Drafts are not published.
 
-## Step 4. Have fun
+## Step 6. Publish
 
-The best way to learn something is to play with it.
+Change `draft = true` to `draft = false`, and run:
+
+```sh
+hugo
+```
+
+The finished site is in the `public` folder. Any web host can serve it. Hugo's documentation has [instructions for many hosts](https://gohugo.io/host-and-deploy/).
+
+## Next
+
+The next part explains how templates work.

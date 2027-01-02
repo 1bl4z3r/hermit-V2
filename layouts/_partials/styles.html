@@ -1,0 +1,4 @@
+{{- /* The theme's stylesheet. Call with partialCached, once per language: it only depends on the settings in hugo.toml */ -}}
+{{- $opts := partialCached "sass-options.html" . .Language.Name -}}
+{{- $style := resources.Get "scss/style.scss" | resources.ExecuteAsTemplate "css/style.css" . | css.Sass $opts | minify | fingerprint -}}
+<link rel="stylesheet" media="screen" href="{{ $style.RelPermalink }}" {{ printf "integrity=%q" $style.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous">

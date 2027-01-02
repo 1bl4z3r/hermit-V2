@@ -1,32 +1,39 @@
+// All colours of the theme. Don't copy this file to change them: see _settings.scss.
 @use "sass:color";
+@use "hugo:vars" as site; // settings from hugo.toml, see layouts/_partials/sass-options.html
 
 // Default Colors for site
-$pine-green: #018472;
-$bright-grey: #eeeeee;
-$white: #ffffff;
-$davys-grey : #494f5c;
-$granite-grey: #666666;
-$sonic-silver: #777777; 
-$arsenic: #3b3e48;
-$css-grey: #7d828a;
-$japanese-indigo: #2c3e50;
-$pine-tree: #272822;
-$taupe-grey: #878787;
-$chinese-silver: #cccccc;
-$anti-flash-white: #f1f1f1;
-$lapis-lazuli: #21759b; 
+$pine-green: #018472 !default;
+$bright-grey: #eeeeee !default;
+$white: #ffffff !default;
+$davys-grey : #494f5c !default;
+$granite-grey: #666666 !default;
+$sonic-silver: #777777 !default; 
+$arsenic: #3b3e48 !default;
+$css-grey: #7d828a !default;
+$japanese-indigo: #2c3e50 !default;
+$pine-tree: #272822 !default;
+$taupe-grey: #878787 !default;
+$chinese-silver: #cccccc !default;
+$anti-flash-white: #f1f1f1 !default;
+$lapis-lazuli: #21759b !default; 
 
 // Default Colors and Opacity for Admonition
-$blueberry: #448aff;
-$turquoise-surf: #00b8d4;
-$caribbean-green: #00bfa5;
-$malachite: #00c853;
-$dark-orange: #ff9100;
-$crayola: #ff5252;
-$awesome: #ff1744;
-$folly: #f50057;
-$goldenrod: #ccbb00;
-$admonition-background-opacity : 0.1;
+$blueberry: #448aff !default;
+$turquoise-surf: #00b8d4 !default;
+$caribbean-green: #00bfa5 !default;
+$malachite: #00c853 !default;
+$dark-orange: #ff9100 !default;
+$crayola: #ff5252 !default;
+$awesome: #ff1744 !default;
+$folly: #f50057 !default;
+$goldenrod: #ccbb00 !default;
+$admonition-background-opacity : 0.1 !default;
+
+// Accent colour: `accentColor` in hugo.toml, or else the green of the theme
+$accent: null !default;
+@if not $accent { $accent: site.$accentColor; }
+@if not $accent { $accent: $pine-green; }
 
 // Default dimmed value
 $dimmed-opacity: 0.8 !default;
@@ -35,7 +42,7 @@ $dimmed-opacity: 0.8 !default;
 $html-background: $davys-grey !default;
 
 // Site Navigation color
-$site-nav-children-border-right:$css-grey !default;
+$site-nav-children-border-color: $css-grey !default;
 
 // Posts seperator in list view
 $post-item-border-bottom: $css-grey !default;
@@ -44,17 +51,17 @@ $post-item-border-bottom: $css-grey !default;
 $pinned-posts-group-border-bottom: $css-grey !default;
 
 // Elements of the site which are expected to follow accent color
-// In this current form, `accentColor` in hugo.toml will have higher precedence than these declarations
-$aTag-mixin-a-box-shadow: $pine-green !default; // Box shadow for Mixin "aTag" used by figure element
-$aTag-mixin-a-hover-box-shadow: $pine-green !default; // Box shadow on hover for Mixin "aTag" used by figure element
-$content-anchor-hover: $pine-green !default; // Anchor text hover color
-$post-description-a-hover-border-bottom: $pine-green !default; // Anchor text on hover for post description in list
-$tableofcontents-a-hover-border-bottom: $pine-green !default; // Table of Contents on hover
-$scrolltotop-arrow: $pine-green !default; // Scroll yo Top arrow color
-$typewriter: $pine-green !default; // Typewriter carat color
-$footnote-ref-hover-background: $pine-green !default; // Footnote reference on hover
-$marked-background: $pine-green !default; // Marked text background color
-$inserted-text-underline: $pine-green !default; // Inserted text underline color
+// Each can be set on its own, which then has precedence over `accentColor` in hugo.toml
+$aTag-mixin-a-box-shadow: $accent !default; // Box shadow for Mixin "aTag" used by figure element
+$aTag-mixin-a-hover-box-shadow: $accent !default; // Box shadow on hover for Mixin "aTag" used by figure element
+$content-anchor-hover: $accent !default; // Anchor text hover color
+$post-description-a-hover-border-bottom: $accent !default; // Anchor text on hover for post description in list
+$tableofcontents-a-hover-border-bottom: $accent !default; // Table of Contents on hover
+$scrolltotop-arrow: $accent !default; // Scroll yo Top arrow color
+$typewriter: $accent !default; // Typewriter carat color
+$footnote-ref-hover-background: $accent !default; // Footnote reference on hover
+$marked-background: $accent !default; // Marked text background color
+$inserted-text-underline: $accent !default; // Inserted text underline color
 
 // Footnote
 $footnote-ref-background: $japanese-indigo !default;
@@ -69,7 +76,7 @@ $pagescrollbar-thumb: $taupe-grey !default;
 $pagescrollbar-thumb-hover: $bright-grey !default;
 
 // Table of Contents
-$tableofcontents-background: transparent;
+$tableofcontents-background: transparent !default;
 
 // Table of Contents Scrollbar
 $tableofcontents-scrollbar-track: color.adjust($pagescrollbar-thumb, $lightness: -10%) !default;
@@ -118,6 +125,14 @@ $site-header-background:$arsenic !default;
 $mobile-menu-background: $arsenic !default;
 $mobile-menu-border-color: $davys-grey !default;
 
+// Accessibility - ring around the link or button selected with the keyboard
+$focus-ring: $bright-grey !default;
+
+// Accessibility - "Skip to content" link
+$skip-link-text: $bright-grey !default;
+$skip-link-background: $arsenic !default;
+$skip-link-border: $accent !default;
+
 // Accessibility - Screen reader
 $screen-reader-text: $lapis-lazuli !default;
 $screen-reader-text-background: $anti-flash-white !default;
@@ -138,6 +153,19 @@ $lightbox-close-nav-color: #fff !default; // Close and Navigation button colour 
 $lightbox-close-color-hover: #ccc !default; // Close button hover colour in lightbox.
 $lightbox-nav-background-color: rgba(0, 0, 0, 0.3) !default; // Semi-transparent background for nav buttons.
 $lightbox-nav-background-color-hover: rgba(0, 0, 0, 0.6) !default; // Semi-transparent background for nav buttons on hover.
+
+// Bar above code blocks and tabs
+$code-head-background: $arsenic !default;
+$tab-active-border: $typewriter !default;
+
+// Reading progress bar
+$reading-progress-color: $typewriter !default;
+
+// Search
+$search-background: $arsenic !default;
+$search-border-color: $css-grey !default;
+$search-backdrop: rgba(0, 0, 0, 0.6) !default;
+$search-item-hover: rgba(255, 255, 255, 0.08) !default;
 
 //Admonition colors
 $admonition-background: (

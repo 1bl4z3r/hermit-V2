@@ -1,12 +1,10 @@
+@use "settings" as *;
+@use "mixins" as *;
+
 // ==========================================
 // SEARCH (<dialog>, see layouts/_partials/search.html)
 // ==========================================
 // Only imported when params.search.enable is true
-$search-background: $arsenic !default;
-$search-border-color: $css-grey !default;
-$search-backdrop: rgba(0, 0, 0, 0.6) !default;
-$search-item-hover: rgba(255, 255, 255, 0.08) !default;
-$search-width: 640px !default;
 
 // Search needs JavaScript
 @media (scripting: none) {
@@ -131,7 +129,6 @@ $search-width: 640px !default;
     }
 
     &:focus-visible {
-      outline: 2px solid currentColor;
       outline-offset: -2px;
     }
   }

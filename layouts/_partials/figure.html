@@ -10,7 +10,7 @@
   Site-wide defaults: [params.figure] placeholder, zoom, widths and [params.gallery] thumbnail, lightboxSize
 
   Image sources:
-    images/a.jpg     /assets  resized, converted to WebP, responsive
+    images/a.jpg     /assets, or next to the post (page bundle)  resized, converted to WebP, responsive
     /images/a.jpg    /static  served as is, dimensions read at build time
     https://…        remote   served as is
 */ -}}
@@ -74,7 +74,7 @@
 {{- $style := "" -}}
 
 {{- if $isStatic -}}
-  {{- $src = printf "%s%s" site.BaseURL (strings.TrimLeft "/" $path) -}}
+  {{- $src = strings.TrimLeft "/" $path | relURL -}}
   {{- $file := path.Join "static" $path -}}
   {{- if and (not $isSVG) (fileExists $file) -}}
     {{- with try (imageConfig $file) -}}
@@ -86,7 +86,7 @@
     {{- end -}}
   {{- end -}}
 {{- else if not $isRemote -}}
-  {{- $image := resources.Get $path -}}
+  {{- $image := or (.Page.Resources.Get $path) (resources.Get $path) -}}
   {{- if not $image -}}
     {{- errorf "The resource %q passed to %q could not be found. See %s" $path .Name .Position -}}
   {{- else if ne $image.MediaType.MainType "image" -}}
@@ -94,7 +94,7 @@
   {{- else if in (slice "svg" "gif") $image.MediaType.SubType -}}
     {{- /* Vector and possibly animated images are not converted */ -}}
     {{- $src = $image.RelPermalink -}}
-    {{- $original = $image.Permalink -}}
+    {{- $original = $image.RelPermalink -}}
     {{- if eq $image.MediaType.SubType "gif" -}}
       {{- $fullWidth = $image.Width -}}{{- $fullHeight = $image.Height -}}
     {{- end -}}
@@ -180,7 +180,7 @@
       {{- end -}}
       {{- $full = $large.RelPermalink -}}
       {{- $fullWidth = $large.Width -}}{{- $fullHeight = $large.Height -}}
-      {{- $original = $image.Permalink -}}
+      {{- $original = $image.RelPermalink -}}
     {{- end -}}
 
     {{- /* Tiny preview or main colour behind the image. Skipped for PNG, where it would show through transparency. */ -}}
@@ -201,7 +201,7 @@
     {{- end -}}
   {{- else -}}
     {{- $src = $image.RelPermalink -}}
-    {{- $original = $image.Permalink -}}
+    {{- $original = $image.RelPermalink -}}
   {{- end -}}
 {{- end -}}
 
@@ -221,7 +221,7 @@
     {{- $full = $src -}}
     {{- if $link -}}{{- $full = $link -}}{{- $fullWidth = 0 -}}{{- $fullHeight = 0 -}}{{- end -}}
   {{- end -}}
-  {{- $original = $original | default ($full | absURL) -}}
+  {{- $original = $original | default $full -}}
 {{- end -}}
 
 {{- /* Alt text: alt, then title, caption and finally the file name */ -}}
@@ -248,7 +248,7 @@
   {{- if $inGallery }} itemprop="image" itemscope itemtype="https://schema.org/ImageObject"{{ end -}}
 >
   {{- if $inGallery -}}
-    <meta itemprop="contentUrl" content="{{ $original }}">
+    <meta itemprop="contentUrl" content="{{ $original | absURL }}">
     {{- with $title }}<meta itemprop="name" content="{{ . }}">{{ end -}}
     {{- with $caption }}<meta itemprop="description" content="{{ . | markdownify | plainify }}">{{ end -}}
   {{- end -}}

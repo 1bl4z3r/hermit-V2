@@ -1,0 +1,16 @@
+{{- /* Returns all series of this site: name in lower case → its posts in reading order (by seriesPart, then by date).
+       Reads every post once. Call with partialCached, once per language. */ -}}
+{{- $found := newScratch -}}
+{{- range where site.RegularPages "Params.series" "ne" nil -}}
+  {{- $name := .Params.series -}}
+  {{- if reflect.IsSlice $name }}{{ $name = index $name 0 }}{{ end -}}
+  {{- if $name -}}
+    {{- $name = lower (string $name) -}}
+    {{- $key := printf "%06d %s" (int (.Params.seriesPart | default 999999)) (.Date.UTC.Format "2006-01-02T15:04:05") -}}
+    {{- $list := index ($found.Get "series" | default dict) $name | default slice -}}
+    {{- $found.SetInMap "series" $name ($list | append (dict "key" $key "page" .)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $sorted := newScratch -}}
+{{- range $name, $list := $found.Get "series" }}{{ $sorted.SetInMap "series" $name (sort $list "key") }}{{ end -}}
+{{- return ($sorted.Get "series" | default dict) -}}

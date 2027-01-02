@@ -4,7 +4,7 @@ slug : 'mathjax-support'
 date: 2023-08-18T14:07:33+05:30
 draft: false
 featuredImg: ""
-description : 'This page demos MathJax support, nothing else'
+description : 'Write mathematical formulas in your posts with LaTeX. They are drawn while the site is built.'
 tags: 
   - Demo
   - Typography
@@ -14,7 +14,7 @@ toc : true
 mathjax : true
 ---
 
-# \(LaTeX\) support for hermit-V2
+Write formulas in LaTeX, such as \(E = mc^2\), and Hugo shows them as mathematics.
 
 ## Configuration
 
@@ -37,15 +37,15 @@ If you would rather render LaTeX in the browser with [MathJax](https://www.mathj
 
 {{< highlight toml "linenos=table,linenostart=1" >}}
 [params]
-  mathjaxLib = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
+  mathjaxLib = "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"
 {{< /highlight >}}
 
-You can enable LaTeX support in following ways:
+Then turn it on in one of these ways:
 
-1. If you want global LaTeX support (for technical blog): set `global_mathjax` to true in hugo.toml
-2. If you want LaTeX support in individual articles : add `mathjax : true` to Frontmatter
+1. For every page: set `global_mathjax = true` under `[params]` in `hugo.toml`
+2. For one page: add `mathjax: true` to its front matter
 
-### \(LaTeX\) in action
+## LaTeX in action
 
 This is an inline \(a^*=x-b^*\) equation.
 
@@ -125,12 +125,13 @@ $$
 
 
 When \(a \ne 0\), there are two solutions to \(ax^2 + bx + c = 0\) and they are
+
 $$x = {-b \pm \sqrt{b^2-4ac} \over 2a}.$$
 
 
 
 $$
-S (ω)=1.466\, H_s^2 \,  \frac{ω_0^5}{ω^6 }  \, e^[-3^ { ω/(ω_0  )]^2}
+S(\omega) = 1.466\, H_s^2 \, \frac{\omega_0^5}{\omega^6} \, e^{-\left[3 \, \omega / \omega_0\right]^2}
 $$
 
 

@@ -28,13 +28,19 @@ Visitors who ask their system for reduced motion don't get page transitions, eve
 
 ## Change speed and distance
 
-Copy `_variables.scss` from the theme to `assets/scss/` in your site, and edit these lines:
+Create `assets/scss/_settings.scss` in your site:
 
-```scss {file="assets/scss/_variables.scss"}
-$page-transition-out-duration: .15s; // old page fades out
-$page-transition-in-duration: .35s;  // new page fades in
-$page-transition-distance: 24px;     // how far the new page rises
+```scss {file="assets/scss/_settings.scss"}
+@forward "colors";
+@forward "fonts";
+@forward "variables" with (
+  $page-transition-out-duration: .15s, // old page fades out
+  $page-transition-in-duration: .35s,  // new page fades in
+  $page-transition-distance: 24px      // how far the new page rises
+);
 ```
+
+[Change colours, fonts and sizes]({{< ref "explaining-configs#change-colours-fonts-and-sizes" >}}) explains this file.
 
 Set the distance to `0px` for a simple fade.
 

@@ -1,7 +1,3 @@
-{{ define "head" }}
-	{{ partial "bg-image.html" . }}
-{{ end }}
-
 {{ define "header" }}
 {{ partial "header.html" . }}
 {{ end }}
@@ -10,7 +6,7 @@
 	{{- if (or .Params.images .Params.featuredImg) }}
 	{{ partial "bg-image-layer.html" . }}
 	{{- end }}
-	<main class="site-main section-inner thin {{- if ne false .Site.Params.usesAnimation }} animated fadeIn faster {{- end -}}">
+	<main id="main-content" tabindex="-1" class="site-main section-inner thin {{- if ne false .Site.Params.usesAnimation }} animated fadeIn faster {{- end -}}">
 		<h1>{{ .Title }}</h1>
 		<div class="content">
 			{{ partial "page-content.html" . }}

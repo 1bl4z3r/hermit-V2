@@ -31,9 +31,12 @@ featuredImg: "images/mountain.jpg"
 |---|---|
 | `assets/images/mountain.jpg` | `images/mountain.jpg` |
 | `static/images/mountain.jpg` | `/images/mountain.jpg` |
+| In the same folder as the post | `mountain.jpg` |
 | Another website | `https://example.com/mountain.jpg` |
 
-Put the image in `assets` if you can, because Hugo then makes smaller versions of it.
+Put the image in `assets` or next to the post if you can. Hugo then makes WebP versions of up to 640, 1024, 1600 and 2560 pixels wide, and a phone only downloads a small one. Images in `static` and on other websites are used as they are.
+
+This is made in `layouts/_partials/bg-image.html`, which also makes the background of the homepage.
 
 ## Credit the photographer
 
@@ -58,4 +61,4 @@ images:
 ---
 ```
 
-If a post has `images` but no `featuredImg`, the first one is also used as the featured image.
+If a post has `images` but no `featuredImg`, the first one is also used as the featured image. The other way round, `featuredImg` is used for sharing if there are no `images`, but some sites then show a smaller preview.

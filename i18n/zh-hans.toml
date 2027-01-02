@@ -123,3 +123,31 @@ other = "{{ .Count }} 分钟"
 
 [readSeconds]
 other = "{{ .Count }} 秒"
+
+# Titles of notes: admonition shortcode and > [!NOTE]
+#
+[note]
+other = "注意"
+
+[tip]
+other = "提示"
+
+[important]
+other = "重要"
+
+[warning]
+other = "警告"
+
+[caution]
+other = "小心"
+
+# For screen readers and keyboards
+#
+[skipToContent]
+other = "跳到正文"
+
+[scrollToTop]
+other = "返回顶部"
+
+[mainMenu]
+other = "主菜单"

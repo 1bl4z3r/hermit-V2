@@ -1,0 +1,3 @@
+{{- /* Returns true if search engines are asked not to index this page. Used for the robots meta tag, hreflang links and the sitemap. */ -}}
+{{- $hidden := or (eq .Kind "404") site.Params.siteNoIndex .Params.noIndex (in (site.Params.noIndexPages | default slice) .Title) -}}
+{{- return (cond $hidden true false) -}}

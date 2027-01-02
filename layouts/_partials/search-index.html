@@ -6,9 +6,11 @@
     {{- if not $pages }}{{ $pages = .Site.RegularPages }}{{ end -}}
   {{- end -}}
 {{- end -}}
-{{- $lang := site.Language.Lang -}}
-{{- with $pages }}{{ $lang = (index . 0).Site.Language.Lang }}{{ end -}}
-{{- $limit := site.Params.search.contentLength | default 0 | int -}}
+{{- $lang := site.Language.Name -}}
+{{- with $pages }}{{ $lang = (index . 0).Site.Language.Name }}{{ end -}}
+{{- /* Without a limit, the index of a site with many long posts takes megabytes. 0 turns the limit off. */ -}}
+{{- $limit := 5000 -}}
+{{- with site.Params.search }}{{ if ne .contentLength nil }}{{ $limit = int .contentLength }}{{ end }}{{ end -}}
 {{- $items := slice -}}
 {{- range $pages -}}
   {{- if not (or (eq .Params.search false) .Params.noIndex) -}}

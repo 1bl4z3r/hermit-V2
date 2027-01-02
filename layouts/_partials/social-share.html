@@ -1,4 +1,4 @@
-<button id="share-btn" class="hdr-btn" popovertarget="share-links" title="{{i18n "share"}}">{{- partial "svg.html" (dict "context" . "name" "share") -}}</button>
+<button id="share-btn" class="hdr-btn" popovertarget="share-links" title="{{ i18n "share" | default "Share" }}">{{- partial "svg.html" (dict "context" . "name" "share") -}}</button>
  
 <div id="share-links" popover {{- if ne false .Site.Params.usesAnimation }} class="animated fast" {{- end -}}>
     {{ $title := .Title }}
