@@ -1,0 +1,12 @@
+{{- /* Returns the options for css.Sass. `vars` passes settings from hugo.toml to the stylesheets, which read them with
+       `@use "hugo:vars" as site`. css.Unquoted keeps true, false and colours from becoming text. Call with partialCached. */ -}}
+{{- $p := site.Params -}}
+{{- $vars := dict
+  "accentColor" (css.Unquoted (printf "%v" ($p.accentColor | default "null")))
+  "justifyContent" (css.Unquoted (printf "%t" (eq true $p.justifyContent)))
+  "homeSubtitlePrinter" (css.Unquoted (printf "%t" (eq true $p.homeSubtitlePrinter)))
+  "tagSymbol" (css.Quoted ($p.tagSymbol | default "#"))
+  "categorySymbol" (css.Quoted ($p.categorySymbol | default "⊲"))
+  "thumbnail" (css.Unquoted (printf "%vpx" (($p.gallery | default dict).thumbnail | default ($p.gallery | default dict).width | default 300)))
+-}}
+{{- return dict "transpiler" "dartsass" "vars" $vars -}}

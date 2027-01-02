@@ -1,10 +1,11 @@
 {{- if .Page.Store.Get "hasMermaid" -}}
-  {{- $lib := .Site.Params.mermaidLib | default "https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs" -}}
+  {{- /* A fixed version, so that a new release can't change or break the diagrams */ -}}
+  {{- $lib := .Site.Params.mermaidLib | default "https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs" -}}
   {{- $src := $lib -}}
   {{- if findRE `^/` $lib 1 -}}
-    {{- $src = printf "%s%s" .Site.BaseURL (strings.TrimLeft "/" $lib) -}}
+    {{- $src = strings.TrimLeft "/" $lib | relURL -}}
   {{- else if not (findRE `^https?://` $lib 1) -}}
-    {{- $src = (resources.Get $lib).Permalink -}}
+    {{- $src = (resources.Get $lib).RelPermalink -}}
   {{- end }}
   <script type="module">
     // Load Mermaid only when a diagram is about to scroll into view

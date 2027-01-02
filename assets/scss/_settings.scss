@@ -1,0 +1,14 @@
+// ==========================================
+// SETTINGS: every colour, font and size of the theme
+// ==========================================
+// To change some of them, create assets/scss/_settings.scss in your own site. Hugo then uses your
+// file instead of this one. Keep the three lines in this order, and add what you want to change:
+//
+//   @forward "colors" with ($text: #ffffff, $html-background: #1b1d23);
+//   @forward "fonts";
+//   @forward "variables" with ($table-width: auto);
+//
+// Everything you don't mention keeps its default, also after an update of the theme.
+@forward "colors";
+@forward "fonts";
+@forward "variables";

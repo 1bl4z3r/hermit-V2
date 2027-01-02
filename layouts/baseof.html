@@ -1,29 +1,29 @@
 {{- $rootCtx := . -}}
-{{- /* The theme still uses @import, so that _colors.scss and _userstyles.scss can share variables. Works in Dart Sass 1 and 2. */ -}}
-{{- $sassOpts := dict "transpiler" "dartsass" "silenceDeprecations" (slice "import") -}}
+{{- /* For custom_css and print.scss below. The theme's own stylesheet is in styles.html. */ -}}
+{{- $sassOpts := partialCached "sass-options.html" . .Language.Name -}}
 <!DOCTYPE html>
-<html lang="{{.Site.Language.Lang}}">
+<html lang="{{ .Site.Language.Locale }}"{{ with .Site.Language.Direction }} dir="{{ . }}"{{ end }}>
 <head>
 <meta charset="UTF-8">
 {{ partial "google-tag-manager.html" (dict "context" . "name" "head") }}
-{{ $style := resources.Get "scss/style.scss" | resources.ExecuteAsTemplate "css/style.css" . | css.Sass $sassOpts | minify | fingerprint -}}
-<link rel="stylesheet" media="screen" href="{{ $style.Permalink }}" {{ printf "integrity=%q" $style.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous">
+{{ partialCached "styles.html" . .Language.Name }}
 
 {{- range .Params.custom_css -}}
     {{ $c_css := resources.Get . | resources.ExecuteAsTemplate "css/style.css" $rootCtx | css.Sass $sassOpts | minify | fingerprint -}}
-<link rel="stylesheet" media="screen" href="{{ $c_css.Permalink }}" {{ printf "integrity=%q" $c_css.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous">
+<link rel="stylesheet" media="screen" href="{{ $c_css.RelPermalink }}" {{ printf "integrity=%q" $c_css.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous">
 {{- end -}}
 
 {{- if $.Page.Params.print -}}
     {{- $PRNTCSS := resources.Get "custom_css/print.scss" | resources.ExecuteAsTemplate "css/style.css" $rootCtx | css.Sass $sassOpts | minify | fingerprint -}}
-<link rel="stylesheet" media="print" href="{{ $PRNTCSS.Permalink }}" {{ printf "integrity=%q" $PRNTCSS.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous">
+<link rel="stylesheet" media="print" href="{{ $PRNTCSS.RelPermalink }}" {{ printf "integrity=%q" $PRNTCSS.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous">
 {{- end -}}
 {{ partial "analytics.html" . }}
 {{ partial "site-meta.html" . }}
 {{ partial "structure-extra.html" . }}
 {{ partial "webschema.html" . }}
 <title>{{ block "title" . }}{{ .Title }}{{ end }}
-{{- with partial "pager.html" . }}{{ if gt .PageNumber 1 }} - {{ i18n "pageNumber" (dict "number" .PageNumber) | default (printf "Page %d" .PageNumber) }}{{ end }}{{ end }}</title>
+{{- with partial "pager.html" . }}{{ if gt .PageNumber 1 }} - {{ i18n "pageNumber" (dict "number" .PageNumber) | default (printf "Page %d" .PageNumber) }}{{ end }}{{ end }}
+{{- if and (not .IsHome) (ne .Title .Site.Title) }} | {{ .Site.Title }}{{ end }}</title>
 {{- block "head" . -}}{{- end -}}
 {{- if templates.Exists "_partials/extra-head.html" -}}{{- partial "extra-head.html" . -}}{{- end }}
 {{ partialCached "speculation-rules.html" . .RelPermalink }}
@@ -31,30 +31,21 @@
 
 <body id="page">
     {{- partial "google-tag-manager.html" (dict "context" . "name" "body") -}}
+    {{- /* Hidden until someone presses Tab. The home and 404 pages have no menu to skip. */ -}}
+    {{- if not (or .IsHome (eq .Kind "404")) }}
+    <a class="skip-link" href="#main-content">{{ i18n "skipToContent" | default "Skip to content" }}</a>
+    {{- end }}
     {{- block "header" . -}}{{ end -}}
     {{- block "main" . -}}{{ end -}}
     {{- block "footer" . -}}{{ end }}
     {{- partial "scroll-to-top.html" . }}
     {{- with site.Params.search }}{{ if .enable }}{{ partial "search.html" $ }}{{ end }}{{ end }}
     
-    {{- $main := resources.Get "js/main.js" -}}
-    {{- if .Site.Params.code_copy_button | default true -}}
-    {{ $codeCopy := resources.Get "js/code-copy.js" -}}
-    {{ $script := slice $main $codeCopy | resources.Concat "js/bundle.js" | minify | fingerprint -}}
-    <script async src="{{ $script.Permalink }}" {{ printf "integrity=%q" $script.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>
-    {{- else -}}
-    {{ $script := $main | minify | fingerprint -}}
-    <script async src="{{ $script.Permalink }}" {{ printf "integrity=%q" $script.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>
-    {{- end -}}
-    
-    {{- if and (not (eq .Site.Params.shareSocial nil)) (.Site.Params.shareSocial) -}}
-    {{ $linkshare := resources.Get "js/social-share.js" | minify | fingerprint -}}
-    <script async src="{{ $linkshare.Permalink }}" {{ printf "integrity=%q" $linkshare.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>
-    {{- end -}}
+    {{- partialCached "scripts.html" . .Language.Name }}
     
     {{- range .Params.custom_js -}}
     {{ $c_js := resources.Get . | minify | fingerprint -}}
-    <script defer src="{{ $c_js.Permalink }}" {{ printf "integrity=%q" $c_js.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>
+    <script defer src="{{ $c_js.RelPermalink }}" {{ printf "integrity=%q" $c_js.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>
     {{- end }}
     
     {{- partial "mathjax.html" . -}}

@@ -1,0 +1,34 @@
+{{- /* Joins the icons of assets/icons into one file, so that each icon is downloaded once for the whole site.
+       Returns its address, and for each icon the attributes that svg.html needs. Call with partialCached. */ -}}
+{{- $symbols := slice -}}
+{{- $icons := dict -}}
+{{- range resources.Match "icons/*.svg" -}}
+  {{- $name := path.BaseName .Name | lower -}}
+  {{- $svg := .Content | replaceRE `(?s)<\?xml.*?\?>|<!--.*?-->|<!DOCTYPE.*?>` "" | replaceRE `\s+` " " | strings.TrimSpace -}}
+  {{- /* One invalid icon would make browsers drop all icons after it, so check each of them */ -}}
+  {{- $error := "" -}}
+  {{- with try (transform.Unmarshal (dict "format" "xml") $svg) }}{{ with .Err }}{{ $error = . }}{{ end }}{{ end -}}
+  {{- if not (strings.HasPrefix $svg "<svg") }}{{ $error = "it does not start with <svg" }}{{ end -}}
+  {{- range findRE `<[a-zA-Z][^>]*>` $svg -}}
+    {{- $names := slice -}}
+    {{- range findRE `\s[\w:-]+="[^"]*"` . }}{{ $names = $names | append (index (split (strings.TrimSpace .) "=") 0) }}{{ end -}}
+    {{- if ne (len $names) (len (uniq $names)) }}{{ $error = printf "an attribute is there twice in %s" . }}{{ end -}}
+  {{- end -}}
+  {{- if $error -}}
+    {{- warnf "Icon %s was left out: %s" .Name $error -}}
+  {{- else -}}
+    {{- $head := index (findRE `<svg[^>]*>` $svg 1) 0 -}}
+    {{- $keep := slice -}}
+    {{- range findRE ` (class|width|height|viewBox)="[^"]*"` $head }}{{ $keep = $keep | append . }}{{ end -}}
+    {{- if not (findRE ` class=` $head 1) }}{{ $keep = $keep | append ` class="feather"` }}{{ end -}}
+    {{- if not (findRE ` width=` $head 1) }}{{ $keep = $keep | append ` width="24" height="24"` }}{{ end -}}
+    {{- $icons = merge $icons (dict $name (dict "attributes" (delimit $keep "") "svg" $svg)) -}}
+    {{- $attributes := $head | replaceRE ` (xmlns|class|width|height|id)="[^"]*"` "" | strings.TrimPrefix "<svg" -}}
+    {{- $body := strings.TrimSuffix "</svg>" (strings.TrimPrefix $head $svg) | replaceRE `> <` "><" -}}
+    {{- $symbols = $symbols | append (printf `<symbol id="%s"%s%s</symbol>` $name $attributes $body) -}}
+  {{- end -}}
+{{- end -}}
+{{- $content := printf `<svg xmlns="http://www.w3.org/2000/svg">%s</svg>` (delimit $symbols "") -}}
+{{- /* A short hash in the name, so browsers fetch the file again when an icon changes */ -}}
+{{- $sprite := resources.FromString (printf "icons/sprite.%s.svg" (substr (sha256 $content) 0 8)) $content -}}
+{{- return dict "url" $sprite.RelPermalink "icons" $icons -}}

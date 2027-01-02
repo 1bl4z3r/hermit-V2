@@ -1,5 +1,5 @@
 ---
-title: "{{ .File.ContentBaseName }}"
+title: "{{ replace .File.ContentBaseName "-" " " | title }}"
 slug: "{{ .File.ContentBaseName | urlize }}"
 description: ""
 keywords: []

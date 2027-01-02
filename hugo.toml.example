@@ -48,9 +48,16 @@ enableEmoji = true
 #      homeSubtitle = "CHANGE ME"
 #    weight = 3
 
-# Number of posts or tags per page, used when params.paginate is true
+# Number of posts per page
 [pagination]
   pagerSize = 10
+
+[imaging]
+  # Sharper resized photos. Hugo's default, "box", is faster but softer
+  resampleFilter = "lanczos"
+  [imaging.webp]
+    # 0 to 6. Higher compresses better and builds slower. Hugo's default is 2
+    method = 6
 
 [services]
   [services.rss]
@@ -110,21 +117,20 @@ enableEmoji = true
   # pinned = "Pinned Posts"
   # pinnedSVGname = "pin"
   # listLayout = ["description","tags","categories","legacy"]
-  # initialPublish = "Initally Posted on: "
   # brainMade = ["single","posts"]
   # humansTxt = true
-  # paginate = true        # split long post and tag lists into pages
+  # paginate = false       # lists of posts are split into pages. true also splits the overview of all tags, false splits nothing
   # readingProgress = true # bar at the top of posts that fills while scrolling
   # codeLanguage = true    # show the language above code blocks
   # noIndex = false
   # denyRobots = "noindex, nofollow, noarchive"
-  # allowRobots = "index, follow"
+  # allowRobots = "index, follow, max-image-preview:large"
   # siteNoIndex = false
   # noIndexPages = ["404 Page not found"]
   # usesAnimation = true # includes transitions between pages
   # Only set this to render LaTeX in the browser with MathJax instead of at build time
-  # mathjaxLib = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
-  # mermaidLib = "https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs"
+  # mathjaxLib = "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"
+  # mermaidLib = "https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs"
 
   [params.pages]
     LastmodOpen = '['
@@ -135,7 +141,7 @@ enableEmoji = true
 
   [params.search]
     enable = false         # search button, also opened with "/" or Ctrl+K
-    # contentLength = 0    # characters of each post to search, 0 for all. Lower it on very large sites
+    # contentLength = 5000 # characters of each post to search, 0 for all. Lower it on very large sites
 
   [params.figure]
     placeholder = "blur"   # shown while an image loads: "blur", "color" or "none"
@@ -162,31 +168,35 @@ enableEmoji = true
 # This section allows you to control how the browser pre-loads pages to achieve near-instant navigation.
 # See: https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API
 # Preloading Options: "prefetch" (downloads HTML), "prerender" (downloads HTML + renders page in background), or "false" (disable).
-# Eagerness Options: "immediate" (as soon as possible), "eager" (slight delay, default), "moderate" (on hover > 200ms), "conservative" (on mouse/pointer down).
+# Eagerness Options: "immediate" (as soon as possible), "eager" (slight delay), "moderate" (on hover > 200ms), "conservative" (on mouse/pointer down).
+# The values below are the defaults, which use little of your visitors' data. Only enableSpeculation is needed.
+# Uncomment a line to change it. More eager values make the site feel faster, and load more pages that nobody opens.
 
   [params.speculation]
-    enableSpeculation = true                # Master switch to enable/disable the generation of the Speculation Rules script. 
+    enableSpeculation = true                # Master switch.
 
-    headerLinks = "prefetch"                # Controls pre-loading for internal links defined in the site's Main Menu (Menus.main).
-    headerEagerness = "eager"               # How eagerly to load the header links.
-    
-    taxonomies = "prerender"                # Controls pre-loading behavior when a user is viewing a Taxonomy or Term page (e.g., /tags/hugo/).
-    taxonomyCount = 3                       # The exact number of latest taxonomy pages to pre-load explicitly. 
-    taxonomyEagerness = "eager"             # How eagerly to explicitly pre-load the 'taxonomyCount' pages defined above.
-    taxonomyCAEagerness = "moderate"        # The Catch-All (CA) fallback eagerness for all OTHER internal links found on the taxonomy page, set lower than the main eagerness to save bandwidth.
-    
-    articles = "prefetch"                   # Controls pre-loading behavior when a user is on the Homepage OR anywhere inside the article section.
-    articleFolder = "posts"                 # The specific folder name where your main articles reside.
-    articleCount = 3                        # The exact number of latest article pages to pre-load explicitly.  
-    articleEagerness = "eager"              # How eagerly to explicitly pre-load the 'articleCount' pages defined above.
-    articleCAEagerness = "moderate"         # The Catch-All (CA) fallback eagerness for all OTHER article links found in the posts list, set lower than the main eagerness to save bandwidth.
-    
-    pinnedArticle = "prerender"             # Controls pre-loading behavior for the pinned article.
-    pinnedArticleEagerness = "immediate"    # How eagerly to pre-load the pinned article.
+    # headerLinks = "prefetch"              # Pages in the main menu.
+    # headerEagerness = "moderate"
 
-    crossOrigin = true                      # Enables prefetching (never prerendering) for off-site external links (https://). Excludes your own domain to prevent self-looping.
-    crossOriginEagerness = "moderate"       # How eagerly to prefetch external links. Recommended to keep this "moderate" or "conservative" out of respect for external servers.
-    sameOriginEagerness = "moderate"        # How eagerly to prefetch internal links.
+    # taxonomies = "prefetch"               # On tag and category pages: the posts in the list.
+    # taxonomyCount = 3                     # How many of the first posts use taxonomyEagerness.
+    # taxonomyEagerness = "moderate"
+    # taxonomyCAEagerness = "moderate"      # All other links on those pages (CA = catch-all).
+
+    # articles = "prefetch"                 # On the homepage and in the article section: the posts.
+    # articleFolder = "posts"               # The folder with your posts.
+    # articleCount = 3                      # How many of the newest posts use articleEagerness.
+    # articleEagerness = "moderate"
+    # articleCAEagerness = "moderate"       # All other posts.
+
+    # pinnedArticle = "prefetch"            # Pinned posts.
+    # pinnedArticleEagerness = "moderate"
+
+    # sameOrigin = "prefetch"               # Inside a post: links to all other pages of your site.
+    # sameOriginEagerness = "moderate"
+
+    # crossOrigin = false                   # Links to other websites. They are never prerendered.
+    # crossOriginEagerness = "moderate"
   
   [[params.socialLinks]]
     name = "mastodon"

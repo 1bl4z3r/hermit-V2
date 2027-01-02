@@ -1,5 +1,7 @@
-/* Background */ .chroma { color: #eee; background-color: $syntax-background; }
-/* Error */ .chroma .err { color: #ffb3b3; background-color: #1e0010 }
+@use "settings" as *;
+
+/* Background */ .chroma { color: #eee; background-color: $syntax-background; color-scheme: dark; }
+/* Error */ .chroma .err { color: #ffb3b3; }
 /* LineTableTD */ .chroma .lntd { vertical-align: top; padding: 0; margin: 0; border: 0; }
 /* LineTable */ .chroma .lntable { border-spacing: 0; padding: 0; margin: 0; border: 0; width: auto; overflow: auto; display: block; }
 /* LineHighlight */ .chroma .hl { display: block; width: 100%;background-color: #3c3d38 }

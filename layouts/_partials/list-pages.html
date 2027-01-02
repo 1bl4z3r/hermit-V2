@@ -1,4 +1,5 @@
 {{- /* Returns the posts of a list page, newest first, without the pinned posts that are shown separately.
+       Call with partialCached and the address of the page: a list that is split into pages needs it for each of them.
        Sorted by effective date: Lastmod when it is later than Date, otherwise Date. */ -}}
 {{- $isTaxonomy := or (in .RelPermalink "tags") (in .RelPermalink "categories") -}}
 {{- $skipPinned := and site.Params.pinned (not $isTaxonomy) -}}

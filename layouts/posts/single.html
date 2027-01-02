@@ -1,7 +1,3 @@
-{{ define "head" }}
-	{{ partial "bg-image.html" . }}
-{{ end }}
-
 {{ define "header" }}
 {{ partial "header.html" . }}
 {{ end }}
@@ -10,7 +6,7 @@
 	{{- if (or .Params.images .Params.featuredImg) }}
 	{{ partial "bg-image-layer.html" . }}
 	{{- end }}
-	<main class="site-main section-inner {{- if ne false .Site.Params.usesAnimation }} animated fadeIn faster {{- end -}}">
+	<main id="main-content" tabindex="-1" class="site-main section-inner {{- if ne false .Site.Params.usesAnimation }} animated fadeIn faster {{- end -}}">
 		{{- if and (not (eq .Site.Params.legacyLayout nil)) (.Site.Params.legacyLayout) -}}
 		<article class="thin">
 			{{- if and site.Params.readingProgress (ne false .Params.readingProgress) }}<div class="reading-progress" aria-hidden="true"></div>{{ end }}
@@ -51,19 +47,19 @@
 		{{- end -}}
 		{{- if .Params.toc }}
 		<aside id="toc" popover="manual">
-			<div class="toc-title">{{- if fileExists "i18n" -}} {{ i18n "tableOfContents" }} {{- else -}} Table of Contents {{- end -}}</div>
-			{{ .TableOfContents }}
+			<div class="toc-title">{{- i18n "tableOfContents" | default "Table of Contents" -}}</div>
+			{{ replace .TableOfContents `<nav id="TableOfContents">` (printf `<nav id="TableOfContents" aria-label="%s">` (i18n "tableOfContents" | default "Table of Contents" | htmlEscape)) 1 | safeHTML }}
 		</aside>
 		{{- end }}
 		<div class="post-nav thin">
 			{{- with .NextInSection }}
 			<a class="next-post" href="{{ .Permalink }}">
-				<span class="post-nav-label">{{- partial "svg.html" (dict "context" . "name" "next") -}}&nbsp;{{- if fileExists "i18n" -}} {{ i18n "newer" }} {{- else -}} Newer {{- end -}}</span><br><span>{{ .Title }}</span>
+				<span class="post-nav-label">{{- partial "svg.html" (dict "context" . "name" "next") -}}&nbsp;{{- i18n "newer" | default "Newer" -}}</span><br><span>{{ .Title }}</span>
 			</a>
 			{{- end }}
 			{{- with .PrevInSection }}
 			<a class="prev-post" href="{{ .Permalink }}">
-				<span class="post-nav-label">{{- if fileExists "i18n" -}} {{ i18n "older" }} {{- else -}} Older {{- end -}}&nbsp;{{- partial "svg.html" (dict "context" . "name" "previous") -}}</span><br><span>{{ .Title }}</span>
+				<span class="post-nav-label">{{- i18n "older" | default "Older" -}}&nbsp;{{- partial "svg.html" (dict "context" . "name" "previous") -}}</span><br><span>{{ .Title }}</span>
 			</a>
 			{{- end }}
 		</div>

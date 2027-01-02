@@ -1,8 +1,8 @@
+@use "settings" as *;
+
 // ==========================================
 // CODE BLOCK BAR (see layouts/_markup/render-codeblock.html)
 // ==========================================
-$code-head-background: $arsenic !default;
-$tab-active-border: $typewriter !default;
 
 .code-block {
   margin: 1em 0;
@@ -73,8 +73,8 @@ $tab-active-border: $typewriter !default;
     border-bottom-color: $tab-active-border;
   }
 
-  .tab-input:focus-visible + .tab-label {
-    outline: 2px solid currentColor;
+  .tab-input:focus-visible + .tab-label { // the focus is on the hidden radio button
+    outline: 2px solid $focus-ring;
     outline-offset: -2px;
   }
 

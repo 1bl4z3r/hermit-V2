@@ -1,0 +1,16 @@
+{{- /* The scripts used on every page, joined into one file. Call with partialCached, once per language.
+       The file name lists its parts, so languages with different settings don't overwrite each other's file. */ -}}
+{{- $name := "main" -}}
+{{- $parts := slice (resources.Get "js/main.js") -}}
+{{- if .Site.Params.code_copy_button | default true -}}
+  {{- $name = printf "%s-copy" $name -}}
+  {{- $parts = $parts | append (resources.Get "js/code-copy.js") -}}
+{{- end -}}
+{{- if .Site.Params.shareSocial -}}
+  {{- $name = printf "%s-share" $name -}}
+  {{- $parts = $parts | append (resources.Get "js/social-share.js") -}}
+{{- end -}}
+{{- $script := index $parts 0 -}}
+{{- if gt (len $parts) 1 }}{{ $script = $parts | resources.Concat (printf "js/%s.js" $name) }}{{ end -}}
+{{- $script = $script | minify | fingerprint -}}
+<script async src="{{ $script.RelPermalink }}" {{ printf "integrity=%q" $script.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>

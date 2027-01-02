@@ -1,0 +1,17 @@
+{{- /* For social media, feeds and search engines: the picture on the page itself is made by bg-image.html.
+       Returns the absolute URL of a page's featured image: featuredImg, else the first entry of images. Empty if there is none.
+       Accepts a file next to the post (page bundle) or in /assets, "/file" in /static, or a remote URL. */ -}}
+{{- $src := .Params.featuredImg -}}
+{{- if not $src }}{{ with .Params.images }}{{ $src = index . 0 }}{{ end }}{{ end -}}
+{{- $url := "" -}}
+{{- if $src -}}
+  {{- if findRE `^(https?:)?//` $src 1 -}}
+    {{- $url = $src -}}
+  {{- else if strings.HasPrefix $src "/" -}}
+    {{- $url = printf "%s%s" site.BaseURL (strings.TrimLeft "/" $src) -}}
+  {{- else -}}
+    {{- $url = $src | absURL -}}
+    {{- with or (.Resources.Get $src) (resources.Get $src) }}{{ $url = .Permalink }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

@@ -3,7 +3,7 @@
 {{ end }}
 
 {{ define "main" }}
-	<main class="site-main section-inner thin {{- if ne false .Site.Params.usesAnimation }} animated fadeIn faster{{- end -}}">
+	<main id="main-content" tabindex="-1" class="site-main section-inner thin {{- if ne false .Site.Params.usesAnimation }} animated fadeIn faster{{- end -}}">
 		<h1>{{ .Title }}</h1>
 		{{- $pager := partial "pager.html" . -}}
 		{{- if and .Content (or (not $pager) (eq $pager.PageNumber 1)) }}<div class="content">{{ .Content }}</div>{{ end -}}

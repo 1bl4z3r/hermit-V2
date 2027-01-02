@@ -1,16 +1,19 @@
 {{- /* Client-side MathJax: used when mathjaxLib is set, or when no LaTeX was rendered at build time (e.g. Goldmark passthrough is off). */ -}}
 {{ if and (or .Site.Params.global_mathjax .Params.mathjax) (or .Site.Params.mathjaxLib (not (.Page.Store.Get "hasBuildTimeMath"))) }}
-{{- with $mathjaxLib := $.Site.Params.mathjaxLib | default "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" -}}
+{{- /* A fixed version, so that a new release can't change or break the site. When updating it, also update the integrity:
+       curl -s URL | openssl dgst -sha384 -binary | openssl base64 -A */ -}}
+{{- $default := "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js" -}}
+{{- with $mathjaxLib := $.Site.Params.mathjaxLib | default $default -}}
 {{- if not (or (findRE `http[s]{0,1}://` $mathjaxLib 1) (findRE `^\/.*` $mathjaxLib 1)) -}}
 {{ $mj := resources.Get $mathjaxLib }}
-<script id="MathJax-script" type="text/javascript" async src="{{ $mj.Permalink }}" {{ printf "integrity=%q" $mj.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>
+<script id="MathJax-script" type="text/javascript" async src="{{ $mj.RelPermalink }}" {{ printf "integrity=%q" $mj.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>
 {{- else if findRE `^\/.*` $mathjaxLib 1 -}}
-{{ $mj := printf "%s%s" $.Site.BaseURL (strings.TrimLeft "/" $mathjaxLib) }}
+{{ $mj := strings.TrimLeft "/" $mathjaxLib | relURL }}
 <script id="MathJax-script" type="text/javascript" async src="{{ $mj }}" crossorigin="anonymous"></script>
 {{- else -}}
-<script id="MathJax-script" type="text/javascript" async src="{{ $mathjaxLib }}" crossorigin="anonymous"></script>
+<script id="MathJax-script" type="text/javascript" async src="{{ $mathjaxLib }}"{{ if eq $mathjaxLib $default }} integrity="sha384-AHAnt9ZhGeHIrydA1Kp1L7FN+2UosbF7RQg6C+9Is/a7kDpQ1684C2iH2VWil6r4"{{ end }} crossorigin="anonymous"></script>
 {{- end -}}
 {{- end -}}
 {{ $mathjaxa := resources.Get "js/mathjax-assistant.js" | minify | fingerprint }}
-<script type="text/javascript" id="MathJax-script-helper" async src="{{ $mathjaxa.Permalink }}" {{ printf "integrity=%q" $mathjaxa.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>
+<script type="text/javascript" id="MathJax-script-helper" async src="{{ $mathjaxa.RelPermalink }}" {{ printf "integrity=%q" $mathjaxa.Data.Integrity | safeHTMLAttr }} crossorigin="anonymous"></script>
 {{ end }}

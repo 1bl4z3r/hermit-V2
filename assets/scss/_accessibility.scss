@@ -1,6 +1,44 @@
+@use "settings" as *;
+
 // ==========================================
 // ACCESSIBILITY FEATURES
 // ==========================================
+// One ring for everything that can be selected with the keyboard. Parts with their own edges only move it inwards.
+:focus-visible {
+  outline: 2px solid $focus-ring;
+  outline-offset: 2px;
+}
+
+// Receives the focus from the skip link, but is not a control itself
+#main-content:focus {
+  outline: none;
+}
+
+// "Skip to content": the first thing Tab selects. Above the page until then, so it is never in the way.
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+  padding: .4em .9em;
+  font-size: .9rem;
+  line-height: 1.5;
+  color: $skip-link-text;
+  background-color: $skip-link-background;
+  border: 1px solid $skip-link-border;
+  border-radius: 4px;
+  transform: translateY(-200%);
+  transition: transform .2s ease-out;
+
+  &:focus {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce), print {
+    transition: none;
+  }
+}
+
 // Screen reader accessible text that's visually hidden but available to assistive technologies
 .screen-reader-text {
   border: 0;

@@ -1,0 +1,26 @@
+{{- /* Quotes, and GitHub-style alerts in the look of the admonition shortcode:
+         > [!NOTE]
+         > Text
+       Types: NOTE, TIP, IMPORTANT, WARNING, CAUTION. Add a title after the type.
+       [!TIP]- starts closed and [!TIP]+ starts open; readers can open and close both. */ -}}
+{{- if eq .Type "alert" -}}
+  {{- $type := index (dict "important" "info" "caution" "danger") .AlertType | default .AlertType -}}
+  {{- if not (in (slice "note" "info" "tip" "success" "warning" "failure" "danger" "bug") $type) }}{{ $type = "note" }}{{ end -}}
+  {{- $title := .AlertTitle | default (i18n .AlertType) | default (strings.FirstUpper .AlertType) -}}
+  {{- $icon := partial "svg.html" (dict "context" .Page "name" (print "admonition_" $type)) -}}
+  {{- if .AlertSign }}
+<details class="admonition {{ $type }}"{{ if eq .AlertSign "+" }} open{{ end }}>
+<summary class="admonition-title"><span class="icon">{{ $icon }}</span><b>{{ $title }}</b></summary>
+<div class="admonition-content">{{ .Text }}</div>
+</details>
+  {{- else }}
+<aside class="admonition {{ $type }}">
+<div class="admonition-title"><span class="icon">{{ $icon }}</span><b>{{ $title }}</b></div>
+<div class="admonition-content">{{ .Text }}</div>
+</aside>
+  {{- end }}
+{{ else -}}
+<blockquote>
+{{ .Text }}
+</blockquote>
+{{ end -}}

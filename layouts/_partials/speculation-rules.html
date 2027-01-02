@@ -1,6 +1,14 @@
+{{- /* Tells the browser which pages to load in advance. Everything that is not set in [params.speculation] is only
+       downloaded ("prefetch"), and only when the visitor points at a link ("moderate"). Links to other websites
+       are off unless crossOrigin is true. */ -}}
 {{- $spec := site.Params.speculation -}}
 
 {{- if and $spec $spec.enableSpeculation -}}
+
+  {{- $headerLinks := default "prefetch" $spec.headerLinks -}}
+  {{- $taxonomies := default "prefetch" $spec.taxonomies -}}
+  {{- $articles := default "prefetch" $spec.articles -}}
+  {{- $sameOrigin := default "prefetch" $spec.sameOrigin -}}
 
   {{- $prerenderRules := slice -}}
   {{- $prefetchRules  := slice -}}
@@ -16,8 +24,8 @@
   {{- /* ======================================== */ -}}
   {{- /* 1. Header Links (Site Menus)             */ -}}
   {{- /* ======================================== */ -}}
-  {{- if in (slice "prefetch" "prerender") $spec.headerLinks -}}
-    {{- $eagerness := default "eager" $spec.headerEagerness -}}
+  {{- if in (slice "prefetch" "prerender") $headerLinks -}}
+    {{- $eagerness := default "moderate" $spec.headerEagerness -}}
     {{- $urls := slice -}}
     
     {{- range site.Menus.main -}}
@@ -33,7 +41,7 @@
 
     {{- if gt (len $urls) 0 -}}
       {{- $rule := dict "source" "list" "urls" $urls "eagerness" $eagerness -}}
-      {{- if eq $spec.headerLinks "prerender" -}}
+      {{- if eq $headerLinks "prerender" -}}
         {{- $prerenderRules = $prerenderRules | append $rule -}}
       {{- else -}}
         {{- $prefetchRules = $prefetchRules | append $rule -}}
@@ -44,10 +52,10 @@
   {{- /* ======================================== */ -}}
   {{- /* 2. Taxonomies (Tags and Categories)      */ -}}
   {{- /* ======================================== */ -}}
-  {{- if in (slice "prefetch" "prerender") $spec.taxonomies -}}
+  {{- if in (slice "prefetch" "prerender") $taxonomies -}}
     {{- if or (eq .Kind "term") (eq .Kind "taxonomy") -}}
-      {{- $eagerness := default "eager" $spec.taxonomyEagerness -}}
-      {{- $caEagerness := default "conservative" $spec.taxonomyCAEagerness -}}
+      {{- $eagerness := default "moderate" $spec.taxonomyEagerness -}}
+      {{- $caEagerness := default "moderate" $spec.taxonomyCAEagerness -}}
       {{- $count := default 3 $spec.taxonomyCount -}}
       
       {{- $urls := slice -}}
@@ -58,7 +66,7 @@
 
       {{- if gt (len $urls) 0 -}}
         {{- $rule := dict "source" "list" "urls" $urls "eagerness" $eagerness -}}
-        {{- if eq $spec.taxonomies "prerender" -}}
+        {{- if eq $taxonomies "prerender" -}}
           {{- $prerenderRules = $prerenderRules | append $rule -}}
         {{- else -}}
           {{- $prefetchRules = $prefetchRules | append $rule -}}
@@ -69,7 +77,7 @@
       {{- range $extBlocks }}{{ $docConditions = $docConditions | append . }}{{ end -}}
       
       {{- $caRule := dict "source" "document" "where" (dict "and" $docConditions) "eagerness" $caEagerness -}}
-      {{- if eq $spec.taxonomies "prerender" -}}
+      {{- if eq $taxonomies "prerender" -}}
         {{- $prerenderRules = $prerenderRules | append $caRule -}}
       {{- else -}}
         {{- $prefetchRules = $prefetchRules | append $caRule -}}
@@ -86,9 +94,9 @@
   {{- if $folderPage -}}
     
     {{- /* A. Pinned Articles (With Defaults) */ -}}
-    {{- $pinnedAct := default "prerender" $spec.pinnedArticle -}}
+    {{- $pinnedAct := default "prefetch" $spec.pinnedArticle -}}
     {{- if in (slice "prefetch" "prerender") $pinnedAct -}}
-      {{- $pinnedEagerness := default "immediate" $spec.pinnedArticleEagerness -}}
+      {{- $pinnedEagerness := default "moderate" $spec.pinnedArticleEagerness -}}
       {{- $pinnedUrls := slice -}}
       
       {{- range where $folderPage.RegularPages "Params.pin" "eq" true -}}
@@ -108,10 +116,10 @@
     {{- end -}}
 
     {{- /* B. Unpinned Articles (Top N and Catch-All) */ -}}
-    {{- if in (slice "prefetch" "prerender") $spec.articles -}}
+    {{- if in (slice "prefetch" "prerender") $articles -}}
       {{- if or (eq .Section $folder) .IsHome -}}
-        {{- $eagerness := default "eager" $spec.articleEagerness -}}
-        {{- $caEagerness := default "conservative" $spec.articleCAEagerness -}}
+        {{- $eagerness := default "moderate" $spec.articleEagerness -}}
+        {{- $caEagerness := default "moderate" $spec.articleCAEagerness -}}
         {{- $count := default 3 $spec.articleCount -}}
         
         {{- $unpinned := where $folderPage.RegularPages "Params.pin" "ne" true -}}
@@ -124,7 +132,7 @@
 
         {{- if gt (len $urls) 0 -}}
           {{- $rule := dict "source" "list" "urls" $urls "eagerness" $eagerness -}}
-          {{- if eq $spec.articles "prerender" -}}
+          {{- if eq $articles "prerender" -}}
             {{- $prerenderRules = $prerenderRules | append $rule -}}
           {{- else -}}
             {{- $prefetchRules = $prefetchRules | append $rule -}}
@@ -136,7 +144,7 @@
         {{- range $extBlocks }}{{ $docConditions = $docConditions | append . }}{{ end -}}
         
         {{- $caRule := dict "source" "document" "where" (dict "and" $docConditions) "eagerness" $caEagerness -}}
-        {{- if eq $spec.articles "prerender" -}}
+        {{- if eq $articles "prerender" -}}
           {{- $prerenderRules = $prerenderRules | append $caRule -}}
         {{- else -}}
           {{- $prefetchRules = $prefetchRules | append $caRule -}}
@@ -152,21 +160,25 @@
   {{- if and .IsPage (eq .Section $folder) -}}
     
     {{- /* A. Same Origin Links (With Default) */ -}}
-    {{- $soEagerness := default "eager" $spec.sameOriginEagerness -}}
+    {{- $soEagerness := default "moderate" $spec.sameOriginEagerness -}}
     {{- /* Allow it to be turned off if user explicitly sets it to false */ -}}
-    {{- if in (slice "immediate" "eager" "moderate" "conservative") $soEagerness -}}
+    {{- if and (in (slice "prefetch" "prerender") $sameOrigin) (in (slice "immediate" "eager" "moderate" "conservative") $soEagerness) -}}
       {{- $sameOriginConditions := slice (dict "href_matches" "/*") (dict "not" (dict "href_matches" .RelPermalink)) -}}
       {{- range $extBlocks }}{{ $sameOriginConditions = $sameOriginConditions | append . }}{{ end -}}
       
       {{- $sameOriginRule := dict "source" "document" "where" (dict "and" $sameOriginConditions) "eagerness" $soEagerness -}}
-      {{- $prerenderRules = $prerenderRules | append $sameOriginRule -}}
+      {{- if eq $sameOrigin "prerender" -}}
+        {{- $prerenderRules = $prerenderRules | append $sameOriginRule -}}
+      {{- else -}}
+        {{- $prefetchRules = $prefetchRules | append $sameOriginRule -}}
+      {{- end -}}
     {{- end -}}
 
   {{- end -}}
 
   {{- /* B. Cross Origin Links */ -}}
   {{- if eq $spec.crossOrigin true -}}
-    {{- $crossEagerness := default "conservative" $spec.crossOriginEagerness -}}
+    {{- $crossEagerness := default "moderate" $spec.crossOriginEagerness -}}
     {{- $cleanBase := trim site.BaseURL "/" -}}
     
     {{- $crossConditions := slice (dict "href_matches" "https://*") (dict "not" (dict "href_matches" (printf "%s/*" $cleanBase))) -}}

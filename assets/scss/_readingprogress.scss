@@ -1,10 +1,10 @@
+@use "settings" as *;
+
 // ==========================================
 // READING PROGRESS BAR
 // ==========================================
 // Fills while the article scrolls by, using a scroll-driven animation. Hidden in browsers without
 // support. It only moves with the reader's own scrolling, so it also shows with reduced motion.
-$reading-progress-height: 3px !default;
-$reading-progress-color: $typewriter !default;
 
 .reading-progress {
   display: none;

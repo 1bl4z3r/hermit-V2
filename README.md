@@ -17,7 +17,7 @@ The demo site doubles as the theme's full documentation — every feature is sho
 
 ## Requirements
 
-- **Hugo** `v0.170.0` or later. The standard edition is all you need.
+- **Hugo** `v0.170.0` or later. Download the normal version. Older guides ask for "Hugo Extended", but it no longer exists: since `v0.170.0`, every version of Hugo can create WebP images, and styles are compiled by Dart Sass.
 - **Dart Sass**, which Hugo uses to compile the theme's SCSS. The simplest way to install it is with [Node.js](https://nodejs.org/):
 
   ```
@@ -27,9 +27,9 @@ The demo site doubles as the theme's full documentation — every feature is sho
   Other options are in the [Hugo documentation](https://gohugo.io/functions/css/sass/#dart-sass). Run `hugo env` to check: the output should list `dart-sass`. If it doesn't, the build stops with `Dart Sass not found`; make sure `sass` is on your `PATH`.
 - **Deploying with GitHub Actions?** The build needs Dart Sass there too. See the `build-and-deploy-site` job in [the workflow of this site](https://github.com/1bl4z3r/hermit-V2/blob/staging/.github/workflows/staging-workflow.yml).
 
-- **Upgrading from an older version?** Hugo `0.146.0` introduced a new flat layout system — `_default` is removed, `partials` is renamed to `_partials`, and `shortcodes` to `_shortcodes`. If you have customised any layout files in your site root, you will need to rename those directories accordingly. See the [full migration overview](https://gohugo.io/templates/new-templatesystem-overview/) from the Hugo team.
+- **Upgrading from an older version?** See [Upgrading](#upgrading).
 
-- **Debian users:** the Debian repositories may still carry an older Hugo binary. You will need to grab the `v0.170.0`+ binary directly from the [Hugo releases page](https://github.com/gohugoio/hugo/releases).
+- **Debian users:** the Debian repositories may still carry an older Hugo binary. You will need to grab the `v0.170.0`+ binary directly from the [Hugo releases page](https://github.com/gohugoio/hugo/releases). Choose the file without `withdeploy` in its name.
 
 
 ## Installation
@@ -86,7 +86,7 @@ see the [Hugo deployment docs](https://gohugo.io/hosting-and-deployment/).
 
 ## Configuration
 
-All site configuration lives in `hugo.toml` (or `hugo.yaml`) in the root of your Hugo project. A fully annotated example is available at [`hugo.toml.example`](https://github.com/1bl4z3r/hermit-V2/blob/main/hugo.toml.example). To see every feature and the setting that enables it, go to [Features and How to Enable Them](https://1bl4z3r.github.io/hermit-V2/en/posts/features/). For a detailed walkthrough of every option, see [Explaining Configs](https://1bl4z3r.github.io/hermit-V2/en/posts/explaining-configs/).
+All site configuration lives in `hugo.toml` (or `hugo.yaml`) in the root of your Hugo project. A fully annotated example is available at [`hugo.toml.example`](https://github.com/1bl4z3r/hermit-V2/blob/main/hugo.toml.example). To see every feature and the setting that enables it, go to [Features and How to Enable Them](https://1bl4z3r.github.io/hermit-V2/en/posts/features/). For a step-by-step guide for beginners, and every option explained, see [Explaining Configs](https://1bl4z3r.github.io/hermit-V2/en/posts/explaining-configs/).
 
 A minimal starting configuration looks like this:
 
@@ -187,13 +187,16 @@ through for a full walkthrough with configuration snippets.
 - [Social sharing bar](#social-sharing)
 - [Multiple authors](#multiple-authors)
 - [Footer customisation](#footer-customisation)
+- [Search engine optimisation](#search-engine-optimisation)
 - [robots.txt and per-page noIndex controls](#robotstxt--noindex-controls)
 - [humans.txt support](#humanstxt-and-brainmade)
 - [Speculation Rules API](#speculation-rules-api)
+- [Accessibility](#accessibility)
 
 **Customisation**
 - [Per-page custom CSS and JS](#custom-css-and-js-per-page)
 - [Site-wide SCSS overrides](#site-wide-scss-overrides)
+- [Your own icons](#icons)
 - [Layout overrides without forking](#layout-overrides)
 - [Page-specific footers](#page-specific-footers)
 
@@ -248,7 +251,7 @@ Give each gallery an `id` so that links to its images, such as `#trip-2`, keep w
 | `static/` folder | `/images/photo.jpg` | Prefix with `/`; served as-is, no resizing |
 | Remote URL | `https://example.com/photo.jpg` | Thumbnail is CSS-scaled; no server-side processing |
 
-Gallery and lightbox colours are customisable via SCSS variables in `_colors.scss` — the full variable list is in the [gallery docs](https://1bl4z3r.github.io/hermit-V2/en/posts/image-gallery-shortcode/#scss-variables). The gallery JavaScript is only loaded on pages that need it.
+Gallery and lightbox colours are customisable [via SCSS variables](#site-wide-scss-overrides) — the full variable list is in the [gallery docs](https://1bl4z3r.github.io/hermit-V2/en/posts/image-gallery-shortcode/#scss-variables). The gallery JavaScript is only loaded on pages that need it.
 
 **Single images** — a `figure` from `/assets` gets several sizes, so phones download smaller files, and a blurred preview while it loads. Add `zoom="true"` to open it in the lightbox:
 
@@ -258,31 +261,28 @@ Gallery and lightbox colours are customisable via SCSS variables in `_colors.scs
 
 ### Featured Image
 
-Set a featured (background) image for any post by adding an `images` array to the front matter. Only the first URL is used as the background; all entries are also used in Open Graph and Twitter Card metadata:
+Set a featured (background) image for any post in the front matter:
 
 ```yaml
 
-images:
-  - https://picsum.photos/1024/768/?random
+featuredImg: "images/mountain.jpg"   # assets/images/mountain.jpg
 
 ```
+
+The path can be a file in `assets`, a file next to the post, a file in `static` (start with `/`) or a full address. Images in `assets` or next to the post are converted to WebP in several sizes, so phones download a small one. Without `featuredImg`, the first entry of `images` is used.
+
+The image is also used when the post is shared. To share other pictures, list them in `images`.
 
 **Adding a copyright notice** — if your image requires attribution, add `ImgCopyright` to the same front matter. Any valid HTML is accepted:
 
 ```yaml
 
-images:
-  - https://picsum.photos/1024/768/?random
+featuredImg: "images/mountain.jpg"
 ImgCopyright: "By <a href='https://example.com'>Photographer Name</a>"
 
 ```
 
-The notice colours are customisable in `_colors.scss`:
-
-```scss
-$featured-image-text:       $bright-grey !default;
-$featured-image-background: rgba($arsenic, 0.45) !default;
-```
+The notice colours are `$featured-image-text` and `$featured-image-background`, see [Site-wide SCSS Overrides](#site-wide-scss-overrides).
 
 See it [in action here](https://1bl4z3r.github.io/hermit-V2/en/posts/post-with-featured-image/).
 
@@ -346,7 +346,7 @@ scrolltotop: true
 
 > Not every page needs this — short posts will be just fine without it.
 
-The button icon lives in `layouts/_partials/svg.html` under the `scrollup` key, and all its styles are in `assets/scss/_scrolltotop.scss` — both are straightforward to override if you want a different look.
+The button icon is `assets/icons/scrollup.svg`, and its colours are `$scrolltotop-ring` and `$scrolltotop-arrow`, see [Site-wide SCSS Overrides](#site-wide-scss-overrides).
 
 ### Admonition & Summary Shortcodes
 
@@ -362,6 +362,13 @@ A **tip** banner — Markdown is supported inside.
 {{< admonition warning >}}
 A warning with no custom title.
 {{< /admonition >}}
+```
+
+GitHub-style alerts get the same look, without a shortcode. The types are `NOTE`, `TIP`, `IMPORTANT`, `WARNING` and `CAUTION`:
+
+```markdown
+> [!NOTE]
+> Something worth knowing.
 ```
 
 The shortcode also doubles as a **collapsible summary** block using `type=summary`:
@@ -389,7 +396,7 @@ Add any print-specific overrides there. The theme will only include this stylesh
 
 ### Colour Palette & Accent Colour
 
-The entire colour scheme is customisable. Copy [`_colors.scss`](https://github.com/1bl4z3r/hermit-V2/blob/staging/assets/scss/_colors.scss) from the theme into your own `assets/scss/` directory and edit to your liking.
+The entire colour scheme is customisable. See [Site-wide SCSS Overrides](#site-wide-scss-overrides).
 
 For a quick accent colour without touching SCSS, use the `accentColor` param:
 
@@ -456,21 +463,21 @@ Search the titles, tags, descriptions and text of all posts and pages:
 ```toml
 [params.search]
   enable = true
-  # contentLength = 5000  # characters of each post to search; all of them by default
+  # contentLength = 5000  # characters of each post to search, 0 for all
 ```
 
 Visitors open it with the button in the header, `/` or `Ctrl+K`. Hugo builds the index, so no external service is needed, and it is only downloaded when someone opens the search. To leave a page out, set `search: false` in its front matter. More in [Site Search](https://1bl4z3r.github.io/hermit-V2/en/posts/search/).
 
 ### Pagination
 
-Split long post and tag lists into pages:
+Lists of posts are split into pages by default:
 
 ```toml
 [pagination]
-  pagerSize = 10   # posts per page
+  pagerSize = 10      # posts per page
 
 [params]
-  paginate = true
+  # paginate = false  # one long page. true also splits the overview of all tags
 ```
 
 More in [Post Lists](https://1bl4z3r.github.io/hermit-V2/en/posts/post-lists/).
@@ -525,6 +532,19 @@ Add a social sharing bar to your posts:
 ```
 
 To customise which platforms are shown, copy `layouts/_partials/social-share.html` to your own `layouts/_partials/` and edit accordingly.
+
+### Search Engine Optimisation
+
+These work without any setting:
+
+- Page titles with the name of the site, such as `My post | My site`
+- Structured data (JSON-LD) for the site, posts and breadcrumbs
+- `hreflang` links between translations, with `x-default`
+- Open Graph and Twitter Card previews
+- A sitemap without the pages that are hidden with `noIndex`
+- Canonical URLs, also for the pages of a paginated list
+
+See [Search engines and sharing](https://1bl4z3r.github.io/hermit-V2/en/posts/explaining-configs/#search-engines-and-sharing) for what you can set.
 
 ### robots.txt & noIndex Controls
 
@@ -603,39 +623,36 @@ Hermit-V2 includes comprehensive theme-wide support for the [Speculation Rules A
 You have granular control over this behavior in your `hugo.toml` via the `[params.speculation]` section. 
 
 **Basic terminology:**
-- **Preloading Options:** `"prefetch"` (downloads HTML), `"prerender"` (downloads HTML + renders page in background), or `"false"` (disable).
-- **Eagerness Options:** `"immediate"` (as soon as possible), `"eager"` (slight delay, default), `"moderate"` (on hover > 200ms), `"conservative"` (on mouse/pointer down).
+- **Preloading Options:** `"prefetch"` (downloads HTML, default), `"prerender"` (downloads HTML + renders page in background), or `"false"` (disable).
+- **Eagerness Options:** `"immediate"` (as soon as possible), `"eager"` (slight delay), `"moderate"` (on hover > 200ms, default), `"conservative"` (on mouse/pointer down).
 
 **Configuration Example:**
 ```toml
 [params.speculation]
-  enableSpeculation = true                # Master switch to enable/disable the generation of the Speculation Rules script.
+  enableSpeculation = true      # all that is needed: prefetch, on hover, for the whole site
 
-  headerLinks = "prefetch"                # Controls pre-loading for internal links defined in the site's Main Menu (Menus.main).
-  headerEagerness = "eager"               # How eagerly to load the header links.
-  
-  taxonomies = "prerender"                # Controls pre-loading behavior when a user is viewing a Taxonomy or Term page (e.g., /tags/hugo/).
-  taxonomyCount = 3                       # The exact number of latest taxonomy pages to pre-load explicitly.
-  taxonomyEagerness = "eager"             # How eagerly to explicitly pre-load the 'taxonomyCount' pages defined above.
-  taxonomyCAEagerness = "moderate"        # The Catch-All (CA) fallback eagerness for all OTHER internal links found on the taxonomy page.
-  
-  articles = "prefetch"                   # Controls pre-loading behavior when a user is on the Homepage OR anywhere inside the article section.
-  articleFolder = "posts"                 # The specific folder name where your main articles reside.
-  articleCount = 3                        # The exact number of latest article pages to pre-load explicitly.
-  articleEagerness = "eager"              # How eagerly to explicitly pre-load the 'articleCount' pages defined above.
-  articleCAEagerness = "moderate"         # The Catch-All (CA) fallback eagerness for all OTHER article links found in the posts list.
-  
-  pinnedArticle = "prerender"             # Controls pre-loading behavior for the pinned article.
-  pinnedArticleEagerness = "immediate"    # How eagerly to pre-load the pinned article.
-
-  crossOrigin = true                      # Enables prefetching (never prerendering) for off-site external links (https://).
-  crossOriginEagerness = "moderate"       # How eagerly to prefetch external links. Recommended to keep this "moderate" or "conservative".
-  sameOriginEagerness = "moderate"        # How eagerly to prefetch internal links.
-
+  # Change what you like. These are examples, not the defaults
+  headerEagerness = "eager"     # load the pages in the menu right away
+  pinnedArticle = "prerender"   # also prepare pinned posts in the background
+  taxonomies = "false"          # leave tag pages out
+  crossOrigin = true            # also links to other websites, never prerendered
 ```
 
+All settings and their defaults are in [hugo.toml.example](hugo.toml.example), and [Speculation Rules API](https://1bl4z3r.github.io/hermit-V2/en/posts/speculation-rules-api/) explains them.
+
+### Accessibility
+
+These work without any setting:
+
+- A "Skip to content" link that only appears when a visitor presses Tab
+- One focus ring for everything that can be selected with the keyboard
+- Names for screen readers on navigation areas and icon links
+- Animations are skipped for visitors who prefer reduced motion
+
+The colours are `$focus-ring`, `$skip-link-text`, `$skip-link-background` and `$skip-link-border`, see [Site-wide SCSS Overrides](#site-wide-scss-overrides). [Accessibility](https://1bl4z3r.github.io/hermit-V2/en/posts/reading-features/#accessibility) explains what you can do in your own posts.
+
 ## Typography & Content Formatting
-> **External Links**: Custom render-link markup automatically detects and opens external URLs in a new tab. This is implemented via [markup partial](https://github.com/1bl4z3r/hermit-V2/blob/main/layouts/_markup/render-link.html)
+> **Links**: Links to other websites open in a new tab. Links to a content file, such as `[About](about.md)`, get the address of that page. This is implemented via [markup partial](https://github.com/1bl4z3r/hermit-V2/blob/main/layouts/_markup/render-link.html)
 
 ### Markdown Inline Styles
 
@@ -737,7 +754,7 @@ For fine-grained control — line numbers, line ranges, a custom starting line n
 {{< /highlight >}}
 ```
 
-To adjust the highlight line colour, edit line 5 of `assets/scss/_syntax.scss`.
+To change the colour of highlighted lines, edit `LineHighlight` in `assets/scss/_syntax.scss`.
 
 ### Code Block Labels & Tabs
 
@@ -759,6 +776,8 @@ Hermit-V2 extends Hugo's built-in `figure` shortcode to automatically convert lo
 ```
 {{< figure src="images/photo.jpg" alt="A scenic view" caption="Caption text" loading="lazy" >}}
 ```
+
+Plain Markdown images, `![A scenic view](images/photo.jpg)`, are resized and converted to WebP too.
 
 **Image source conventions:**
 
@@ -825,7 +844,7 @@ To render LaTeX in the browser with MathJax instead, set `mathjaxLib` to a MathJ
 
 ```toml
 [params]
-  mathjaxLib = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
+  mathjaxLib = "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"
 ```
 
 ### Mermaid — Diagram Support
@@ -841,7 +860,7 @@ flowchart TD
 ```
 ````
 
-To point Mermaid at your own library copy rather than the CDN default:
+The theme loads a fixed version of Mermaid from a CDN. To use another version, or your own copy:
 
 ```toml
 [params]
@@ -874,17 +893,38 @@ If the files are in a subdirectory, include the relative path in the front matte
 
 ### Site-wide SCSS Overrides
 
-Copy any of the following from the theme into your own `assets/scss/` and edit freely:
+Create `assets/scss/_settings.scss` in your site. It replaces the file of the theme with the same name, and lists only what you change:
+
+```scss
+@forward "colors" with (
+  $text: #ffffff,
+  $html-background: #1b1d23
+);
+@forward "fonts" with (
+  $fonts: (Georgia, serif)
+);
+@forward "variables";
+```
+
+Keep the three lines, in this order. The names and their defaults are in:
 
 | File | Purpose |
 |---|---|
-| `_colors.scss` | All colour variables |
-| `_fonts.scss` | Typography and font stacks |
-| `_syntax.scss` | Code block colour scheme |
-| `_scrolltotop.scss` | Scroll-to-top button styles |
-| `_accessibility.scss` | Accessibility-related styles |
+| [`_colors.scss`](assets/scss/_colors.scss) | All colour variables |
+| [`_fonts.scss`](assets/scss/_fonts.scss) | Font stacks |
+| [`_variables.scss`](assets/scss/_variables.scss) | Sizes, spacing and timing |
 
-For site-wide CSS additions that don't fit neatly into the above files, create `assets/scss/_userstyles.scss`. Styles defined there are appended last and will override everything else.
+For your own CSS, create `assets/scss/_userstyles.scss`. It comes last and wins over everything else. Start it with `@use "settings" as *;` to use the variables above.
+
+> **Do you have copies of theme stylesheets?** See [Upgrading](#upgrading).
+
+[Change colours, fonts and sizes](https://1bl4z3r.github.io/hermit-V2/en/posts/explaining-configs/#change-colours-fonts-and-sizes) explains this step by step.
+
+### Icons
+
+Each icon is an SVG file in [`assets/icons`](assets/icons). Put a file in `assets/icons` of your site to add an icon, or to replace one with the same name. Its name can be used for social links. The theme joins all icons into one file, which browsers download once.
+
+Use `currentColor` as the colour in the file, so that the icon gets the colour of the text. An icon with a mistake in it is left out, and Hugo shows a warning with its name.
 
 ### Layout Overrides
 
@@ -892,7 +932,6 @@ Any file in your site's `layouts/` directory takes precedence over the theme's e
 
 | File | Purpose |
 |---|---|
-| `layouts/_partials/svg.html` | Add or modify SVG icons |
 | `layouts/_partials/comments.html` | Swap in a different comment system |
 | `layouts/_partials/analytics.html` | Use an analytics platform other than Google Analytics |
 | `layouts/_partials/extra-head.html` | Inject HTML into every page's `<head>` |
@@ -937,7 +976,7 @@ Social links are configured in `hugo.toml` under `[[params.socialLinks]]`. Add o
 | `medium` | `medium_alt` | `pixelfed` | `ko-fi` | `threads` |
 | `wechat` | `sourcehut` | `codeberg` | `rss` | `twitter` |
 
-Need an icon that isn't listed? Copy `layouts/_partials/svg.html` to your site and add it — see [Layout Overrides](#layout-overrides).
+Need an icon that isn't listed? Put its SVG file in `assets/icons` of your site — see [Icons](#icons).
 
 ## Site Identity & Favicons
 
@@ -976,8 +1015,7 @@ draft: false
 description: "A short summary shown on the post list page."
 tags: ["hugo", "blogging"]
 categories: ["general"]
-images:
-  - https://picsum.photos/1024/768/?random
+featuredImg: "images/mountain.jpg"   # picture behind the post, from assets/images
 readTime: true       # show estimated reading time for this post
 scrolltotop: true    # show scroll-to-top button on this post
 mathjax: false       # enable LaTeX rendering on this post
@@ -986,7 +1024,7 @@ mathjax: false       # enable LaTeX rendering on this post
 
 - Set `draft: true` while you're still writing. Draft posts are hidden in production builds  but visible when running `hugo server -D` locally.
 - `description` is shown on the post listing page and used in Open Graph metadata.
-- All fields except `title` and `date` are optional.
+- All fields except `title` and `date` are optional. [Settings of one page](https://1bl4z3r.github.io/hermit-V2/en/posts/explaining-configs/#settings-of-one-page) lists every field.
 
 ## Managing Content
 > **Enhanced Archetypes:** Default archetype templates for both article and non-article pages have been enhanced, providing you with fully populated, ready-to-use front matter right out of the box when using the `hugo new` command.
@@ -1002,12 +1040,48 @@ Regular pages live in `content/`, and blog posts live in `content/posts/`.
 
 ## Translations
 
-The theme is built with i18n in mind. Translations for English, Spanish, French, Italian, German, and Simplified Chinese are included in the [staging branch](https://github.com/1bl4z3r/hermit-V2/tree/staging/i18n). The theme works without any translation files if your content is English only.
+The theme is built with i18n in mind. Translations for English, Spanish, French, Italian, German, and Simplified Chinese are included in the [staging branch](https://github.com/1bl4z3r/hermit-V2/tree/staging/i18n). They are not part of the theme you install. Copy the file of your language to the `i18n` folder of your site. Without any of these files, the labels are in English.
 
 To add your own language:
 
 1. Create `i18n/<language-code>.toml` — find your RFC 5646 language code [here](https://gist.github.com/msikma/8912e62ed866778ff8cd)
 2. Copy the [English translation keys](https://github.com/1bl4z3r/hermit-V2/blob/staging/i18n/en.toml) and translate the `other = "..."` values into your language
+
+## Upgrading
+
+| If you have | Do this |
+|---|---|
+| Hugo older than `0.170.0` | Update Hugo and install Dart Sass, see [Requirements](#requirements) |
+| `_colors.scss`, `_variables.scss` or another theme stylesheet in `assets/scss` | Move your changes to `_settings.scss` and delete the copies, see [Site-wide SCSS Overrides](#site-wide-scss-overrides). Otherwise the build can stop with `Undefined variable` |
+| `_userstyles.scss` that uses theme variables | Add `@use "settings" as *;` as the first line |
+| A copy of `svg.html` with your own icons | Put each icon in `assets/icons` and delete the copy, see [Icons](#icons) |
+| Copies of other theme layouts | Compare them with the new versions. Since Hugo `0.146.0`, `_default` is removed, `partials` is called `_partials` and `shortcodes` is called `_shortcodes`, see the [migration overview](https://gohugo.io/templates/new-templatesystem-overview/) |
+
+These defaults changed. To get the old behaviour back:
+
+| Now | Before |
+|---|---|
+| Lists of posts are split into pages | `paginate = false` under `[params]` |
+| Search covers the first 5,000 characters of each post | `contentLength = 0` under `[params.search]` |
+| Preloading only downloads pages, when the visitor points at a link | See [Speculation Rules API](#speculation-rules-api) |
+
+## Contributing
+
+Work on the `staging` branch and open pull requests against it. It has the theme, the demo site and the translations.
+
+Don't edit `main`. It has only the files people need to install the theme, and is updated automatically. On each push to `staging`, a [workflow](https://github.com/1bl4z3r/hermit-V2/blob/staging/.github/workflows/staging-workflow.yml):
+
+1. Builds test sites with only the theme files, on the oldest and newest supported Hugo. Any warning stops it
+2. Builds and publishes the demo site
+3. Copies the theme files to `main`
+
+To run the first step yourself, in Git Bash on Windows:
+
+```
+bash .github/scripts/test-theme.sh
+```
+
+It only tests files that Git knows, so run `git add` on new files first. `.github/scripts/theme-files.sh` decides which files go to `main`.
 
 ## Sites Using Hermit-V2
 
@@ -1058,15 +1132,11 @@ Copy the block, fill in the details, and paste it as the body of your issue:
 
 For general feedback and open-ended conversations that don't fit the above, the [Discussions](https://github.com/1bl4z3r/hermit-V2/discussions) section is the right place.
 
-## To-Do
-
-[ ] Add support for the [Page Transition API](https://developer.chrome.com/docs/web-platform/view-transitions/)
-
 ## Acknowledgements
 
 - [normalize.css](https://necolas.github.io/normalize.css/) — [MIT](https://github.com/necolas/normalize.css/blob/master/LICENSE.md)
 - [animate.css](https://daneden.github.io/animate.css/) — [MIT](https://github.com/daneden/animate.css/blob/master/LICENSE)
 - [feather](https://feathericons.com/) — [MIT](https://github.com/feathericons/feather/blob/master/LICENSE)
-- [code-copy.js](assets/js/code-copy.js) — [Tom Spencer](https://www.fiznool.com/blog/2018/09/14/adding-click-to-copy-buttons-to-a-hugo-powered-blog/)
+- [code-copy.js](assets/js/code-copy.js) — [Tom Spencer](https://www.tomspencer.dev/blog/2018/09/14/click-to-copy-code/)
 - [Everyone who has raised an issue](https://github.com/1bl4z3r/hermit-V2/issues?q=)
 - [Everyone who has submitted a PR](https://github.com/1bl4z3r/hermit-V2/pulls?q=)
