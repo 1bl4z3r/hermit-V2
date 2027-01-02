@@ -1,71 +1,158 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Hugo on Hermit - V2</title><link>https://1bl4z3r.github.io/hermit-V2/en/tags/hugo/</link><description>Recent content in Hugo on Hermit - V2</description><generator>Hugo -- 0.172.1</generator><language>en</language><copyright>This work is licensed under the MIT License.</copyright><lastBuildDate>Wed, 02 Apr 2014 00:00:00 +0000</lastBuildDate><atom:link href="https://1bl4z3r.github.io/hermit-V2/en/tags/hugo/index.xml" rel="self" type="application/rss+xml"/><item><title>Getting Started with Hugo</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/hugoisforlovers/</link><pubDate>Wed, 02 Apr 2014 00:00:00 +0000</pubDate><author>BLZR</author><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/hugoisforlovers/</guid><description>Step 1. Install Hugo Go to Hugo releases and download the appropriate version for your OS and architecture.&#10;Save it somewhere specific as we will be using it in the next step.&#10;</description><content:encoded><![CDATA[<h2 id="step-1-install-hugo">Step 1. Install Hugo<a href="#step-1-install-hugo" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-      stroke-linecap="round" stroke-linejoin="round" class="feather">
-      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
-      <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h2>
-<p>Go to <a href="https://github.com/spf13/hugo/releases" target="_blank" >Hugo releases</a> and download the
-appropriate version for your OS and architecture.</p>
-<p>Save it somewhere specific as we will be using it in the next step.</p>
-<p>More complete instructions are available at <a href="https://gohugo.io/getting-started/installing/" target="_blank" >Install Hugo</a></p>
-<h2 id="step-2-build-the-docs">Step 2. Build the Docs<a href="#step-2-build-the-docs" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-      stroke-linecap="round" stroke-linejoin="round" class="feather">
-      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
-      <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h2>
-<p>Hugo has its own example site which happens to also be the documentation site
-you are reading right now.</p>
-<p>Follow the following steps:</p>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Hugo on Hermit - V2</title><link>https://1bl4z3r.github.io/hermit-V2/en/tags/hugo/</link><description>Recent content in Hugo on Hermit - V2</description><generator>Hugo -- 0.174.0</generator><language>en-US</language><copyright>This work is licensed under the MIT License.</copyright><lastBuildDate>Wed, 02 Apr 2014 00:00:00 +0000</lastBuildDate><atom:link href="https://1bl4z3r.github.io/hermit-V2/en/tags/hugo/index.xml" rel="self" type="application/rss+xml"/><item><title>Getting Started with Hugo</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/hugoisforlovers/</link><pubDate>Wed, 02 Apr 2014 00:00:00 +0000</pubDate><dc:creator>BLZR</dc:creator><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/hugoisforlovers/</guid><description>Create a website with Hugo in a few minutes: install it, make a site, write a page and publish it.</description><content:encoded><![CDATA[<p>Hugo turns text files into a website. You write in Markdown, and Hugo creates the HTML pages. This first part shows how to make a small site. To set up a site with this theme, follow <a href="https://1bl4z3r.github.io/hermit-V2/en/posts/explaining-configs/#your-first-site">Your first site</a> instead.</p>
+<h2 id="step-1-install-hugo">Step 1. Install Hugo</h2>
+<p>Hugo is one program. Choose your system on the <a href="https://gohugo.io/installation/" target="_blank" rel="noopener">installation page</a>, and install the <strong>standard</strong> edition. There used to be an &ldquo;extended&rdquo; edition too, but it was removed in Hugo 0.170.0, because the standard edition can now do the same. Some themes, such as this one, also need <a href="https://gohugo.io/functions/css/sass/#dart-sass" target="_blank" rel="noopener">Dart Sass</a> for their styles.</p>
+<p>Then check that Hugo works:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Shell</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">hugo version</span></span></code></pre></div>
+</div><h2 id="step-2-create-a-site">Step 2. Create a site</h2>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Shell</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">hugo new site quickstart
+</span></span><span class="line"><span class="cl"><span class="nb">cd</span> quickstart</span></span></code></pre></div>
+</div><p>Hugo creates these folders:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Folder</th><th>Contents</th></tr>
+</thead>
+<tbody>
+<tr><td><code>content</code></td><td>Your pages, in Markdown</td></tr>
+<tr><td><code>layouts</code></td><td>Templates, which decide how pages look</td></tr>
+<tr><td><code>assets</code></td><td>Images, styles and scripts that Hugo processes</td></tr>
+<tr><td><code>static</code></td><td>Files that are copied without changes</td></tr>
+<tr><td><code>themes</code></td><td>Themes made by others</td></tr>
+<tr><td><code>archetypes</code></td><td>The starting text of new pages</td></tr>
+</tbody>
+</table>
+</div>
+<p>The settings are in <code>hugo.toml</code>.</p>
+<h2 id="step-3-add-a-theme">Step 3. Add a theme</h2>
+<p>A new site has no design, so Hugo can&rsquo;t show anything yet. Hugo can create a simple theme to start with:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Shell</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">hugo new theme mytheme</span></span></code></pre></div>
+</div><p>Tell Hugo to use it:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-file">hugo.toml</span><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="nx">baseURL</span> <span class="p">=</span> <span class="s2">&#34;https://example.org/&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nx">locale</span> <span class="p">=</span> <span class="s2">&#34;en-us&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nx">title</span> <span class="p">=</span> <span class="s2">&#34;My New Hugo Site&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nx">theme</span> <span class="p">=</span> <span class="s2">&#34;mytheme&#34;</span></span></span></code></pre></div>
+</div><h2 id="step-4-write-a-page">Step 4. Write a page</h2>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Shell</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">hugo new content posts/hello.md</span></span></code></pre></div>
+</div><p>Open <code>content/posts/hello.md</code> in a text editor. The part between the <code>+++</code> lines is the front matter, which holds the settings of the page. Write your text below it:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-file">content/posts/hello.md</span><span class="code-lang">Markdown</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">+++
+</span></span><span class="line"><span class="cl">title = &#34;Hello&#34;
+</span></span><span class="line"><span class="cl">date = 2026-01-01
+</span></span><span class="line"><span class="cl">draft = true
+</span></span><span class="line"><span class="cl">+++
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">This is my <span class="gs">**first**</span> page.</span></span></code></pre></div>
+</div><h2 id="step-5-see-the-result">Step 5. See the result</h2>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Shell</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">hugo server --buildDrafts</span></span></code></pre></div>
+</div><p>Open <code>http://localhost:1313</code> in your browser. Change the text and save the file: the browser shows the new version at once. Press <code>Ctrl+C</code> to stop.</p>
+<p><code>--buildDrafts</code> is needed because the page is a draft. Drafts are not published.</p>
+<h2 id="step-6-publish">Step 6. Publish</h2>
+<p>Change <code>draft = true</code> to <code>draft = false</code>, and run:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Shell</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">hugo</span></span></code></pre></div>
+</div><p>The finished site is in the <code>public</code> folder. Any web host can serve it. Hugo&rsquo;s documentation has <a href="https://gohugo.io/host-and-deploy/" target="_blank" rel="noopener">instructions for many hosts</a>.</p>
+<h2 id="next">Next</h2>
+<p>The next part explains how templates work.</p>
+]]></content:encoded></item><item><title>Migrate to Hugo from Jekyll</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/migrate-from-jekyll/</link><pubDate>Mon, 10 Mar 2014 00:00:00 +0000</pubDate><dc:creator>BLZR</dc:creator><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/migrate-from-jekyll/</guid><description>Move a Jekyll site to Hugo: import the posts, move the files, and replace templates and plugins.</description><content:encoded><![CDATA[<p>Hugo can import the posts of a Jekyll site. The design has to be made again, or you can use a theme. This guide goes through the steps in order.</p>
+<h2 id="import-your-posts">Import your posts</h2>
+<p>Hugo has a command for this. The first folder is your Jekyll site, and the second is a new folder for the Hugo site:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Shell</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">hugo import jekyll my-jekyll-site my-hugo-site</span></span></code></pre></div>
+</div><p>It copies your posts, drafts and other files, and translates the front matter. Your Jekyll site is not changed. The posts are placed in <code>content/post</code>. Rename that folder to <code>content/posts</code> if you use this theme.</p>
+<p>Check a few posts afterwards. Liquid tags, such as <code>{% include %}</code>, are not all translated.</p>
+<h2 id="where-files-go">Where files go</h2>
+<p>Jekyll copies every folder that doesn&rsquo;t start with <code>_</code>. In Hugo, each kind of file has its own place:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Jekyll</th><th>Hugo</th></tr>
+</thead>
+<tbody>
+<tr><td><code>_posts/2026-01-31-hello.md</code></td><td><code>content/posts/hello.md</code>, with <code>date: 2026-01-31</code> in the front matter</td></tr>
+<tr><td><code>_drafts/</code></td><td><code>content/posts/</code>, with <code>draft: true</code> in the front matter</td></tr>
+<tr><td><code>_layouts/</code></td><td><code>layouts/</code></td></tr>
+<tr><td><code>_includes/</code></td><td><code>layouts/_partials/</code></td></tr>
+<tr><td><code>_data/</code></td><td><code>data/</code></td></tr>
+<tr><td><code>_sass/</code></td><td><code>assets/</code></td></tr>
+<tr><td><code>images/</code>, <code>CNAME</code> and other files</td><td><code>static/</code></td></tr>
+<tr><td><code>_config.yml</code></td><td><code>hugo.toml</code></td></tr>
+<tr><td><code>_site/</code> (the finished site)</td><td><code>public/</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>If your images should be resized by Hugo, put them in <code>assets</code> instead of <code>static</code>.</p>
+<h2 id="keep-your-addresses">Keep your addresses</h2>
+<p>Links from other websites should keep working. Jekyll puts the date in the address by default. To do the same in Hugo:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-file">hugo.toml</span><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">permalinks</span><span class="p">.</span><span class="nx">page</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">posts</span> <span class="p">=</span> <span class="s2">&#34;/:year/:month/:day/:slug/&#34;</span></span></span></code></pre></div>
+</div><p>If only some addresses change, add the old one to the front matter of the post. Hugo then creates a page that sends visitors to the new address:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">YAML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nn">---</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;Hello&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">aliases</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span>- <span class="l">/2014/03/10/hello.html</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nn">---</span></span></span></code></pre></div>
+</div><h2 id="templates">Templates</h2>
+<p>Jekyll uses Liquid, and Hugo uses Go templates. The ideas are the same:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Jekyll</th><th>Hugo</th></tr>
+</thead>
+<tbody>
+<tr><td>Title of the page</td><td><code>{{ page.title }}</code></td><td><code>{{ .Title }}</code></td></tr>
+<tr><td>Text of the page</td><td><code>{{ content }}</code></td><td><code>{{ .Content }}</code></td></tr>
+<tr><td>Title of the site</td><td><code>{{ site.title }}</code></td><td><code>{{ .Site.Title }}</code></td></tr>
+<tr><td>Your own setting</td><td><code>{{ page.subtitle }}</code></td><td><code>{{ .Params.subtitle }}</code></td></tr>
+<tr><td>Loop</td><td><code>{% for post in site.posts %}</code></td><td><code>{{ range .Site.RegularPages }}</code></td></tr>
+<tr><td>Include a file</td><td><code>{% include footer.html %}</code></td><td><code>{{ partial &quot;footer.html&quot; . }}</code></td></tr>
+<tr><td>Change a value</td><td><code>{{ page.title | upcase }}</code></td><td><code>{{ .Title | upper }}</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The <a href="https://1bl4z3r.github.io/hermit-V2/en/posts/goisforlovers/">Template Primer</a> explains Hugo&rsquo;s templates.</p>
+<h2 id="plugins">Plugins</h2>
+<p>Plugins that add something to your text become shortcodes. Look first if Hugo already has what you need: there are <a href="https://gohugo.io/shortcodes/" target="_blank" rel="noopener">shortcodes</a> for figures, videos and more. This theme adds <a href="https://1bl4z3r.github.io/hermit-V2/en/posts/image-gallery-shortcode/">galleries</a>, <a href="https://1bl4z3r.github.io/hermit-V2/en/posts/code-blocks/#tabs">tabs</a> and <a href="https://1bl4z3r.github.io/hermit-V2/en/posts/admonition-shortcode/">notes</a>.</p>
+<p>A tag to show an image with a caption in Jekyll:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Liquid</span></div>
+<pre tabindex="0"><code class="language-liquid" data-lang="liquid">{% image full /images/boat.jpg &#34;A boat at sunset&#34; %}</code></pre>
+</div><p>becomes:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Go template</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go-html-template" data-lang="go-html-template"><span class="line"><span class="cl"><span class="cp">{{</span><span class="err">&lt;</span><span class="w"> </span><span class="nx">figure</span><span class="w"> </span><span class="nx">class</span><span class="o">=</span><span class="s">&#34;big&#34;</span><span class="w"> </span><span class="nx">src</span><span class="o">=</span><span class="s">&#34;/images/boat.jpg&#34;</span><span class="w"> </span><span class="nx">caption</span><span class="o">=</span><span class="s">&#34;A boat at sunset&#34;</span><span class="w"> </span><span class="err">&gt;</span><span class="cp">}}</span></span></span></code></pre></div>
+</div><p>To make your own, create a file in <code>layouts/_shortcodes</code>. The name of the file is the name of the shortcode:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-file">layouts/_shortcodes/button.html</span><span class="code-lang">Go template</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go-html-template" data-lang="go-html-template"><span class="line"><span class="cl"><span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">&#34;button&#34;</span> <span class="na">href</span><span class="o">=</span><span class="s">&#34;</span><span class="cp">{{</span><span class="w"> </span><span class="na">.Get</span><span class="w"> </span><span class="s">&#34;link&#34;</span><span class="w"> </span><span class="cp">}}</span><span class="s">&#34;</span><span class="p">&gt;</span><span class="cp">{{</span><span class="w"> </span><span class="na">.Inner</span><span class="w"> </span><span class="cp">}}</span><span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span></span></span></code></pre></div>
+</div><p>Use it in a post:</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">Go template</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go-html-template" data-lang="go-html-template"><span class="line"><span class="cl"><span class="cp">{{</span><span class="err">&lt;</span><span class="w"> </span><span class="nx">button</span><span class="w"> </span><span class="nx">link</span><span class="o">=</span><span class="s">&#34;/contact/&#34;</span><span class="w"> </span><span class="err">&gt;</span><span class="cp">}}</span>Contact us<span class="cp">{{</span><span class="err">&lt;</span><span class="w"> </span><span class="err">/</span><span class="nx">button</span><span class="w"> </span><span class="err">&gt;</span><span class="cp">}}</span></span></span></code></pre></div>
+</div><h2 id="before-you-publish">Before you publish</h2>
 <ol>
-<li>Clone the <a href="http://github.com/spf13/hugo" target="_blank" >Hugo repository</a></li>
-<li>Go into the repo</li>
-<li>Run hugo in server mode and build the docs</li>
-<li>Open your browser to http://localhost:1313</li>
+<li>Run <code>hugo server</code> and look at each kind of page.</li>
+<li>Run <code>hugo --printPathWarnings</code>, which warns about two pages with the same address.</li>
+<li>Try a few old addresses.</li>
+<li>If you use GitHub Pages, follow <a href="https://gohugo.io/host-and-deploy/host-on-github-pages/" target="_blank" rel="noopener">Hugo&rsquo;s instructions</a>, because GitHub builds Jekyll sites by itself but not Hugo sites.</li>
 </ol>
-<p>Corresponding pseudo commands:</p>
-<pre><code>git clone https://github.com/spf13/hugo
-cd hugo
-/path/to/where/you/installed/hugo server --source=./docs
-&gt; 29 pages created
-&gt; 0 tags index created
-&gt; in 27 ms
-&gt; Web Server is available at http://localhost:1313
-&gt; Press ctrl+c to stop
-</code></pre>
-<p>Once you&rsquo;ve gotten here, follow along the rest of this page on your local build.</p>
-<h2 id="step-3-change-the-docs-site">Step 3. Change the docs site<a href="#step-3-change-the-docs-site" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-      stroke-linecap="round" stroke-linejoin="round" class="feather">
-      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
-      <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h2>
-<p>Stop the Hugo process by hitting Ctrl+C.</p>
-<p>Now we are going to run hugo again, but this time with hugo in watch mode.</p>
-<pre><code>/path/to/hugo/from/step/1/hugo server --source=./docs --watch
-&gt; 29 pages created
-&gt; 0 tags index created
-&gt; in 27 ms
-&gt; Web Server is available at http://localhost:1313
-&gt; Watching for changes in /Users/spf13/Code/hugo/docs/content
-&gt; Press ctrl+c to stop
-</code></pre>
-<p>Open your <a href="http://vim.spf13.com" target="_blank" >favorite editor</a> and change one of the source
-content pages. How about changing this very file to <em>fix the typo</em>. How about changing this very file to <em>fix the typo</em>.</p>
-<p>Content files are found in <code>docs/content/</code>. Unless otherwise specified, files
-are located at the same relative location as the url, in our case
-<code>docs/content/overview/quickstart.md</code>.</p>
-<p>Change and save this file.. Notice what happened in your terminal.</p>
-<pre><code>&gt; Change detected, rebuilding site
-
-&gt; 29 pages created
-&gt; 0 tags index created
-&gt; in 26 ms
-</code></pre>
-<p>Refresh the browser and observe that the typo is now fixed.</p>
-<p>Notice how quick that was. Try to refresh the site before it&rsquo;s finished building. I double dare you.
-Having nearly instant feedback enables you to have your creativity flow without waiting for long builds.</p>
-<h2 id="step-4-have-fun">Step 4. Have fun<a href="#step-4-have-fun" class="anchor" aria-label="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-      stroke-linecap="round" stroke-linejoin="round" class="feather">
-      <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
-      <line x1="8" y1="12" x2="16" y2="12"></line>
-   </svg></a></h2>
-<p>The best way to learn something is to play with it.</p>
+<p>Once everything works, you can delete the Jekyll files.</p>
 ]]></content:encoded></item></channel></rss>

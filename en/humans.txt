@@ -1,7 +1,7 @@
-Last update: Dec 27, 2026
+Last update: Jan 2, 2027
 
 Languages:
-en
+en-US
   - Hermit - V2 Minimalist, production-ready Hugo theme with crisp typography, lightweight, mobile-ready, SEO-optimized and responsive design for modern bloggers & developers
 fr
   - Hermit - V2 (FR) Thème Hugo minimaliste, prêt pour la production, avec une typographie nette, un design léger, adapté aux mobiles, optimisé pour le référencement et réactif pour les blogueurs et développeurs modernes
@@ -14,7 +14,7 @@ About: https://1bl4z3r.github.io/hermit-V2/en/about-hugo
 
 /* SITE */
 https://1bl4z3r.github.io/hermit-V2/
-Generator : Hugo 0.172.1
+Generator : Hugo 0.174.0
 Github : https://github.com/1bl4z3r/hermit-V2/tree/staging
 
 /* THANKS */

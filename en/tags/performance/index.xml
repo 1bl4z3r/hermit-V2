@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Performance on Hermit - V2</title><link>https://1bl4z3r.github.io/hermit-V2/en/tags/performance/</link><description>Recent content in Performance on Hermit - V2</description><generator>Hugo -- 0.174.0</generator><language>en-US</language><copyright>This work is licensed under the MIT License.</copyright><lastBuildDate>Sat, 01 Aug 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://1bl4z3r.github.io/hermit-V2/en/tags/performance/index.xml" rel="self" type="application/rss+xml"/><item><title>Speculation Rules API</title><link>https://1bl4z3r.github.io/hermit-V2/en/posts/speculation-rules-api/</link><pubDate>Sat, 01 Aug 2026 00:00:00 +0000</pubDate><dc:creator>blzr</dc:creator><guid>https://1bl4z3r.github.io/hermit-V2/en/posts/speculation-rules-api/</guid><description>Let the browser load pages in advance, so that they open at once.</description><content:encoded><![CDATA[<p>Static site generators like Hugo are already incredibly fast. By serving pre-compiled HTML directly from a CDN, Time to First Byte (TTFB) is often measured in milliseconds. But what if navigating between pages could feel completely instantaneous? What if the next page was already fully rendered before the user even clicked the link?</p>
+<p>Enter the Speculation Rules API. It’s a modern browser feature that allows developers to write JSON instructions telling the browser exactly which URLs to prefetch or prerender based on precise eagerness thresholds. This theme creates those instructions for you.</p>
+<h2 id="turn-it-on">Turn it on</h2>
+<div class="code-block">
+<div class="code-head"><span class="code-file">hugo.toml</span><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">params</span><span class="p">.</span><span class="nx">speculation</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">enableSpeculation</span> <span class="p">=</span> <span class="kc">true</span></span></span></code></pre></div>
+</div><p>Everything is then set to <code>prefetch</code> and <code>moderate</code>: a page is only downloaded, and only when the visitor points at its link. This uses little data. Links to other websites are left alone.</p>
+<p>The rest of this article explains how to change this for each part of the site. The examples show more eager values than the defaults. All settings go in the same <code>[params.speculation]</code> group. Any of the actions can be turned off with <code>&quot;false&quot;</code>.</p>
+<h2 id="prefetching-vs-prerendering">Prefetching vs. Prerendering</h2>
+<p>Before diving into the configuration, it&rsquo;s crucial to understand the two core mechanisms of speculation:</p>
+<ul>
+<li><strong>Prefetch</strong>: The browser downloads the raw HTML payload of the target URL in the background. When the user navigates, the browser processes the HTML, downloads required assets (CSS/JS), and paints the page. It’s light on bandwidth and memory.</li>
+<li><strong>Prerender</strong>: The browser opens a hidden tab, downloads the HTML, executes the JavaScript, paints the CSS, and holds the fully rendered page in memory. When the user navigates, it instantly swaps the hidden tab into view. This feels like a Single Page Application (SPA) transition but requires more memory and CPU.</li>
+</ul>
+<h2 id="understanding-eagerness">Understanding Eagerness</h2>
+<p>The Speculation Rules API uses &ldquo;eagerness&rdquo; to decide when to trigger the preload action. This Hugo implementation exposes these thresholds directly via configuration variables.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Eagerness Level</th><th style="text-align: left">Trigger Condition</th><th style="text-align: left">Best Used For</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><strong>immediate</strong></td><td style="text-align: left">Fires as soon as the speculation rule script is parsed.</td><td style="text-align: left">The absolute most critical path (e.g., the very next logical step in a funnel). Use sparingly.</td></tr>
+<tr><td style="text-align: left"><strong>eager</strong></td><td style="text-align: left">Fires quickly, usually right after immediate rules.</td><td style="text-align: left">High-probability links like the main menu or top recent posts.</td></tr>
+<tr><td style="text-align: left"><strong>moderate</strong></td><td style="text-align: left">Fires when the user hovers over a link for &gt;200ms.</td><td style="text-align: left">General internal navigation, catch-all rules.</td></tr>
+<tr><td style="text-align: left"><strong>conservative</strong></td><td style="text-align: left">Fires on pointer/mouse down (right before click release).</td><td style="text-align: left">Lower probability links or external cross-origin prefetching.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="breaking-down-the-configuration">Breaking Down the Configuration</h2>
+<p>This Hugo setup uses a custom <code>[params.speculation]</code> block in the hugo.toml file. Let&rsquo;s explore how these variables dictate browser behavior dynamically.</p>
+<h3 id="1-header-links-site-menus">1. Header Links (Site Menus)</h3>
+<p>The main navigation (menus) is the most heavily trafficked area of any site. Configuration allows you to explicitly preload these.</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl"><span class="p">[</span><span class="nx">params</span><span class="p">.</span><span class="nx">speculation</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">headerLinks</span> <span class="p">=</span> <span class="s2">&#34;prefetch&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">headerEagerness</span> <span class="p">=</span> <span class="s2">&#34;eager&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
+    <div class="admonition-title"><span class="icon"></span><b>How it works</b></div>
+    <div class="admonition-content">The Hugo partial scans <code>site.Menus.main</code>. By default, a page of the menu is downloaded when the visitor points at it. By setting it to eager, as in this example, as soon as the page loads, the browser is instructed to quietly download the HTML (prefetch) for every link in the main navigation. If you set it to prerender, those pages would be fully processed in hidden tabs.</div>
+</aside>
+<h3 id="2-article-targeting">2. Article Targeting</h3>
+<p>When a user is on the homepage, in the list of posts or reading an article, they are highly likely to read your newest content next.</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl">    <span class="nx">articles</span> <span class="p">=</span> <span class="s2">&#34;prefetch&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">articleFolder</span> <span class="p">=</span> <span class="s2">&#34;posts&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">articleCount</span> <span class="p">=</span> <span class="mi">3</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">articleEagerness</span> <span class="p">=</span> <span class="s2">&#34;eager&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">articleCAEagerness</span> <span class="p">=</span> <span class="s2">&#34;moderate&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
+    <div class="admonition-title"><span class="icon"></span><b>How it works</b></div>
+    <div class="admonition-content">The script dynamically fetches the latest 3 articles from the <code>posts</code> folder and explicitly lists them with an <code>eager</code> threshold. But what about the older posts linked on the page? That’s where <code>articleCAEagerness</code> (Catch-All) comes in. It generates a &ldquo;Document Rule&rdquo; telling the browser: &ldquo;If the user hovers over a link to any other post for more than 200ms (moderate), prefetch that too.&rdquo;</div>
+</aside>
+<h3 id="3-pinned-articles">3. Pinned Articles</h3>
+<p>For high-priority, evergreen content pinned to the top of your lists. You can target these specifically without consuming your standard article limits.</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl">    <span class="nx">pinnedArticle</span> <span class="p">=</span> <span class="s2">&#34;prerender&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">pinnedArticleEagerness</span> <span class="p">=</span> <span class="s2">&#34;immediate&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
+    <div class="admonition-title"><span class="icon"></span><b>How it works</b></div>
+    <div class="admonition-content">If a page&rsquo;s frontmatter has <code>pin: true</code>, the script isolates it from the standard top-article count and applies its own dedicated rules. With the values above, the page is prerendered on every page of your site, so that it opens at once. The defaults are <code>prefetch</code> and <code>moderate</code>. If you choose <code>immediate</code>, don&rsquo;t pin too many posts.</div>
+</aside>
+<h3 id="4-taxonomy-tuning">4. Taxonomy Tuning</h3>
+<p>Category and Tag pages behave similarly to article lists, but require their own scoping.</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl">    <span class="nx">taxonomies</span> <span class="p">=</span> <span class="s2">&#34;prerender&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">taxonomyCount</span> <span class="p">=</span> <span class="mi">3</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">taxonomyEagerness</span> <span class="p">=</span> <span class="s2">&#34;eager&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">taxonomyCAEagerness</span> <span class="p">=</span> <span class="s2">&#34;moderate&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
+    <div class="admonition-title"><span class="icon"></span><b>How it works</b></div>
+    <div class="admonition-content">If a user navigates to /tags/hugo/, this block explicitly prerenders the top 3 articles listed under that specific tag immediately (<code>eager</code>). Any other links on that tag page fall back to a hover-based prefetch/prerender (<code>moderate</code>).</div>
+</aside>
+<h3 id="5-in-article-contextual-routing-same-origin">5. In-Article Contextual Routing (Same Origin)</h3>
+<p>When a user is deeply engaged reading a specific post, their clicking behavior is highly predictable.</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl">    <span class="nx">sameOrigin</span> <span class="p">=</span> <span class="s2">&#34;prerender&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">sameOriginEagerness</span> <span class="p">=</span> <span class="s2">&#34;moderate&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
+    <div class="admonition-title"><span class="icon"></span><b>How it works</b></div>
+    <div class="admonition-content">This variable only triggers when a user is actively reading a single article page. If they encounter a link to <strong>another</strong> internal page within the text, the script creates a document rule for that page. By default it is only downloaded when the user points at the link. With <code>sameOrigin = &quot;prerender&quot;</code> it is also prepared in the background. Be careful with <code>eager</code> here, because it loads every page that the post links to.</div>
+</aside>
+<h3 id="6-safe-cross-origin-prefetching">6. Safe Cross-Origin Prefetching</h3>
+<p>Preloading links that point away from your site is risky. You don&rsquo;t want to accidentally prerender a heavy external site in the background, consuming user bandwidth.</p>
+<div class="code-block">
+<div class="code-head"><span class="code-lang">TOML</span></div>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-toml" data-lang="toml"><span class="line"><span class="cl">    <span class="nx">crossOrigin</span> <span class="p">=</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">crossOriginEagerness</span> <span class="p">=</span> <span class="s2">&#34;moderate&#34;</span></span></span></code></pre></div>
+</div><aside class="admonition success">
+    <div class="admonition-title"><span class="icon"></span><b>How it works</b></div>
+    <div class="admonition-content">The script safely restricts cross-origin links to prefetch only. It generates a rule matching all <code>https://*</code> links but uses a not condition dynamically bound to your <code>site.BaseURL</code> to prevent self-looping. Using a moderate or conservative eagerness ensures you are only pinging external servers if the user demonstrates real intent (like hovering or clicking).</div>
+</aside>
+<h2 id="limitations--browser-fallbacks">Limitations &amp; Browser Fallbacks</h2>
+<p>Speculation rules are treated strictly as <strong>speculative hints</strong> and progressive enhancements. The browser reserves the right to ignore your rules, and in certain conditions, prerendering or prefetching will fail completely:</p>
+<ol>
+<li><strong>User Settings Disabled</strong>: Browsers like Chrome and Edge allow users to toggle off speculative loading under their privacy/performance settings (e.g., &ldquo;Preload pages for faster browsing and searching&rdquo;). If disabled, speculative loads will silently halt.</li>
+<li><strong>Ad Blockers &amp; Extensions (uBlock Origin)</strong>: Browser extensions designed for privacy or network filtering—most notably <strong>uBlock Origin</strong>, frequently block network pre-fetching to prevent unrequested background connections. When uBlock Origin is enabled with its &ldquo;Disable pre-fetching&rdquo; setting turned on, background speculation requests will fail.</li>
+<li><strong>Data/Battery Saver Mode</strong>: If a user&rsquo;s mobile device or laptop is running on Data Saver or Low Power Mode, Chromium browsers automatically suppress speculative background tasks to protect client resources.</li>
+</ol>
+<h2 id="browser-compatibility">Browser Compatibility</h2>
+<p>The Speculation Rules API started in Chromium-based browsers.</p>
+<p>Chrome, Edge and Opera support it. Support in Safari and Firefox is still developing, so check the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API#browser_compatibility" target="_blank" rel="noopener">current table on MDN</a>.</p>
+<aside class="admonition info">
+    <div class="admonition-title"><span class="icon"></span><b>Progressive Enhancement</b></div>
+    <div class="admonition-content"><p>However, because this API is built entirely as a progressive enhancement, it is perfectly safe to use in production today.</p>
+<p>Browsers that do not recognize the <code>speculationrules</code> script type will completely ignore the block of code, resulting in zero console errors or broken layouts.</p>
+<p>Users on unsupported browsers will simply fall back to standard, non-speculative page navigation.</p>
+</div>
+</aside>
+]]></content:encoded></item></channel></rss>
